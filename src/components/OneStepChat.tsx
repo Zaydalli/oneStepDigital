@@ -14,7 +14,11 @@ export default function OneStepChat() {
   const toggle = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState<string[]>([]);
   useEffect(() => { if (open) field.current?.focus(); }, [open]);
+  // Approved quotes waiting for this visitor (shown as a badge until the chat is opened).
+  useEffect(() => { fetch("/api/chat", { cache: "no-store" }).then(r => r.json()).then(d => { if (Array.isArray(d.messages) && d.messages.length) setPending(d.messages); }).catch(() => {}); }, []);
+  useEffect(() => { if (open && pending.length) { setMessages(previous => [...previous, ...pending.map(text => ({ role: "assistant", text }))]); setPending([]); } }, [open, pending]);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [messages, busy]);
   function close() { setOpen(false); toggle.current?.focus(); }
   async function send(event?: FormEvent, preset?: string) {
@@ -52,7 +56,7 @@ export default function OneStepChat() {
         {!dial && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold dark:border-slate-900">{contacts.length}</span>}
       </button>
     </div>}
-    <button ref={toggle} type="button" aria-label={open ? "Xir chat-ka" : "La hadal kaaliyaha AI"} title="Kaaliyaha AI" aria-expanded={open} aria-controls="onestep-chat" onClick={() => { setDial(false); if (open) close(); else setOpen(true); }} className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-800 shadow-xl ring-1 ring-blue-200 transition hover:scale-105 dark:bg-blue-950 dark:text-blue-200 dark:ring-blue-900">{open ? <X size={24} /> : <Bot size={26} />}</button>
+    <button ref={toggle} type="button" aria-label={open ? "Xir chat-ka" : "La hadal kaaliyaha AI"} title="Kaaliyaha AI" aria-expanded={open} aria-controls="onestep-chat" onClick={() => { setDial(false); if (open) close(); else setOpen(true); }} className="relative flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-800 shadow-xl ring-1 ring-blue-200 transition hover:scale-105 dark:bg-blue-950 dark:text-blue-200 dark:ring-blue-900">{open ? <X size={24} /> : <Bot size={26} />}{!open && pending.length > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold text-white dark:border-slate-900" aria-label="Qiimahaagii waa diyaar">{pending.length}</span>}</button>
   </div>;
 }
 
