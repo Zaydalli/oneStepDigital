@@ -117,3 +117,25 @@ await post(msg('m5', 'haa', '252666666666'));
 assert.match(board[Object.keys(board).at(-1)].desc, /QIIMAHA: \$___/);
 
 console.log('Quotes: 12 checks passed (parser, brief→card, waits for approval, missing price, wrong approver, send once+move, 24h window, template, foreign cards, AI draft hidden until approval, Abas edit wins, bad draft → manual)');
+
+// 13. AI down → polite reply, only a short pause (bot returns by itself), no Trello card
+{
+  const cardsBefore = Object.keys(board).length, s0 = sent.length;
+  geminiText = ''; // empty answer = AI unavailable
+  await post(msg('m6', 'salaan', '252677777777'));
+  assert.equal(sent.length, s0 + 1); assert.equal(Object.keys(board).length, cardsBefore);
+  const until = env.DB.db.prepare("SELECT until FROM wa_pause WHERE phone='252677777777'").get().until;
+  assert.ok(until - Date.now() < 16 * 60 * 1000, 'AI outage pause must be short');
+}
+// 14. Old messages (>24h) are not sent to the AI as context
+{
+  env.DB.db.prepare("INSERT INTO wa_messages VALUES ('old','252688888888','user','qof ila hadla u wareeji',?)").run(Date.now() - 48 * 3600 * 1000);
+  let seenBody = '';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { if (String(u).includes('generativelanguage')) seenBody = o.body; return realFetch(u, o); };
+  geminiText = 'Salaan! Sideen kuu caawin karaa?';
+  await post(msg('m7', 'salaan', '252688888888'));
+  globalThis.fetch = realFetch;
+  assert.doesNotMatch(seenBody, /u wareeji/); assert.match(sent.at(-1).text.body, /Salaan/);
+}
+console.log('Quotes: +2 checks passed (AI outage short pause, 24h context window)');
