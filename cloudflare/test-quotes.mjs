@@ -23,7 +23,7 @@ let geminiText = '', sent = [], comments = [], moves = [], cardSeq = 0;
 let board = {};      // card id → { desc, list, movedBy }
 globalThis.fetch = async (u, o = {}) => {
   u = new URL(String(u));
-  if (u.host.includes('generativelanguage')) return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: geminiText }] } }] }));
+  if (u.host.includes('generativelanguage')) { const t = Array.isArray(geminiText) ? geminiText.shift() : geminiText; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] })); }
   if (u.host === 'graph.facebook.com') { sent.push(JSON.parse(o.body)); return new Response('{}'); }
   if (u.host === 'api.trello.com') {
     const p = u.pathname, m = o.method || 'GET';
@@ -94,4 +94,26 @@ assert.deepEqual(sent.at(-1).template.components[0].parameters.map(p => p.text),
 // 9. Cards in the approved list that the bot didn't create are ignored
 board.manual = { desc: 'QIIMAHA: $1', list: 'OK', movedBy: 'abas' }; const b9 = sent.length; await cron(); assert.equal(sent.length, b9);
 
-console.log('Quotes: 9 checks passed (parser, brief→card, waits for approval, missing price, wrong approver, send once+move, 24h window, template, foreign cards)');
+// 10. With Abas's PRICE_GUIDE the bot drafts the price on the card; customer never sees it until approval
+env.PRICE_GUIDE = 'Website: $60 bog kasta. Booking: $100. Domain+hosting: $50/sano.';
+const draftSeen = sent.length;
+geminiText = ['Mahadsanid! Kooxdu qiimaha ayay diyaarinaysaa, ansixin kadib ayaa laguu soo diri doonaa.\n[[QUOTE]]{"service":"Website","business":"Hotel Sahal","summary":"5 bog + booking","details":"5 bog, booking, domain ma haysto"}',
+  '{"price":"$450","breakdown":"5 bog: $300; Booking: $100; Domain+hosting: $50","missing":""}'];
+await post(msg('m3', 'haa waa sax', '252644444444'));
+const c3 = Object.keys(board).at(-1);
+assert.match(board[c3].desc, /^🤖/); assert.match(board[c3].desc, /^QIIMAHA: \$450$/m); assert.match(board[c3].desc, /Booking: \$100/);
+assert.equal(sent.length, draftSeen + 1); assert.doesNotMatch(sent.at(-1).text.body, /450/, 'draft price must not reach the customer before approval');
+approve(c3); await cron();
+assert.match(sent.at(-1).text.body, /\$450/); assert.doesNotMatch(sent.at(-1).text.body, /Booking: \$100/, 'internal breakdown is not sent');
+// 11. Abas edits the draft before approving → edited price is sent
+geminiText = ['ok\n[[QUOTE]]{"service":"Website","business":"Cafe"}', '{"price":"$300","breakdown":"x"}'];
+await post(msg('m4', 'haa', '252655555555'));
+const c4 = Object.keys(board).at(-1);
+board[c4].desc = board[c4].desc.replace('QIIMAHA: $300', 'QIIMAHA: $280'); approve(c4); await cron();
+assert.match(sent.at(-1).text.body, /\$280/);
+// 12. Bad AI output → falls back to the manual "QIIMAHA: $___" card
+geminiText = ['ok\n[[QUOTE]]{"service":"Logo"}', 'sorry I cannot'];
+await post(msg('m5', 'haa', '252666666666'));
+assert.match(board[Object.keys(board).at(-1)].desc, /QIIMAHA: \$___/);
+
+console.log('Quotes: 12 checks passed (parser, brief→card, waits for approval, missing price, wrong approver, send once+move, 24h window, template, foreign cards, AI draft hidden until approval, Abas edit wins, bad draft → manual)');

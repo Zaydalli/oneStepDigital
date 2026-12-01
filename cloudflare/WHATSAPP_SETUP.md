@@ -14,6 +14,7 @@ Endpoint: `https://onestep-chat.sayidcali934.workers.dev/whatsapp`
 | `TRELLO_APPROVED_LIST_ID` | Same `.json` page → list **✅ Ansixiyey** → `id` |
 | `TRELLO_SENT_LIST_ID` | Same `.json` page → list **📤 La diray** → `id` (optional) |
 | `TRELLO_APPROVER` | Abas's Trello username (without @). Only cards he moved to ✅ Ansixiyey are sent. Optional but recommended. |
+| `PRICE_GUIDE` | Optional (Text). Abas's price list, e.g. `Website: $60 bog kasta; Online shop: +$150; Booking: +$100; Domain+hosting: $50/sano; Logo: $80`. With it the bot drafts the price on each card. |
 | `WA_QUOTE_TEMPLATE` | Optional. Name of an approved Utility template used when the customer's 24h window has closed (see below). |
 
 ## Meta webhook
@@ -23,7 +24,7 @@ WhatsApp → Configuration → Callback URL = endpoint above, Verify token = `WA
 Board **OneStep – Xigashooyin** with lists: **Cusub → ✅ Ansixiyey → 📤 La diray**.
 
 1. Bot collects the brief → card in **Cusub** (with instructions at the top).
-2. Team writes a line in the description: `QIIMAHA: $450` (optional `XUSUUS: diyaar 2 toddobaad gudahood`).
+2. With `PRICE_GUIDE`, the bot already wrote a draft `QIIMAHA:` line + breakdown (🤖). Abas checks/edits it. Without it, the team writes `QIIMAHA: $450` (optional `XUSUUS: diyaar 2 toddobaad gudahood`).
 3. Abas moves the card to **✅ Ansixiyey**.
 4. Within 5 minutes (cron) the bot sends the price to the customer, comments on the card and moves it to **📤 La diray**.
 
