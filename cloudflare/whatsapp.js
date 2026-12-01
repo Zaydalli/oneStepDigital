@@ -49,7 +49,9 @@ export function parseReply(text) {
 }
 
 const QUOTES_TABLE = "CREATE TABLE IF NOT EXISTS wa_quotes (card_id TEXT PRIMARY KEY, phone TEXT NOT NULL, service TEXT, status TEXT NOT NULL, note TEXT, created_at INTEGER NOT NULL, sent_at INTEGER)";
+const INBOX_TABLE = "CREATE TABLE IF NOT EXISTS web_inbox (id TEXT PRIMARY KEY, session TEXT NOT NULL, text TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)";
 let tablesReady = false;
+export { ensureTables };
 async function ensureTables(env) {
   if (tablesReady) return;
   await env.DB.batch([
@@ -58,7 +60,10 @@ async function ensureTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS wa_seen (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS wa_pause (phone TEXT PRIMARY KEY, until INTEGER NOT NULL)"),
     env.DB.prepare(QUOTES_TABLE),
+    env.DB.prepare(INBOX_TABLE),
   ]);
+  // Older deployments created wa_quotes without these columns; ADD COLUMN fails harmlessly once they exist.
+  for (const col of ["channel TEXT", "session TEXT", "name TEXT"]) { try { await env.DB.prepare(`ALTER TABLE wa_quotes ADD COLUMN ${col}`).run(); } catch {} }
   tablesReady = true;
 }
 
@@ -124,11 +129,7 @@ async function handleMessage(env, deps, msg, contactName) {
     const transcript = [...history, { role: "user", content: text }, { role: "assistant", content: reply }]
       .map(m => `${m.role === "user" ? "Macmiil" : "Bot"}: ${m.content}`).join("\n");
     if (action === "QUOTE") {
-      const draft = await draftQuote(env, deps, data);
-      const cardId = await trelloCard(env, `💰 ${data.service || "Xigasho"} – ${data.business || who}`,
-        `${draft ? draftBlock(draft) : QUOTE_HOWTO}\n\n---\n**Macmiil:** ${who}\n**WhatsApp:** https://wa.me/${phone}\n**Adeeg:** ${data.service || "-"}\n**Ganacsi:** ${data.business || "-"}\n**Kooban:** ${data.summary || "-"}\n\n**Faahfaahin:**\n${data.details || "-"}\n\n---\n**Wadahadalka:**\n${transcript}`);
-      if (cardId) await env.DB.prepare("INSERT OR IGNORE INTO wa_quotes(card_id,phone,service,status,created_at) VALUES (?,?,?,?,?)")
-        .bind(cardId, phone, String(data.service || "").slice(0, 100), "pending", Date.now()).run();
+      await createQuoteCard(env, deps, data, { who, phone, channel: "whatsapp", transcript });
     } else {
       const aiDown = data.reason === "AI unavailable";
       await pause(env, phone, aiDown ? PAUSE_AI_DOWN_MS : PAUSE_HANDOFF_MS);
@@ -210,6 +211,25 @@ QIIMAHA: ${d.price}
 ✏️ Haddii qiimuhu khaldan yahay, beddel sadarka QIIMAHA (ikhtiyaari: ku dar \`XUSUUS: ...\` macmiilka loo dirayo).
 ✅ Ansixin: u guuri kaarka list-ka ansixinta → bot-ku 5 daqiiqo gudahood ayuu macmiilka u dirayaa.`;
 
+/** Create the Trello quote card (with AI draft when possible) and remember who to deliver it to. */
+export async function createQuoteCard(env, deps, data, { who, phone, channel, session = null, name = null, transcript }) {
+  const draft = await draftQuote(env, deps, data);
+  const contact = phone ? `https://wa.me/${phone}` : "— (lambar lama bixin)";
+  const source = channel === "web" ? "🌐 Website chat" : "💬 WhatsApp bot";
+  const cardId = await trelloCard(env, `💰 ${data.service || "Xigasho"} – ${data.business || who}`,
+    `${draft ? draftBlock(draft) : QUOTE_HOWTO}\n\n---\n**Ka yimid:** ${source}\n**Macmiil:** ${who}\n**WhatsApp:** ${contact}\n**Adeeg:** ${data.service || "-"}\n**Ganacsi:** ${data.business || "-"}\n**Kooban:** ${data.summary || "-"}\n\n**Faahfaahin:**\n${data.details || "-"}\n\n---\n**Wadahadalka:**\n${transcript}`);
+  if (cardId) await env.DB.prepare("INSERT OR IGNORE INTO wa_quotes(card_id,phone,service,status,created_at,channel,session,name) VALUES (?,?,?,?,?,?,?,?)")
+    .bind(cardId, phone || "", String(data.service || "").slice(0, 100), "pending", Date.now(), channel, session, name).run();
+  return cardId;
+}
+
+/** Normalise a phone number the visitor typed (Somali local numbers get 252). Returns digits or null. */
+export function normalizePhone(raw) {
+  let d = String(raw || "").replace(/[^\d]/g, "").replace(/^00/, "");
+  if (/^0?6\d{8}$/.test(d)) d = "252" + d.replace(/^0/, "");
+  return /^\d{9,15}$/.test(d) ? d : null;
+}
+
 /** Read the approved price (and optional note) the team wrote on the card. */
 export function parseQuote(desc) {
   const line = key => { const m = String(desc || "").match(new RegExp(`^[\\s*_>-]*${key}[\\s*_]*:[\\s*_]*(.+?)[\\s*_]*$`, "im")); return m ? m[1].trim() : ""; };
@@ -275,6 +295,8 @@ export async function sendApprovedQuotes(env) {
     const claim = await env.DB.prepare("UPDATE wa_quotes SET status='sending' WHERE card_id=? AND status NOT IN ('sent','sending')").bind(card.id).run();
     if (claim.meta && claim.meta.changes === 0) continue;
 
+    if (q.channel === "web") { await deliverWebQuote(env, card, q, quote); continue; }
+
     const last = await env.DB.prepare("SELECT MAX(created_at) AS t FROM wa_messages WHERE phone=? AND role='user'").bind(q.phone).first();
     const open = last && last.t && Date.now() - last.t < WINDOW_MS;
     const body = quoteMessage(q.service, quote.price, quote.note);
@@ -299,12 +321,36 @@ export async function sendApprovedQuotes(env) {
   }
 }
 
+/** Website quote: show it in the visitor's chat when they come back + give the team a one-click WhatsApp message. */
+async function deliverWebQuote(env, card, q, quote) {
+  const body = quoteMessage(q.service, quote.price, quote.note).replace(/^Salaan!/, q.name ? `Salaan ${q.name}!` : "Salaan!");
+  const now = Date.now();
+  const stmts = [env.DB.prepare("UPDATE wa_quotes SET status='sent', sent_at=?, note=? WHERE card_id=?").bind(now, quote.price, card.id)];
+  if (q.session) stmts.push(env.DB.prepare("INSERT INTO web_inbox(id,session,text,seen,created_at) VALUES (?,?,?,0,?)").bind(crypto.randomUUID(), q.session, body, now));
+  await env.DB.batch(stmts);
+  const plain = body.replace(/\*/g, "");
+  await comment(env, card.id, q.phone
+    ? `✅ La ansixiyay (${quote.price}). 👉 Guji si aad macmiilka uga dirto WhatsApp-ka OneStep (fariintu diyaar bay tahay, Send keliya riix):\nhttps://wa.me/${q.phone}?text=${encodeURIComponent(plain)}` + (q.session ? "\n🌐 Sidoo kale website chat-ka ayuu ka arki doonaa marka uu soo laabto." : "")
+    : `✅ La ansixiyay (${quote.price}). Macmiilku lambar ma bixin — website chat-ka ayuu ka arki doonaa marka uu soo laabto.`);
+  if (env.TRELLO_SENT_LIST_ID) await trello(env, "PUT", `/cards/${card.id}`, { idList: env.TRELLO_SENT_LIST_ID, pos: "top" });
+}
+
+/** Approved quotes waiting for a website visitor; marks them seen. */
+export async function webInbox(env, session) {
+  await ensureTables(env);
+  const r = await env.DB.prepare("SELECT id,text FROM web_inbox WHERE session=? AND seen=0 ORDER BY created_at").bind(session).all();
+  if (r.results.length) await env.DB.batch(r.results.map(m => env.DB.prepare("UPDATE web_inbox SET seen=1 WHERE id=?").bind(m.id)));
+  return r.results.map(m => m.text);
+}
+
 /** Daily cleanup statements (30-day retention), run from the Worker's scheduled handler. */
 export const waCleanup = env => [
   env.DB.prepare("CREATE TABLE IF NOT EXISTS wa_messages (id TEXT PRIMARY KEY, phone TEXT NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS wa_seen (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS wa_pause (phone TEXT PRIMARY KEY, until INTEGER NOT NULL)"),
   env.DB.prepare(QUOTES_TABLE),
+  env.DB.prepare(INBOX_TABLE),
+  env.DB.prepare("DELETE FROM web_inbox WHERE created_at < ?").bind(Date.now() - 30 * 86400000),
   env.DB.prepare("DELETE FROM wa_quotes WHERE created_at < ?").bind(Date.now() - 90 * 86400000),
   env.DB.prepare("DELETE FROM wa_messages WHERE created_at < ?").bind(Date.now() - 30 * 86400000),
   env.DB.prepare("DELETE FROM wa_seen WHERE created_at < ?").bind(Date.now() - 7 * 86400000),
