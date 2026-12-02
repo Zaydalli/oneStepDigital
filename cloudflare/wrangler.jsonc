@@ -2,6 +2,8 @@
   "name": "onestep-chat",
   "main": "worker.js",
   "workers_dev": true,
+  // Keep variables added in the Cloudflare dashboard (PRICE_GUIDE, META_AD_ACCOUNTS…) when a git push redeploys.
+  "keep_vars": true,
   "observability": { "enabled": true },
   "compatibility_date": "2026-11-01",
   "d1_databases": [
