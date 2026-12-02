@@ -1,4 +1,5 @@
 import { handleAds, syncAds, dailyReport } from "./ads.js";
+import { handleMcp } from "./mcp.js";
 import { handleWhatsApp, waCleanup, sendApprovedQuotes, parseReply, createQuoteCard, normalizePhone, webInbox, ensureTables } from "./whatsapp.js";
 const KNOWLEDGE=`OneStep Digital — Digital Marketing Studio, Muqdisho, Soomaaliya. "Hal Tallaabo Ku Casriyee Ganacsigaaga": OneStep waxay kuu samaysaa naqshado iyo muuqaallo xirfad leh, waxayna kuu maamushaa baraha bulshada iyo xayeysiisyada si macaamiishu toos kuugala soo xiriiraan WhatsApp. Adeegyada: social media, video, web.
 Habka shaqada: 3 tallaabo — Baaris, Hirgelin, Daahfur.
@@ -67,6 +68,8 @@ export default {
   if (new URL(req.url).pathname==="/whatsapp") return handleWhatsApp(req, env, ctx, { gemini, KNOWLEDGE });
   // Meta ads report (read-only), opened in a browser with ?key=ADS_REPORT_KEY.
   if (new URL(req.url).pathname.startsWith("/ads/")) return handleAds(req, env);
+  // Claude custom connector (remote MCP, read-only ads report). Secret path = ADS_MCP_KEY.
+  if (new URL(req.url).pathname.startsWith("/mcp/")) return handleMcp(req, env);
   if (!env.CHAT_SECRET || req.headers.get("Authorization") !== `Bearer ${env.CHAT_SECRET}`) return json({error:"Unauthorized"},401);
   const path=new URL(req.url).pathname;
   if(req.method==="POST" && path==="/inbox"){

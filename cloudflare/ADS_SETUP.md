@@ -36,3 +36,9 @@ Test now: `/ads/daily?key=ADS_REPORT_KEY`.
 5. Add to the GPT instructions: "When asked for an ads/xayeysiis report, call getAdsReport (dates YYYY-MM-DD, Mogadishu time) and write the report in Somali: totals, best and worst campaigns by CTR, daily trend, and warnings. Today's numbers are partial."
 6. Privacy (optional field): `https://onestepdigital.co/privacy-policy`
 To revoke ChatGPT's access, change ADS_API_KEY in Cloudflare.
+
+## Claude (custom connector, remote MCP) — works on Claude Free/Pro
+1. Cloudflare secret `ADS_MCP_KEY` = a new random key (15+ letters/numbers, different from the others) → Deploy.
+2. Claude → Customize → Connectors → Add → Custom → Web. Name: `OneStep Ads`. URL: `https://onestep-chat.sayidcali934.workers.dev/mcp/ADS_MCP_KEY` → Add (no OAuth).
+3. In a chat: "report xayeysiiska 7-dii maalmood ii diyaari". Claude calls `get_ads_report` (read-only).
+The secret is in the URL: anyone with the full URL can read the report. To revoke, change ADS_MCP_KEY.
