@@ -139,9 +139,10 @@ async function dailyData(env, now) {
   const today = localToday(now), yday = ymd(Date.parse(today) - 86400000), week = ymd(Date.parse(today) - 7 * 86400000);
   const q = (from, to) => env.DB.prepare(`SELECT MAX(campaign_name) AS campaign, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks
      FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id, campaign_id HAVING SUM(spend_cents) > 0 ORDER BY SUM(spend_cents) DESC`).bind(from, to).all();
-  const y = (await q(yday, yday)).results, w = (await q(week, yday)).results;
+  const y = (await q(yday, yday)).results, w = (await q(week, yday)).results, mo = (await q(yday.slice(0, 8) + "01", yday)).results;
   const tot = (rows, k) => rows.reduce((a, c) => a + (c[k] || 0), 0);
   return { yday, y, w, ySpend: tot(y, "spend_cents"), yImp: tot(y, "impressions"), yClk: tot(y, "clicks"), wSpend: tot(w, "spend_cents"), wClk: tot(w, "clicks"),
+    wImp: tot(w, "impressions"), mSpend: tot(mo, "spend_cents"), mClk: tot(mo, "clicks"), mImp: tot(mo, "impressions"),
     warn: y.filter(c => c.spend_cents >= 200 && !c.clicks) };
 }
 const n = v => (v || 0).toLocaleString("en");
@@ -183,8 +184,28 @@ async function tgSend(env, chat, text) {
   return r.ok;
 }
 
+const DAYS_SO = ["Axad", "Isniin", "Talaado", "Arbaco", "Khamiis", "Jimce", "Sabti"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const pct = (cl, im) => im ? `${(cl / im * 100).toFixed(1)}%` : "–";
+const medal = i => ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
+
+/** Telegram message: short, scannable on a phone. */
+export function telegramText(d) {
+  const dt = new Date(d.yday + "T12:00:00Z");
+  const day = `${DAYS_SO[dt.getUTCDay()]}, ${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+  const out = [`📊 <b>Warbixinta Xayeysiiska</b>`, `🗓 ${day}`, ""];
+  if (d.y.length) {
+    out.push(`💰 <b>Shalay: ${money(d.ySpend)}</b>`, `👁 ${n(d.yImp)}  ·  👆 ${n(d.yClk)} clicks  ·  CTR ${pct(d.yClk, d.yImp)}`, "",
+      `<b>Campaign-yada</b>`, ...d.y.slice(0, 8).flatMap((c, i) => [`${medal(i)} ${tgEsc(c.campaign)} — <b>${money(c.spend_cents)}</b>`, `      👁 ${n(c.impressions)} · 👆 ${n(c.clicks)} · CTR ${pct(c.clicks, c.impressions)}`]));
+    if (d.y.length > 8) out.push(`… iyo ${d.y.length - 8} kale`);
+  } else out.push("😴 Shalay xayeysiis lacag ku baxday ma jirin.");
+  out.push("", `📈 7 maalmood:  <b>${money(d.wSpend)}</b>  ·  ${n(d.wClk)} clicks`, `📅 ${MONTHS[dt.getUTCMonth()]} ilaa hadda:  <b>${money(d.mSpend)}</b>  ·  ${n(d.mClk)} clicks`);
+  if (d.warn.length) out.push("", "⚠️ <b>Fiiro gaar ah</b>", ...d.warn.map(c => `• ${tgEsc(c.campaign)}: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`));
+  return out.join("\n");
+}
+
 async function toTelegram(env, d) {
-  const text = `📊 <b>Xayeysiiska Meta – ${d.yday}</b>\n\n` + reportText({ ...d, y: d.y.map(c => ({ ...c, campaign: tgEsc(c.campaign) })), warn: d.warn.map(c => ({ ...c, campaign: tgEsc(c.campaign) })) }, x => `<b>${x}</b>`);
+  const text = telegramText(d);
   let ok = 0;
   for (const chat of telegramChats(env)) if (await tgSend(env, chat, text)) ok++;
   return ok ? `${ok} chat` : null;
@@ -223,6 +244,12 @@ export async function handleAds(req, env) {
   if (url.pathname === "/ads/sync") {
     const results = await syncAds(env);
     return Response.json({ results }, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (url.pathname === "/ads/preview") { // Telegram preview of yesterday's report; does not count as the daily send
+    await syncAds(env);
+    if (!env.TELEGRAM_BOT_TOKEN || !telegramChats(env).length) return Response.json({ error: "Telegram lama dejin" });
+    const d = await dailyData(env, Date.now());
+    return Response.json({ sent: await toTelegram(env, d) }, { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/ads/daily") { // send yesterday's report now (for testing); still once per day per channel
     await syncAds(env);

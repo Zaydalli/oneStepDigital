@@ -77,7 +77,7 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.equal(await dailyReport(e2), null, 'only once per day');
   assert.equal(trello.length, 1); assert.equal(tg.length, 2);
   assert.match(trello[0].desc, /⚠️ \*\*Silent <Ad>\*\*: \$5\.00/); assert.match(trello[0].desc, /Tigaadsan Likes/);
-  assert.equal(tg[0].b.parse_mode, 'HTML'); assert.match(tg[0].b.text, /<b>Silent &lt;Ad&gt;<\/b>/); assert.deepEqual(tg.map(x => x.b.chat_id), ['111', '-100222']);
+  assert.equal(tg[0].b.parse_mode, 'HTML'); assert.match(tg[0].b.text, /Silent &lt;Ad&gt;/); assert.match(tg[0].b.text, /🥇/); assert.match(tg[0].b.text, /CTR/); assert.match(tg[0].b.text, /ilaa hadda/); assert.match(tg[0].b.text, /⚠️/); assert.deepEqual(tg.map(x => x.b.chat_id), ['111', '-100222']);
   // Telegram added later on the same day still gets its report
   const e3 = { ...e2, TELEGRAM_CHAT_ID: '333' }; db.prepare("DELETE FROM ads_sent WHERE channel='telegram'").run();
   assert.equal((await dailyReport(e3)).telegram, '1 chat'); assert.equal(trello.length, 1);
@@ -91,4 +91,9 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.deepEqual(j.chats, [{ id: '555', name: 'Abas', type: 'private' }]); assert.doesNotMatch(JSON.stringify(j), /SECRET/);
 }
 
-console.log('Ads: 8 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats)');
+// 9. quiet day message
+{ const { telegramText } = await import('./ads.js');
+  const t = telegramText({ yday: '2026-12-01', y: [], w: [], warn: [], ySpend: 0, yImp: 0, yClk: 0, wSpend: 0, wClk: 0, mSpend: 0, mClk: 0 });
+  assert.match(t, /Talaado, 1 Dec 2026/); assert.match(t, /😴/); }
+
+console.log('Ads: 9 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day)');
