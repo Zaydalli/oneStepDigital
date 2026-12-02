@@ -102,7 +102,10 @@ export function reportHtml(r) {
 export async function handleAds(req, env) {
   const url = new URL(req.url);
   const key = url.searchParams.get("key") || "";
-  if (!env.ADS_REPORT_KEY || key.length < 16 || key !== env.ADS_REPORT_KEY) return new Response("Unauthorized", { status: 401 });
+  const want = String(env.ADS_REPORT_KEY || "").trim();
+  if (!want) return new Response("Unauthorized: ADS_REPORT_KEY lama helin (Cloudflare → Variables and Secrets, kadib Deploy)", { status: 401 });
+  if (want.length < 16) return new Response("Unauthorized: ADS_REPORT_KEY waa inuu ahaadaa 16+ xaraf", { status: 401 });
+  if (key.trim() !== want) return new Response("Unauthorized: password-ku ma saxna", { status: 401 });
   if (url.pathname === "/ads/sync") {
     const results = await syncAds(env);
     return Response.json({ results }, { headers: { "Cache-Control": "no-store" } });
