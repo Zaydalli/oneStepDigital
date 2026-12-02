@@ -54,4 +54,11 @@ assert.match(html, /\$13\.17/); assert.match(html, /Tigaadsan Likes/);
 // 5. not configured → no calls, no crash
 calls = []; assert.deepEqual(await syncAds({ ...env, META_ADS_TOKEN: '' }), []); assert.equal(calls.length, 0);
 
-console.log('Ads: 5 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured)');
+// 6. Meta echoes a bad token in its error → never shown or stored
+globalThis.fetch = async () => Response.json({ error: { message: 'Malformed access token EAAXyRX7LlC8BTD8KdMsrrr2toCcJqebCCwB4RQFewii' } }, { status: 401 });
+res = await syncAds({ ...env, META_AD_ACCOUNTS: '3033545023656925' });
+assert.doesNotMatch(JSON.stringify(res), /EAAX/); assert.match(res[0].error, /\[token\]/);
+assert.equal(db.prepare("SELECT COUNT(*) n FROM ads_runs WHERE error LIKE '%EAAX%'").get().n, 0);
+assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).text(), /EAAX/);
+
+console.log('Ads: 6 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors)');
