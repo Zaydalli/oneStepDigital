@@ -42,3 +42,6 @@ To revoke ChatGPT's access, change ADS_API_KEY in Cloudflare.
 2. Claude → Customize → Connectors → Add → Custom → Web. Name: `OneStep Ads`. URL: `https://onestep-chat.sayidcali934.workers.dev/mcp/ADS_MCP_KEY` → Add (no OAuth).
 3. In a chat: "report xayeysiiska 7-dii maalmood ii diyaari". Claude calls `get_ads_report` (read-only).
 The secret is in the URL: anyone with the full URL can read the report. To revoke, change ADS_MCP_KEY.
+
+## Monthly Trello cards (for ChatGPT's Trello connector)
+In `TRELLO_REPORT_LIST_ID` the bot keeps: **📘 Qaabka Warbixinta** (report guide), **🗂 <Month> · Dhammaan koontooyinka** (month overview) and **📈 <Month> · <campaign>** (one per campaign, KPIs + daily table + data block). Updated every morning in place; last month is finalised during the first 3 days. Build a month now: `/ads/trello?key=ADS_REPORT_KEY&month=2026-11`.
