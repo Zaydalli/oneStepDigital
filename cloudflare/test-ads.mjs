@@ -16,6 +16,7 @@ let spendToday = '1.50', calls = [], auth = [];
 globalThis.fetch = async (u, o = {}) => {
   u = new URL(String(u)); calls.push(u.toString()); auth.push(o.headers && o.headers.Authorization);
   if (u.pathname.includes('act_111111')) return Response.json({ error: { message: 'no permission' } }, { status: 403 });
+  if (!u.pathname.endsWith('/insights')) return Response.json({ name: u.pathname.includes('3033545023656925') ? 'Tigaadsan Ad account' : 'X', currency: 'USD' });
   if (u.searchParams.get('after') === 'p2') return Response.json({ data: [{ campaign_id: 'c2', campaign_name: 'Deegan', spend: '0.335', impressions: '100', reach: '90', clicks: '3', account_currency: 'USD', date_start: yday }] });
   return Response.json({ data: [
     { campaign_id: 'c1', campaign_name: 'Tigaadsan Likes', spend: '10.73', impressions: '5000', reach: '4000', clicks: '120', account_currency: 'USD', date_start: yday },
@@ -32,7 +33,7 @@ assert.deepEqual(accounts(env), ['3033545023656925', '111111']);
 let res = await syncAds(env);
 assert.deepEqual(res.map(r => [r.account, r.rows, !!r.error]), [['3033545023656925', 3, false], ['111111', 0, true]]);
 assert.ok(auth.every(a => a === 'Bearer tok')); assert.ok(calls.every(c => !c.includes('tok')));
-const range = JSON.parse(new URL(calls[0]).searchParams.get('time_range')); assert.equal(range.until, today);
+const range = JSON.parse(new URL(calls.find(c => c.includes('time_range'))).searchParams.get('time_range')); assert.equal(range.until, today);
 assert.equal((Date.parse(range.until) - Date.parse(range.since)) / 86400000, 29);
 
 // 3. second read (today's spend grew) → same number of rows, updated values (no duplicates)
@@ -115,7 +116,26 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
 {
   const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&from=${yday}&to=${today}`)).text();
   assert.match(html, /Koobi u samee ChatGPT/); assert.match(html, /<textarea id=gpttext hidden>[^<]*CAMPAIGNS/);
-  assert.match(html, /Silent &lt;Ad&gt; \| act_3033545023656925 \| 5\.00/); assert.match(html, /MAALIN KASTA/); assert.match(html, new RegExp(today + "\\*"));
+  assert.match(html, /Silent &lt;Ad&gt; \| Tigaadsan Ad account \| 5\.00/); assert.match(html, /MAALIN KASTA/); assert.match(html, new RegExp(today + "\\*"));
 }
 
-console.log('Ads: 11 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT)');
+// 12. per account: names, filter, sections in report page / Telegram / Trello
+{
+  db.prepare("INSERT OR REPLACE INTO ads_accounts VALUES ('225933163601636','Sayid Alli Mahad','USD',1)").run();
+  db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('225933163601636','s1',?,'Promoting Tigaadsan','USD',1073,9000,8000,439,0,1)").run(yday);
+  const all = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json`)).json();
+  assert.ok(all.accounts.some(a => a.name === 'Tigaadsan Ad account')); assert.ok(all.accounts.some(a => a.name === 'Sayid Alli Mahad'));
+  const one = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json&account=act_225933163601636`)).json();
+  assert.deepEqual([...new Set(one.campaigns.map(c => c.account_id))], ['225933163601636']); assert.equal(one.total_spend_cents, 1073);
+  const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).text();
+  assert.match(html, /class=tabs/); assert.match(html, /🏢 Sayid Alli Mahad/); assert.match(html, /🏢 Tigaadsan Ad account/);
+  const { telegramText, trelloReport } = await import('./ads.js');
+  const mk = (id, name, c, s) => ({ account_id: id, account_name: name, campaign: c, spend_cents: s, impressions: 100, clicks: 5 });
+  const y = [mk('1', 'Abas', 'A1', 500), mk('2', 'Sayid', 'S1', 300)];
+  const d = { yday, y, w: y, warn: [], ySpend: 800, yImp: 200, yClk: 10, wSpend: 800, wClk: 10, mSpend: 800, mClk: 10,
+    byAccount: [{ id: '1', name: 'Abas', y: [y[0]], ySpend: 500, yClk: 5, yImp: 100, wSpend: 500, wClk: 5, mSpend: 500 }, { id: '2', name: 'Sayid', y: [y[1]], ySpend: 300, yClk: 5, yImp: 100, wSpend: 300, wClk: 5, mSpend: 300 }] };
+  const tg = telegramText(d); assert.match(tg, /🏢 <b>Abas<\/b>/); assert.match(tg, /🏢 <b>Sayid<\/b>/); assert.ok(tg.indexOf('Abas') < tg.indexOf('Sayid'));
+  const tr = trelloReport(d).desc; assert.match(tr, /### 🏢 Abas/); assert.match(tr, /Sayid \| account_total_yesterday \| 3\.00/);
+}
+
+console.log('Ads: 12 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections)');

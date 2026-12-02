@@ -7,7 +7,8 @@ const TOOLS = [{
   description: "OneStep Digital's Meta (Facebook/Instagram) ads results, read-only: spend in USD, impressions, clicks, CTR per campaign and per day. Use it when the user asks for an ads / xayeysiis report. Dates are YYYY-MM-DD in Mogadishu time; default is the last 30 days. The last day may be partial.",
   inputSchema: { type: "object", properties: {
     from: { type: "string", description: "Start date YYYY-MM-DD (optional)" },
-    to: { type: "string", description: "End date YYYY-MM-DD (optional, default today)" } }, additionalProperties: false },
+    to: { type: "string", description: "End date YYYY-MM-DD (optional, default today)" },
+    account: { type: "string", description: "Only this ad account id, e.g. 3033545023656925 (optional, default: all accounts). The result lists the accounts with their names." } }, additionalProperties: false },
   annotations: { readOnlyHint: true, title: "Meta ads report" },
 }];
 
@@ -28,11 +29,12 @@ async function handle(env, m) {
       if (p.name !== "get_ads_report") return rpcErr(id, -32602, "Unknown tool");
       const a = p.arguments || {};
       try {
-        const data = await apiReport(env, a.from, a.to);
+        const data = await apiReport(env, a.from, a.to, a.account);
         const t = data.totals;
         const table = [`Meta ads ${data.from} → ${data.to} (USD). Total: $${t.spend} · ${t.impressions} impressions · ${t.clicks} clicks · CTR ${t.ctr_percent ?? "-"}%`,
-          "", "CAMPAIGNS (campaign | ad account | spend $ | impressions | clicks | CTR % | days)",
-          ...data.campaigns.map(c => [c.campaign, c.ad_account, c.spend, c.impressions, c.clicks, c.ctr_percent ?? "-", c.days_with_data].join(" | ")),
+          "", "ACCOUNTS (name | ad account | spend $)", ...data.accounts.map(a => [a.name, a.ad_account, a.spend].join(" | ")),
+          "", "CAMPAIGNS (campaign | account | spend $ | impressions | clicks | CTR % | days)",
+          ...data.campaigns.map(c => [c.campaign, c.account_name || c.ad_account, c.spend, c.impressions, c.clicks, c.ctr_percent ?? "-", c.days_with_data].join(" | ")),
           "", "DAILY (date | spend $ | impressions | clicks)", ...data.daily.map(d => [d.date + (d.partial ? "*" : ""), d.spend, d.impressions, d.clicks].join(" | ")),
           "", `* = still being counted. Last sync: ${data.last_successful_sync || "never"}`].join("\n");
         return rpc(id, { content: [{ type: "text", text: table }, { type: "text", text: JSON.stringify(data) }], structuredContent: data });
