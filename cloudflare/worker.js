@@ -1,4 +1,4 @@
-import { handleAds, syncAds } from "./ads.js";
+import { handleAds, syncAds, dailyReport } from "./ads.js";
 import { handleWhatsApp, waCleanup, sendApprovedQuotes, parseReply, createQuoteCard, normalizePhone, webInbox, ensureTables } from "./whatsapp.js";
 const KNOWLEDGE=`OneStep Digital — Digital Marketing Studio, Muqdisho, Soomaaliya. "Hal Tallaabo Ku Casriyee Ganacsigaaga": OneStep waxay kuu samaysaa naqshado iyo muuqaallo xirfad leh, waxayna kuu maamushaa baraha bulshada iyo xayeysiisyada si macaamiishu toos kuugala soo xiriiraan WhatsApp. Adeegyada: social media, video, web.
 Habka shaqada: 3 tallaabo — Baaris, Hirgelin, Daahfur.
@@ -118,7 +118,7 @@ export default {
  },
  async scheduled(event,env,ctx){
   if(event.cron==="*/5 * * * *"){ctx.waitUntil(sendApprovedQuotes(env).catch(e=>console.warn("quotes_exception",String(e).slice(0,300))));return;}
-  ctx.waitUntil(syncAds(env).catch(e=>console.warn("ads_exception",String(e).slice(0,300))));
+  ctx.waitUntil(syncAds(env).then(()=>dailyReport(env)).catch(e=>console.warn("ads_exception",String(e).slice(0,300))));
   ctx.waitUntil(env.DB.batch([
   env.DB.prepare("DELETE FROM messages WHERE created_at < ?").bind(Date.now()-30*86400000),
   env.DB.prepare("DELETE FROM daily_usage WHERE day < ?").bind(new Date(Date.now()-7*86400000).toISOString().slice(0,10)),

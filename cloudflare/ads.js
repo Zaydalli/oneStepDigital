@@ -98,16 +98,63 @@ const money = c => `$${((c || 0) / 100).toFixed(2)}`;
 
 export function reportHtml(r) {
   r = { ...r, runs: r.runs.map(x => ({ ...x, error: x.error && redact(x.error) })) };
-  const tr = r.campaigns.map(c => `<tr><td>${esc(c.campaign)}<div class=m>act_${esc(c.account_id)} · ${esc(c.campaign_id)}</div></td><td>${money(c.spend_cents)}</td><td>${(c.impressions || 0).toLocaleString("en")}</td><td>${(c.clicks || 0).toLocaleString("en")}</td><td>${c.days}${c.has_today ? " *" : ""}</td></tr>`).join("") || `<tr><td colspan=5>Xog ma jirto muddadan.</td></tr>`;
-  const runs = r.runs.map(x => `<li>${new Date(x.at + TZ_OFFSET_MS).toISOString().slice(0, 16).replace("T", " ")} · act_${esc(x.account_id)} · ${x.ok ? `✅ ${x.rows} saf` : `❌ ${esc(x.error)}`}</li>`).join("");
-  return `<!doctype html><html lang=so><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>OneStep · Xayeysiiska Meta</title>
-<style>body{font:15px system-ui;margin:24px auto;max-width:900px;padding:0 16px;color:#0f172a}h1{font-size:22px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #e2e8f0}th{background:#f1f5f9}.m{font-size:12px;color:#64748b}.t{font-size:28px;font-weight:700;color:#1d4ed8}form{margin:12px 0}input,button{font:inherit;padding:4px 8px}</style>
-<h1>Xayeysiiska Meta — warbixin</h1><p class=m>${esc(r.from)} → ${esc(r.to)} · akhris keliya (ads_read) · * = maanta weli waa la xisaabinayaa</p>
-<div class=t>${money(r.total_spend_cents)}</div><p class=m>Wadarta kharashka muddadan</p>
-<form><input type=hidden name=key value=""><label>Laga bilaabo <input type=date name=from value="${esc(r.from)}"></label> <label>ilaa <input type=date name=to value="${esc(r.to)}"></label> <button>Muuji</button></form>
-<table><tr><th>Campaign</th><th>Kharash</th><th>Impressions</th><th>Clicks</th><th>Maalmo</th></tr>${tr}</table>
-<h2 style="font-size:16px">Akhrisyadii u dambeeyay</h2><ul class=m>${runs || "<li>Weli lama akhrin.</li>"}</ul>
-<script>const k=new URLSearchParams(location.search).get("key");document.querySelector("[name=key]").value=k||"";</script></html>`;
+  const sum = k => r.campaigns.reduce((a, c) => a + (c[k] || 0), 0);
+  const n = v => (v || 0).toLocaleString("en");
+  const ctr = (cl, im) => im ? `${(cl / im * 100).toFixed(1)}%` : "–";
+  const cards = r.campaigns.map(c => `<article class=c>
+    <div class=h><b>${esc(c.campaign)}</b><span class=s>${money(c.spend_cents)}</span></div>
+    <div class=g><div><i>Impressions</i>${n(c.impressions)}</div><div><i>Clicks</i>${n(c.clicks)}</div><div><i>CTR</i>${ctr(c.clicks, c.impressions)}</div><div><i>Maalmo</i>${c.days}${c.has_today ? "*" : ""}</div></div>
+    <div class=m>act_${esc(c.account_id)} · ${esc(c.campaign_id)}</div></article>`).join("") || `<p class=m>Xog ma jirto muddadan.</p>`;
+  const runs = r.runs.map(x => `<li>${new Date(x.at + TZ_OFFSET_MS).toISOString().slice(5, 16).replace("T", " ")} · ${x.ok ? `✅ ${x.rows} saf` : `❌ ${esc(x.error)}`}</li>`).join("");
+  return `<!doctype html><html lang=so><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><title>OneStep · Xayeysiiska Meta</title>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--line:#e2e8f0;--mut:#64748b;--txt:#0f172a;--acc:#1d4ed8;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#020617;--card:#0f172a;--line:#1e293b;--mut:#94a3b8;--txt:#f1f5f9;--acc:#60a5fa;--on:#020617}}
+*{box-sizing:border-box}body{font:15px/1.4 system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--txt)}
+main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0}.m{font-size:12px;color:var(--mut)}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.k div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.k b{display:block;font-size:20px}.k .big b{color:var(--acc)}.k i,.g i{display:block;font-style:normal;font-size:11px;color:var(--mut)}
+form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin:8px 0 14px}form label{font-size:12px;color:var(--mut)}
+input,button{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt)}button{background:var(--acc);color:var(--on);border:0;font-weight:600}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.h{display:flex;justify-content:space-between;gap:8px}.s{font-weight:700;color:var(--acc);white-space:nowrap}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;font-size:14px}ul{padding-left:18px}
+@media(max-width:420px){.k b{font-size:17px}form{grid-template-columns:1fr 1fr}form button{grid-column:span 2}.g{grid-template-columns:repeat(2,1fr)}}
+</style><main>
+<h1>📊 Xayeysiiska Meta</h1><p class=m>${esc(r.from)} → ${esc(r.to)} · akhris keliya · * maanta weli waa la xisaabinayaa</p>
+<div class=k><div class=big><i>Kharash</i><b>${money(r.total_spend_cents)}</b></div><div><i>Impressions</i><b>${n(sum("impressions"))}</b></div><div><i>Clicks</i><b>${n(sum("clicks"))}</b></div></div>
+<form><input type=hidden name=key value=""><label>Laga bilaabo<input type=date name=from value="${esc(r.from)}"></label><label>ilaa<input type=date name=to value="${esc(r.to)}"></label><button>Muuji</button></form>
+${cards}
+<details><summary class=m>Akhrisyadii u dambeeyay</summary><ul class=m>${runs || "<li>Weli lama akhrin.</li>"}</ul></details>
+</main><script>document.querySelector("[name=key]").value=new URLSearchParams(location.search).get("key")||"";</script></html>`;
+}
+
+// ---------------------------------------------------------------------------
+// Daily Trello report card (06:00 after the sync): yesterday + last 7 days + warnings. One card per day.
+
+export async function dailyReport(env, now = Date.now()) {
+  if (!env.TRELLO_KEY || !env.TRELLO_TOKEN || !env.TRELLO_REPORT_LIST_ID) return null;
+  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare("CREATE TABLE IF NOT EXISTS ads_reports (day TEXT PRIMARY KEY, card_id TEXT, at INTEGER)")]);
+  const today = localToday(now), yday = ymd(Date.parse(today) - 86400000), week = ymd(Date.parse(today) - 7 * 86400000);
+  if (await env.DB.prepare("SELECT 1 FROM ads_reports WHERE day=?").bind(yday).first()) return null; // already posted
+  const q = (from, to) => env.DB.prepare(`SELECT MAX(campaign_name) AS campaign, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks
+     FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id, campaign_id HAVING SUM(spend_cents) > 0 ORDER BY SUM(spend_cents) DESC`).bind(from, to).all();
+  const y = (await q(yday, yday)).results, w = (await q(week, yday)).results;
+  const tot = (rows, k) => rows.reduce((a, c) => a + (c[k] || 0), 0);
+  const n = v => (v || 0).toLocaleString("en");
+  const lines = y.map(c => `- **${c.campaign}** — ${money(c.spend_cents)} · ${n(c.impressions)} impressions · ${n(c.clicks)} clicks`);
+  const warn = y.filter(c => c.spend_cents >= 200 && !c.clicks).map(c => `- ⚠️ **${c.campaign}**: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`);
+  const desc = [`**Shalay (${yday})**: ${money(tot(y, "spend_cents"))} · ${n(tot(y, "impressions"))} impressions · ${n(tot(y, "clicks"))} clicks`,
+    `**7-dii maalmood**: ${money(tot(w, "spend_cents"))} · ${n(tot(w, "clicks"))} clicks`, "",
+    y.length ? "**Campaign kasta (shalay):**" : "Shalay xayeysiis lacag ku baxday ma jirin.", ...lines,
+    ...(warn.length ? ["", "**Fiiro gaar ah:**", ...warn] : []), "", "_Akhris keliya (ads_read) · OneStep bot_"].join("\n");
+  const u = new URL("https://api.trello.com/1/cards");
+  u.searchParams.set("key", env.TRELLO_KEY); u.searchParams.set("token", env.TRELLO_TOKEN);
+  const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ idList: env.TRELLO_REPORT_LIST_ID, name: `📊 Xayeysiiska Meta – ${yday} · ${money(tot(y, "spend_cents"))}`, desc: desc.slice(0, 15000), pos: "top" }) });
+  if (!r.ok) { console.warn("ads_report_trello_error", r.status); return null; }
+  const id = (await r.json().catch(() => ({}))).id || null;
+  await env.DB.prepare("INSERT OR IGNORE INTO ads_reports VALUES (?,?,?)").bind(yday, id, Date.now()).run();
+  return id;
 }
 
 /** /ads routes. Protected by ADS_REPORT_KEY (?key=…) so the report opens in a browser. */
@@ -121,6 +168,11 @@ export async function handleAds(req, env) {
   if (url.pathname === "/ads/sync") {
     const results = await syncAds(env);
     return Response.json({ results }, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (url.pathname === "/ads/daily") { // post yesterday's Trello report now (for testing); still once per day
+    await syncAds(env);
+    const id = await dailyReport(env);
+    return Response.json({ posted: !!id, note: id ? "Trello card waa la dhigay" : "Lama dhigin: TRELLO_REPORT_LIST_ID ma jiro, ama shalay horay ayaa loo dhigay" }, { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/ads/report") {
     const r = await adsReport(env, url.searchParams.get("from"), url.searchParams.get("to"));

@@ -16,3 +16,8 @@ Daily at 06:00 Mogadishu the Worker reads campaign insights (last 30 days, today
 - Report: `https://onestep-chat.sayidcali934.workers.dev/ads/report?key=ADS_REPORT_KEY` (`&from=2026-11-29&to=2026-11-29`, `&format=json`)
 
 Compare a day with Ads Manager (same account, same date, same timezone). Errors per account appear at the bottom of the report and in Workers logs (`ads_sync_error`).
+
+## Daily Trello report
+Add `TRELLO_REPORT_LIST_ID` (Text) = the ID of a list such as **📊 Warbixino** (get it from `trello.com/1/boards/UJlmGBmH/lists?fields=name`).
+Every morning after the sync a card is posted there: yesterday per campaign, last 7 days, and ⚠️ campaigns that spent $2+ with 0 clicks. One card per day.
+Test now: `/ads/daily?key=ADS_REPORT_KEY`.
