@@ -22,9 +22,9 @@ assert.deepEqual(list.result.tools.map(t => t.name), ['get_ads_report']); assert
 // seed data via the ads table
 await w.fetch(new Request('https://x.test/ads/openapi.json'), env, {});
 db.exec(`CREATE TABLE IF NOT EXISTS ads_daily (account_id TEXT, campaign_id TEXT, date TEXT, campaign_name TEXT, currency TEXT, spend_cents INTEGER, impressions INTEGER, reach INTEGER, clicks INTEGER, partial INTEGER, fetched_at INTEGER, PRIMARY KEY(account_id,campaign_id,date))`);
-db.prepare("INSERT INTO ads_daily VALUES ('303','c1',?,'Binu Khalifa','USD',1896,10782,9000,89,1,1)").run(today);
+db.prepare("INSERT INTO ads_daily (account_id,campaign_id,date,campaign_name,currency,spend_cents,impressions,reach,clicks,partial,fetched_at) VALUES ('303','c1',?,'Binu Khalifa','USD',1896,10782,9000,89,1,1)").run(today);
 const call = await (await post(P, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_ads_report', arguments: {} } })).json();
-assert.match(call.result.content[0].text, /Binu Khalifa \| act_303 \| 18\.96 \| 10782 \| 89/); assert.equal(call.result.structuredContent.totals.spend, 18.96);
+assert.match(call.result.content[0].text, /REPORT GUIDE/); assert.match(call.result.content[1].text, /Binu Khalifa \| act_303 \| [^|]* \| 18\.96 \| /); assert.equal(call.result.structuredContent.totals.spend, 18.96);
 const bad = await (await post(P, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'delete_everything' } })).json();
 assert.ok(bad.error);
 assert.equal((await w.fetch(new Request('https://x.test' + P), env, {})).status, 405);

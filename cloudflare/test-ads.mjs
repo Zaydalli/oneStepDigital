@@ -66,7 +66,7 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
 // 7. daily report → Trello + Telegram, once per day per channel; HTML-escaped campaign names; mobile page
 {
   const { dailyReport } = await import('./ads.js');
-  db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('3033545023656925','c9',?,'Silent <Ad>','USD',500,800,700,0,0,1)").run(yday);
+  db.prepare("INSERT OR REPLACE INTO ads_daily (account_id,campaign_id,date,campaign_name,currency,spend_cents,impressions,reach,clicks,partial,fetched_at) VALUES ('3033545023656925','c9',?,'Silent <Ad>','USD',500,800,700,0,0,1)").run(yday);
   let trello = [], tg = [], cover = [];
   globalThis.fetch = async (u, o) => { u = String(u);
     if (u.includes('api.telegram.org')) { tg.push({ u, b: JSON.parse(o.body) }); return Response.json({ ok: true }); }
@@ -116,13 +116,13 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
 {
   const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&from=${yday}&to=${today}`)).text();
   assert.match(html, /Koobi u samee ChatGPT/); assert.match(html, /<textarea id=gpttext hidden>[^<]*CAMPAIGNS/);
-  assert.match(html, /Silent &lt;Ad&gt; \| Tigaadsan Ad account \| 5\.00/); assert.match(html, /MAALIN KASTA/); assert.match(html, new RegExp(today + "\\*"));
+  assert.match(html, /Silent &lt;Ad&gt; \| Tigaadsan Ad account \| [^|]* \| 5\.00/); assert.match(html, /MAALIN KASTA/); assert.match(html, new RegExp(today + "\\*"));
 }
 
 // 12. per account: names, filter, sections in report page / Telegram / Trello
 {
   db.prepare("INSERT OR REPLACE INTO ads_accounts VALUES ('225933163601636','Sayid Alli Mahad','USD',1)").run();
-  db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('225933163601636','s1',?,'Promoting Tigaadsan','USD',1073,9000,8000,439,0,1)").run(yday);
+  db.prepare("INSERT OR REPLACE INTO ads_daily (account_id,campaign_id,date,campaign_name,currency,spend_cents,impressions,reach,clicks,partial,fetched_at) VALUES ('225933163601636','s1',?,'Promoting Tigaadsan','USD',1073,9000,8000,439,0,1)").run(yday);
   const all = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json`)).json();
   assert.ok(all.accounts.some(a => a.name === 'Tigaadsan Ad account')); assert.ok(all.accounts.some(a => a.name === 'Sayid Alli Mahad'));
   const one = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json&account=act_225933163601636`)).json();
@@ -138,4 +138,45 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   const tr = trelloReport(d).desc; assert.match(tr, /### 🏢 Abas/); assert.match(tr, /Sayid \| account_total_yesterday \| 3\.00/);
 }
 
-console.log('Ads: 12 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections)');
+// 13. campaign filter (name contains / id) incl. daily rows; backfill days param
+{
+  const j = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json&campaign=binu`)).json();
+  assert.ok(j.campaigns.length === 0 || j.campaigns.every(c => /binu/i.test(c.campaign)));
+  db.prepare("INSERT OR REPLACE INTO ads_daily (account_id,campaign_id,date,campaign_name,currency,spend_cents,impressions,reach,clicks,partial,fetched_at) VALUES ('3033545023656925','bk1',?,'Sales Campaign - Binu Khalifa','USD',943,3859,3000,41,0,1)").run(yday);
+  const k = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json&campaign=Binu%20Khalifa`)).json();
+  assert.deepEqual(k.campaigns.map(c => c.campaign), ['Sales Campaign - Binu Khalifa']); assert.equal(k.total_spend_cents, 943);
+  assert.equal(k.daily.reduce((a, d) => a + d.spend_cents, 0), 943, 'daily rows only for the filtered campaign');
+  let seen = [];
+  globalThis.fetch = async u => { seen.push(String(u)); return Response.json({ data: [] }); };
+  const sj = await (await get(`/ads/sync?key=${env.ADS_REPORT_KEY}&days=120`)).json();
+  assert.equal(sj.days, 120);
+  const tr = JSON.parse(new URL(seen.find(x => x.includes('time_range'))).searchParams.get('time_range'));
+  assert.equal((Date.parse(tr.until) - Date.parse(tr.since)) / 86400000, 119);
+}
+
+// 14. results follow the objective (like Ads Manager) + cost per result in API/report
+{
+  const { pickResult } = await import('./ads.js');
+  const acts = [{ action_type: 'onsite_conversion.messaging_conversation_started_7d', value: '12' }, { action_type: 'link_click', value: '40' }, { action_type: 'like', value: '439' }];
+  assert.deepEqual(pickResult('OUTCOME_SALES', acts, 40), { type: 'messages', n: 12 });
+  assert.deepEqual(pickResult('OUTCOME_ENGAGEMENT', [{ action_type: 'like', value: '439' }], 0), { type: 'page_likes', n: 439 });
+  assert.deepEqual(pickResult('OUTCOME_TRAFFIC', acts, 40), { type: 'link_clicks', n: 40 });
+  assert.deepEqual(pickResult('OUTCOME_AWARENESS', [], 0, '5000'), { type: 'reach', n: 5000 });
+  assert.deepEqual(pickResult('OUTCOME_LEADS', [], 0), { type: 'leads', n: 0 });
+  // sync stores objective/results
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (!u.pathname.endsWith('/insights')) return Response.json({ name: 'Tigaadsan Ad account' });
+    return Response.json({ data: [{ campaign_id: 'bk2', campaign_name: 'Sales Campaign - Binu Khalifa', objective: 'OUTCOME_SALES', spend: '18.96', impressions: '10782', reach: '9000', clicks: '89', inline_link_clicks: '60', actions: acts, account_currency: 'USD', date_start: yday }] }); };
+  await syncAds({ ...env, META_AD_ACCOUNTS: '3033545023656925' });
+  const row = db.prepare("SELECT result_type, results, objective, link_clicks FROM ads_daily WHERE campaign_id='bk2'").get();
+  assert.deepEqual({ ...row }, { result_type: 'messages', results: 12, objective: 'OUTCOME_SALES', link_clicks: 60 });
+  const e = { ...env, ADS_API_KEY: 'g'.repeat(24) };
+  const j = await (await w.fetch(new Request(`https://x.test/ads/api/report?campaign=Binu`, { headers: { 'X-API-Key': 'g'.repeat(24) } }), e, {})).json();
+  const c = j.campaigns.find(x => x.campaign_id === 'bk2');
+  assert.equal(c.results, 12); assert.equal(c.result_label, 'Wadahadal (messages)'); assert.equal(c.cost_per_result, 1.58); assert.ok(c.cpc && c.cpm);
+  assert.match(j.report_guide, /Soo koobid/); assert.ok(j.results_by_type.some(x => x.type === 'messages'));
+  const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&campaign=Binu`)).text();
+  assert.match(html, /🎯 Wadahadal \(messages\)/); assert.match(html, /\$1\.58/); assert.match(html, /Soo koobid/);
+}
+
+console.log('Ads: 14 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');
