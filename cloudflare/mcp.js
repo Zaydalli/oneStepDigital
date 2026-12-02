@@ -1,6 +1,6 @@
 // Minimal remote MCP server (Streamable HTTP, JSON responses) so Claude can read the ads report.
 // URL: /mcp/<ADS_MCP_KEY> — the secret path is the credential (Claude custom connector, no OAuth). Read-only.
-import { apiReport, localToday } from "./ads.js";
+import { apiReport, localToday, REPORT_GUIDE } from "./ads.js";
 
 const TOOLS = [{
   name: "get_ads_report",
@@ -22,7 +22,7 @@ async function handle(env, m) {
     case "initialize":
       return rpc(id, { protocolVersion: (m.params && m.params.protocolVersion) || "2025-06-18", capabilities: { tools: {} },
         serverInfo: { name: "onestep-ads", version: "1.0.0" },
-        instructions: `Read-only Meta ads data for OneStep Digital. Today in Mogadishu: ${localToday()}. Write reports in Somali unless asked otherwise; never invent numbers.` });
+        instructions: `Read-only Meta ads data for OneStep Digital. Today in Mogadishu: ${localToday()}. For a client report call get_ads_report with campaign=<client name> and the month's dates, then follow the REPORT GUIDE it returns (Somali unless asked otherwise; never invent numbers).` });
     case "ping": return rpc(id, {});
     case "tools/list": return rpc(id, { tools: TOOLS });
     case "tools/call": {
@@ -34,11 +34,13 @@ async function handle(env, m) {
         const t = data.totals;
         const table = [`Meta ads ${data.from} → ${data.to}${a.campaign ? ` · campaign filter: ${a.campaign}` : ""} (USD). Total: $${t.spend} · ${t.impressions} impressions · ${t.clicks} clicks · CTR ${t.ctr_percent ?? "-"}%`,
           "", "ACCOUNTS (name | ad account | spend $)", ...data.accounts.map(a => [a.name, a.ad_account, a.spend].join(" | ")),
-          "", "CAMPAIGNS (campaign | account | spend $ | impressions | clicks | CTR % | days)",
-          ...data.campaigns.map(c => [c.campaign, c.account_name || c.ad_account, c.spend, c.impressions, c.clicks, c.ctr_percent ?? "-", c.days_with_data].join(" | ")),
-          "", "DAILY (date | spend $ | impressions | clicks)", ...data.daily.map(d => [d.date + (d.partial ? "*" : ""), d.spend, d.impressions, d.clicks].join(" | ")),
+          "", "RESULTS BY TYPE (type | results | spend $ | cost per result $)", ...data.results_by_type.map(x => [x.label, x.results, x.spend, x.cost_per_result ?? "-"].join(" | ")),
+          "", "CAMPAIGNS (campaign | account | objective | spend $ | results | result type | cost/result $ | impressions | clicks | link clicks | CTR % | CPC $ | CPM $ | days)",
+          ...data.campaigns.map(c => [c.campaign, c.account_name || c.ad_account, c.objective || "-", c.spend, c.results, c.result_label, c.cost_per_result ?? "-", c.impressions, c.clicks, c.link_clicks, c.ctr_percent ?? "-", c.cpc ?? "-", c.cpm ?? "-", c.days_with_data].join(" | ")),
+          "", "DAILY (date | spend $ | impressions | clicks | results)", ...data.daily.map(d => [d.date + (d.partial ? "*" : ""), d.spend, d.impressions, d.clicks, d.results].join(" | ")),
           "", `* = still being counted. Last sync: ${data.last_successful_sync || "never"}`].join("\n");
-        return rpc(id, { content: [{ type: "text", text: table }, { type: "text", text: JSON.stringify(data) }], structuredContent: data });
+        const { report_guide, ...rest } = data;
+        return rpc(id, { content: [{ type: "text", text: "REPORT GUIDE (follow when the user asks for a report):\n" + REPORT_GUIDE }, { type: "text", text: table }, { type: "text", text: JSON.stringify(rest) }], structuredContent: data });
       } catch (e) { console.warn("mcp_tool_error", String(e).slice(0, 200)); return rpc(id, { content: [{ type: "text", text: "Report unavailable right now." }], isError: true }); }
     }
     default:

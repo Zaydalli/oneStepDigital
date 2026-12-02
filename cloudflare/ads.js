@@ -16,6 +16,31 @@ const RUNS = "CREATE TABLE IF NOT EXISTS ads_runs (id TEXT PRIMARY KEY, at INTEG
 
 /** Never echo access tokens (Meta repeats a bad token inside its error message). */
 export const redact = s => String(s || "").replace(/EA[A-Za-z0-9]{20,}/g, "[token]").replace(/\d{6,}:[A-Za-z0-9_-]{30,}/g, "[token]").replace(/Bearer\s+\S+/gi, "Bearer [token]");
+// What counts as a "result" depends on the campaign objective (like Ads Manager's Results column).
+const RESULT_LABEL = { messages: "Wadahadal (messages)", purchases: "Iib", leads: "Leads", page_likes: "Page likes", engagement: "Engagement",
+  landing_page_views: "Booqasho bogga", link_clicks: "Link clicks", reach: "Reach", app_installs: "App installs", video_views: "Video views" };
+const ACTION = {
+  messages: ["onsite_conversion.messaging_conversation_started_7d"],
+  purchases: ["offsite_conversion.fb_pixel_purchase", "purchase", "onsite_web_purchase", "onsite_conversion.purchase", "omni_purchase"],
+  leads: ["lead", "onsite_conversion.lead_grouped", "offsite_conversion.fb_pixel_lead"],
+  page_likes: ["like"], engagement: ["post_engagement", "page_engagement"], landing_page_views: ["landing_page_view"],
+  link_clicks: ["link_click"], app_installs: ["mobile_app_install", "app_install"], video_views: ["video_view"] };
+export function pickResult(objective, actions, linkClicks, reach) {
+  const a = {}; for (const x of actions || []) a[x.action_type] = (a[x.action_type] || 0) + (parseInt(x.value) || 0);
+  const get = t => { for (const k of ACTION[t]) if (a[k]) return a[k]; return 0; };
+  const o = String(objective || "").toUpperCase();
+  const order = /SALES|CONVERSIONS|PRODUCT_CATALOG/.test(o) ? ["purchases", "messages", "leads", "link_clicks"]
+    : /LEAD/.test(o) ? ["leads", "messages", "link_clicks"]
+    : /MESSAGES/.test(o) ? ["messages", "link_clicks"]
+    : /ENGAGEMENT|PAGE_LIKES|POST_ENGAGEMENT/.test(o) ? ["messages", "page_likes", "engagement"]
+    : /TRAFFIC|LINK_CLICKS/.test(o) ? ["landing_page_views", "link_clicks"]
+    : /APP/.test(o) ? ["app_installs", "link_clicks"]
+    : /VIDEO/.test(o) ? ["video_views", "engagement"]
+    : /AWARENESS|REACH|BRAND/.test(o) ? ["reach"] : ["messages", "purchases", "leads", "link_clicks"];
+  for (const t of order) { const n = t === "reach" ? (parseInt(reach) || 0) : t === "link_clicks" ? (get(t) || parseInt(linkClicks) || 0) : get(t); if (n) return { type: t, n }; }
+  return { type: order[0], n: 0 };
+}
+export const resultLabel = t => RESULT_LABEL[t] || t || "Natiijo";
 const ymd = ms => new Date(ms).toISOString().slice(0, 10);
 export const localToday = (now = Date.now()) => ymd(now + TZ_OFFSET_MS);
 export const accounts = env => String(env.META_AD_ACCOUNTS || "").split(",").map(s => s.trim().replace(/^act_/, "")).filter(s => /^\d{5,20}$/.test(s));
@@ -50,7 +75,7 @@ export async function syncAccount(env, accountId, now = Date.now(), days = DAYS)
   u.searchParams.set("level", "campaign");
   u.searchParams.set("time_increment", "1");
   u.searchParams.set("time_range", JSON.stringify({ since, until }));
-  u.searchParams.set("fields", "campaign_id,campaign_name,spend,impressions,reach,clicks,account_currency,date_start");
+  u.searchParams.set("fields", "campaign_id,campaign_name,objective,spend,impressions,reach,clicks,inline_link_clicks,actions,account_currency,date_start");
   u.searchParams.set("limit", "500");
   // Account name (shown as a section heading in every report). Best-effort.
   try {
@@ -59,23 +84,38 @@ export async function syncAccount(env, accountId, now = Date.now(), days = DAYS)
   } catch {}
   const data = await graphAll(env, u.toString());
   const at = Date.now();
-  const stmts = data.filter(d => d.campaign_id && d.date_start).map(d => env.DB.prepare(
-    `INSERT INTO ads_daily (account_id,campaign_id,date,campaign_name,currency,spend_cents,impressions,reach,clicks,partial,fetched_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?)
+  const stmts = data.filter(d => d.campaign_id && d.date_start).map(d => {
+    const r = pickResult(d.objective, d.actions, d.inline_link_clicks, d.reach);
+    const keep = {}; for (const x of d.actions || []) if (Object.values(ACTION).flat().includes(x.action_type)) keep[x.action_type] = parseInt(x.value) || 0;
+    return env.DB.prepare(
+    `INSERT INTO ads_daily (account_id,campaign_id,date,campaign_name,currency,spend_cents,impressions,reach,clicks,partial,fetched_at,objective,link_clicks,result_type,results,actions)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT(account_id,campaign_id,date) DO UPDATE SET campaign_name=excluded.campaign_name, currency=excluded.currency,
        spend_cents=excluded.spend_cents, impressions=excluded.impressions, reach=excluded.reach, clicks=excluded.clicks,
-       partial=excluded.partial, fetched_at=excluded.fetched_at`
+       partial=excluded.partial, fetched_at=excluded.fetched_at, objective=excluded.objective, link_clicks=excluded.link_clicks,
+       result_type=excluded.result_type, results=excluded.results, actions=excluded.actions`
   ).bind(accountId, String(d.campaign_id), d.date_start, String(d.campaign_name || "").slice(0, 200), d.account_currency || "USD",
-    toCents(d.spend), parseInt(d.impressions) || 0, parseInt(d.reach) || 0, parseInt(d.clicks) || 0, d.date_start === until ? 1 : 0, at));
+    toCents(d.spend), parseInt(d.impressions) || 0, parseInt(d.reach) || 0, parseInt(d.clicks) || 0, d.date_start === until ? 1 : 0, at,
+    String(d.objective || ""), parseInt(d.inline_link_clicks) || 0, r.type, r.n, JSON.stringify(keep)); });
   if (stmts.length) await env.DB.batch(stmts);
   return stmts.length;
 }
 
 /** Sync every configured account; failures are logged per account and never stop the others. */
+let migrated = false;
+async function migrate(env) {
+  if (migrated) return;
+  await env.DB.prepare(TABLE).run();
+  for (const col of ["objective TEXT", "link_clicks INTEGER NOT NULL DEFAULT 0", "result_type TEXT", "results INTEGER NOT NULL DEFAULT 0", "actions TEXT"])
+    { try { await env.DB.prepare(`ALTER TABLE ads_daily ADD COLUMN ${col}`).run(); } catch {} }
+  migrated = true;
+}
+
 export async function syncAds(env, days = DAYS) {
   if (!env.META_ADS_TOKEN || !accounts(env).length) { console.warn("ads_not_configured"); return []; }
   await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS), env.DB.prepare(ACCTS),
     env.DB.prepare("DELETE FROM ads_runs WHERE error LIKE '%EA%' AND error NOT LIKE '%[token]%'")]); // purge errors saved before redaction
+  await migrate(env);
   const results = [];
   for (const id of accounts(env)) {
     let rows = 0, error = null;
@@ -89,6 +129,7 @@ export async function syncAds(env, days = DAYS) {
 /** Totals per campaign for a date range (default: last 30 days). */
 export async function adsReport(env, from, to, account = "", campaign = "") {
   await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS), env.DB.prepare(ACCTS)]);
+  await migrate(env);
   to = /^\d{4}-\d{2}-\d{2}$/.test(to || "") ? to : localToday();
   from = /^\d{4}-\d{2}-\d{2}$/.test(from || "") ? from : ymd(Date.parse(to) - (DAYS - 1) * 86400000);
   account = String(account || "").replace(/^act_/, "");
@@ -99,11 +140,12 @@ export async function adsReport(env, from, to, account = "", campaign = "") {
   if (campaign) { f += " AND (LOWER(d.campaign_name) LIKE ? OR d.campaign_id = ?)"; b.push(`%${campaign.toLowerCase()}%`, campaign); }
   const rows = (await env.DB.prepare(
     `SELECT d.account_id, MAX(a.name) AS account_name, d.campaign_id, MAX(d.campaign_name) AS campaign, MAX(d.currency) AS currency, SUM(d.spend_cents) AS spend_cents,
-       SUM(d.impressions) AS impressions, SUM(d.reach) AS reach_sum, SUM(d.clicks) AS clicks, COUNT(*) AS days, MAX(d.partial) AS has_today, MAX(d.fetched_at) AS fetched_at
+       SUM(d.impressions) AS impressions, SUM(d.reach) AS reach_sum, SUM(d.clicks) AS clicks, SUM(d.link_clicks) AS link_clicks,
+       SUM(d.results) AS results, MAX(d.result_type) AS result_type, MAX(d.objective) AS objective, COUNT(*) AS days, MAX(d.partial) AS has_today, MAX(d.fetched_at) AS fetched_at
      FROM ads_daily d LEFT JOIN ads_accounts a ON a.account_id = d.account_id
      WHERE d.date BETWEEN ? AND ?${f} GROUP BY d.account_id, d.campaign_id ORDER BY spend_cents DESC`).bind(...b).all()).results;
   const last = await env.DB.prepare("SELECT at, account_id, rows, ok, error FROM ads_runs ORDER BY at DESC LIMIT 5").all();
-  const daily = (await env.DB.prepare(`SELECT date, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks, MAX(partial) AS partial
+  const daily = (await env.DB.prepare(`SELECT date, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks, SUM(results) AS results, MAX(partial) AS partial
      FROM ads_daily d WHERE date BETWEEN ? AND ?${f} GROUP BY date ORDER BY date`).bind(...b).all()).results;
   const known = (await env.DB.prepare("SELECT account_id, name FROM ads_accounts").all()).results;
   const names = Object.fromEntries(known.map(a => [a.account_id, a.name]));
@@ -117,17 +159,31 @@ export async function adsReport(env, from, to, account = "", campaign = "") {
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const money = c => `$${((c || 0) / 100).toFixed(2)}`;
 
+/** How a professional client report should look (used by the ChatGPT prompt and the Claude tool). */
+export const REPORT_GUIDE = `Qor warbixin xayeysiis oo professional ah, Soomaali, oo loogu talagalay macmiilka (ama maamulka OneStep). Isticmaal xogta oo keliya — ha samayn tiro aan xogta ku jirin; haddii wax maqan yihiin, sheeg.
+Qaabka:
+1. Cinwaan: "Warbixinta Xayeysiiska — <macmiil/campaign> — <muddada>" iyo "Waxaa diyaariyay: OneStep Digital".
+2. Soo koobid (3–4 jumlo): maxaa la bixiyay, maxaa la helay, gunaanadka.
+3. Shax KPI: Kharash · Natiijooyin (nooca) · Kharashka natiijo kasta · Impressions · Clicks · CTR · CPC · CPM.
+4. Campaign kasta: ujeeddada, natiijooyinka, kharashka natiijo kasta, CTR — kan ugu fiican iyo kan ugu liita iyo sababta.
+5. Isbeddelka maalinlaha ah: maalmaha ugu fiican/ugu liita, joogsiyada (maalmo aan xayeysiis socon).
+6. Waxa shaqeeyay / waxa aan shaqeyn.
+7. 3–5 talo oo la qaadi karo bisha xigta (miisaaniyad, creative, targeting, waqti).
+8. Ogeysiis: "Tirooyinka waxaa laga soo qaaday Meta Ads Manager (akhris keliya). Maalinta ugu dambeysa (*) weli waa la xisaabinayaa. Reach-ka maalmaha la isku daray ma aha reach dhab ah."
+Qaab nadiif ah: cinwaanno, shax, dhibco gaagaaban.`;
+
 /** Text to paste into ChatGPT (works on any plan): instructions + the data. */
 export function chatgptPrompt(r) {
   const usd = c => ((c || 0) / 100).toFixed(2);
   const ctr = (cl, im) => im ? (cl / im * 100).toFixed(2) : "-";
+  const cpr = (sp, n) => n ? "$" + (sp / 100 / n).toFixed(2) : "-";
   return [
-    "Waxaad tahay khabiir xayeysiiska Meta ee OneStep Digital (Muqdisho). Xogta hoose waa xayeysiiska Meta (Facebook/Instagram) ee muddada " + r.from + " ilaa " + r.to + ", USD.",
-    "Ku qor warbixin kooban oo Soomaali ah: 1) wadarta kharashka, impressions, clicks iyo CTR; 2) campaign-ka ugu fiican iyo ugu liita (CTR iyo kharashka click kasta); 3) isbeddelka maalinlaha ah; 4) digniino (kharash badan, clicks yar); 5) 3 talo oo la qaadi karo. Ha sameyn tirooyin aan xogta ku jirin. Maalinta ugu dambeysa (*) weli waa la xisaabinayaa.",
-    "", "CAMPAIGNS (campaign | ad account | spend $ | impressions | clicks | CTR % | maalmo)",
-    ...r.campaigns.map(c => [c.campaign, (c.account_name || "act_" + c.account_id), usd(c.spend_cents), c.impressions || 0, c.clicks || 0, ctr(c.clicks, c.impressions), c.days].join(" | ")),
-    "", "MAALIN KASTA (taariikh | spend $ | impressions | clicks)",
-    ...(r.daily || []).map(d => [d.date + (d.partial ? "*" : ""), usd(d.spend_cents), d.impressions || 0, d.clicks || 0].join(" | ")),
+    "Waxaad tahay khabiir xayeysiiska Meta ee OneStep Digital (Muqdisho). Xogta hoose waa xayeysiiska Meta (Facebook/Instagram) ee muddada " + r.from + " ilaa " + r.to + (r.campaign ? " — campaign: " + r.campaign : "") + ", USD.",
+    REPORT_GUIDE,
+    "", "CAMPAIGNS (campaign | account | ujeeddo | spend $ | natiijo | nooca natiijada | kharash/natiijo | impressions | clicks | link clicks | CTR % | maalmo)",
+    ...r.campaigns.map(c => [c.campaign, (c.account_name || "act_" + c.account_id), c.objective || "-", usd(c.spend_cents), c.results || 0, resultLabel(c.result_type), cpr(c.spend_cents, c.results), c.impressions || 0, c.clicks || 0, c.link_clicks || 0, ctr(c.clicks, c.impressions), c.days].join(" | ")),
+    "", "MAALIN KASTA (taariikh | spend $ | impressions | clicks | natiijo)",
+    ...(r.daily || []).map(d => [d.date + (d.partial ? "*" : ""), usd(d.spend_cents), d.impressions || 0, d.clicks || 0, d.results || 0].join(" | ")),
     "", "WADARTA: $" + usd(r.total_spend_cents),
   ].join("\n");
 }
@@ -140,7 +196,7 @@ export function reportHtml(r) {
   const groups = [...new Set(r.campaigns.map(c => c.account_id))];
   const card = c => `<article class=c>
     <div class=h><b>${esc(c.campaign)}</b><span class=s>${money(c.spend_cents)}</span></div>
-    <div class=g><div><i>Impressions</i>${n(c.impressions)}</div><div><i>Clicks</i>${n(c.clicks)}</div><div><i>CTR</i>${ctr(c.clicks, c.impressions)}</div><div><i>Maalmo</i>${c.days}${c.has_today ? "*" : ""}</div></div>
+    <div class=g><div><i>🎯 ${esc(resultLabel(c.result_type))}</i>${n(c.results)}</div><div><i>Kharash/natiijo</i>${c.results ? money(Math.round(c.spend_cents / c.results)) : "–"}</div><div><i>Impressions</i>${n(c.impressions)}</div><div><i>Clicks · CTR</i>${n(c.clicks)} · ${ctr(c.clicks, c.impressions)}</div></div>
     <div class=m>act_${esc(c.account_id)} · ${esc(c.campaign_id)}</div></article>`;
   const cards = groups.map(id => { const cs = r.campaigns.filter(c => c.account_id === id);
     return `<h2 class=ac>🏢 ${esc(cs[0].account_name)} <span>${money(cs.reduce((a, c) => a + (c.spend_cents || 0), 0))}</span></h2>${cs.map(card).join("")}`; }).join("") || `<p class=m>Xog ma jirto muddadan.</p>`;
@@ -186,8 +242,9 @@ async function dailyData(env, now) {
   await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(SENT)]);
   const today = localToday(now), yday = ymd(Date.parse(today) - 86400000), week = ymd(Date.parse(today) - 7 * 86400000);
   await env.DB.prepare(ACCTS).run();
+  await migrate(env);
   const q = (from, to) => env.DB.prepare(`SELECT d.account_id, COALESCE(MAX(a.name), 'act_' || d.account_id) AS account_name, MAX(d.campaign_name) AS campaign,
-       SUM(d.spend_cents) AS spend_cents, SUM(d.impressions) AS impressions, SUM(d.clicks) AS clicks
+       SUM(d.spend_cents) AS spend_cents, SUM(d.impressions) AS impressions, SUM(d.clicks) AS clicks, SUM(d.results) AS results, MAX(d.result_type) AS result_type
      FROM ads_daily d LEFT JOIN ads_accounts a ON a.account_id = d.account_id
      WHERE d.date BETWEEN ? AND ? GROUP BY d.account_id, d.campaign_id HAVING SUM(d.spend_cents) > 0 ORDER BY SUM(d.spend_cents) DESC`).bind(from, to).all();
   const y = (await q(yday, yday)).results, w = (await q(week, yday)).results, mo = (await q(yday.slice(0, 8) + "01", yday)).results;
@@ -231,15 +288,15 @@ export function trelloReport(d) {
     d.y.length ? `**💰 Shalay:** ${money(d.ySpend)}  ·  👁 ${n(d.yImp)}  ·  👆 ${n(d.yClk)} clicks  ·  CTR ${pct(d.yClk, d.yImp)}` : "😴 **Shalay xayeysiis lacag ku baxday ma jirin.**",
     `**📈 7 maalmood:** ${money(d.wSpend)}  ·  ${n(d.wClk)} clicks`,
     `**📅 ${MONTHS[dt.getUTCMonth()]} ilaa hadda:** ${money(d.mSpend)}  ·  ${n(d.mClk)} clicks`];
-  const row = (c, i) => `${i + 1}. **${c.campaign}** — ${money(c.spend_cents)}  ·  👁 ${n(c.impressions)}  ·  👆 ${n(c.clicks)}  ·  CTR ${pct(c.clicks, c.impressions)}`;
+  const row = (c, i) => `${i + 1}. **${c.campaign}** — ${money(c.spend_cents)}  ·  🎯 ${n(c.results)} ${resultLabel(c.result_type)}${c.results ? ` (${money(Math.round(c.spend_cents / c.results))} midkiiba)` : ""}  ·  👆 ${n(c.clicks)}  ·  CTR ${pct(c.clicks, c.impressions)}`;
   const accts = (d.byAccount || []).filter(a => a.wSpend || a.ySpend);
   if (accts.length > 1) for (const a of accts) L.push("", `### 🏢 ${a.name}`, `**Shalay:** ${money(a.ySpend)} · ${n(a.yClk)} clicks  ·  **7 maalmood:** ${money(a.wSpend)}  ·  **Bishan:** ${money(a.mSpend)}`, ...(a.y.length ? a.y.map(row) : ["😴 Shalay ma socon"]));
   else if (d.y.length) L.push("", "### 🏆 Campaign-yada (shalay)", ...d.y.map(row));
   if (d.warn.length) L.push("", "### ⚠️ Fiiro gaar ah", ...d.warn.map(c => `- **${c.campaign}**: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`));
   L.push("", "---", "### 🤖 Xogta (AI / falanqayn)", "```",
     `report=meta_ads date=${d.yday} currency=USD source=Meta Marketing API (ads_read)`,
-    "ad_account | campaign | spend | impressions | clicks | ctr_percent",
-    ...d.y.map(c => `${c.account_name || c.account_id} | ${c.campaign} | ${(c.spend_cents / 100).toFixed(2)} | ${c.impressions || 0} | ${c.clicks || 0} | ${c.impressions ? (c.clicks / c.impressions * 100).toFixed(2) : "-"}`),
+    "ad_account | campaign | spend | results | result_type | impressions | clicks | ctr_percent",
+    ...d.y.map(c => `${c.account_name || c.account_id} | ${c.campaign} | ${(c.spend_cents / 100).toFixed(2)} | ${c.results || 0} | ${c.result_type || "-"} | ${c.impressions || 0} | ${c.clicks || 0} | ${c.impressions ? (c.clicks / c.impressions * 100).toFixed(2) : "-"}`),
     ...(d.byAccount || []).map(a => `${a.name} | account_total_yesterday | ${(a.ySpend / 100).toFixed(2)} | ${a.yImp} | ${a.yClk}`),
     `yesterday_total | ${(d.ySpend / 100).toFixed(2)} | ${d.yImp} | ${d.yClk}`,
     `last_7_days_total | ${(d.wSpend / 100).toFixed(2)} | ${d.wImp || 0} | ${d.wClk}`,
@@ -279,7 +336,7 @@ const medal = i => ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
 
 /** Telegram message: short, scannable on a phone. */
 function tgCampaigns(d) {
-  const line = (c, i) => [`${medal(i)} ${tgEsc(c.campaign)} — <b>${money(c.spend_cents)}</b>`, `      👁 ${n(c.impressions)} · 👆 ${n(c.clicks)} · CTR ${pct(c.clicks, c.impressions)}`];
+  const line = (c, i) => [`${medal(i)} ${tgEsc(c.campaign)} — <b>${money(c.spend_cents)}</b>`, `      🎯 ${n(c.results)} ${tgEsc(resultLabel(c.result_type))}${c.results ? ` (${money(Math.round(c.spend_cents / c.results))} midkiiba)` : ""} · 👆 ${n(c.clicks)} · CTR ${pct(c.clicks, c.impressions)}`];
   const accts = (d.byAccount || []).filter(a => a.wSpend || a.ySpend);
   if (accts.length <= 1) return [`<b>Campaign-yada</b>`, ...d.y.slice(0, 8).flatMap(line), ...(d.y.length > 8 ? [`… iyo ${d.y.length - 8} kale`] : [])];
   return accts.flatMap(a => ["", `🏢 <b>${tgEsc(a.name)}</b> — shalay <b>${money(a.ySpend)}</b> · 7 maalmood ${money(a.wSpend)}`,
@@ -355,18 +412,24 @@ export function openApi(origin) {
 export async function apiReport(env, from, to, account, campaign) {
   const r = await adsReport(env, from, to, account, campaign);
   const usd = c => Math.round(c || 0) / 100;
-  const daily = (r.daily || []).map(d => ({ date: d.date, s: d.spend_cents, i: d.impressions, c: d.clicks, p: d.partial }));
+  const daily = (r.daily || []).map(d => ({ date: d.date, s: d.spend_cents, i: d.impressions, c: d.clicks, r: d.results, p: d.partial }));
   const imp = r.campaigns.reduce((a, c) => a + (c.impressions || 0), 0), clk = r.campaigns.reduce((a, c) => a + (c.clicks || 0), 0);
   const ok = r.runs.find(x => x.ok);
   return {
     from: r.from, to: r.to, currency: "USD", today_mogadishu: localToday(),
     totals: { spend: usd(r.total_spend_cents), impressions: imp, clicks: clk, ctr_percent: imp ? +(clk / imp * 100).toFixed(2) : null },
     accounts: r.accounts.map(a => ({ ad_account: `act_${a.id}`, name: a.name, spend: usd(a.spend_cents) })),
-    campaigns: r.campaigns.map(c => ({ campaign: c.campaign, ad_account: `act_${c.account_id}`, account_name: c.account_name, campaign_id: c.campaign_id, spend: usd(c.spend_cents),
+    report_guide: REPORT_GUIDE,
+    results_by_type: Object.values(r.campaigns.reduce((acc, c) => { const t = c.result_type || "-"; acc[t] = acc[t] || { type: t, label: resultLabel(t), results: 0, spend: 0 }; acc[t].results += c.results || 0; acc[t].spend += usd(c.spend_cents); return acc; }, {}))
+      .map(x => ({ ...x, spend: +x.spend.toFixed(2), cost_per_result: x.results ? +(x.spend / x.results).toFixed(2) : null })),
+    campaigns: r.campaigns.map(c => ({ campaign: c.campaign, ad_account: `act_${c.account_id}`, account_name: c.account_name,
+      objective: c.objective || null, result_type: c.result_type || null, result_label: resultLabel(c.result_type), results: c.results || 0,
+      cost_per_result: c.results ? +(usd(c.spend_cents) / c.results).toFixed(2) : null, link_clicks: c.link_clicks || 0,
+      cpc: c.clicks ? +(usd(c.spend_cents) / c.clicks).toFixed(2) : null, cpm: c.impressions ? +(usd(c.spend_cents) / c.impressions * 1000).toFixed(2) : null, campaign_id: c.campaign_id, spend: usd(c.spend_cents),
       impressions: c.impressions || 0, clicks: c.clicks || 0, ctr_percent: c.impressions ? +((c.clicks || 0) / c.impressions * 100).toFixed(2) : null, days_with_data: c.days, includes_today: !!c.has_today })),
-    daily: daily.map(d => ({ date: d.date, spend: usd(d.s), impressions: d.i, clicks: d.c, partial: !!d.p })),
+    daily: daily.map(d => ({ date: d.date, spend: usd(d.s), impressions: d.i, clicks: d.c, results: d.r || 0, partial: !!d.p })),
     last_successful_sync: ok ? new Date(ok.at).toISOString() : null,
-    notes: "Read-only data from Meta Marketing API (ads_read). Today's numbers are partial. Results/conversions are not included yet.",
+    notes: "Read-only data from Meta Marketing API (ads_read). Results follow each campaign objective (messages, purchases, leads, page likes, link clicks…). Today's numbers are partial. Summed daily reach is not unique reach.",
   };
 }
 
