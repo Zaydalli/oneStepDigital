@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 const { default: w } = await import('./worker.js');
-const { toCents, accounts, localToday, syncAds } = await import('./ads.js');
+const { toCents, accounts, localToday, syncAds, cleanToken } = await import('./ads.js');
 
 const db = new DatabaseSync(':memory:');
 const prepare = sql => ({ args: [], bind(...a) { this.args = a; return this; },
@@ -24,6 +24,7 @@ globalThis.fetch = async (u, o = {}) => {
 };
 
 // 1. helpers
+assert.equal(cleanToken(' Bearer "EAAabc123"\n'), 'EAAabc123'); assert.equal(cleanToken('EAAabc123EAAabc123'), 'EAAabc123');
 assert.equal(toCents('12.345'), 1235); assert.equal(toCents(undefined), 0);
 assert.deepEqual(accounts(env), ['3033545023656925', '111111']);
 

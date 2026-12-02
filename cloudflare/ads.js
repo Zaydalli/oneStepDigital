@@ -21,10 +21,18 @@ export const accounts = env => String(env.META_AD_ACCOUNTS || "").split(",").map
 /** Money as integer cents, so totals never drift ("12.345" → 1235). */
 export const toCents = v => Math.round((parseFloat(v) || 0) * 100);
 
+/** Clean a pasted token: spaces/newlines, quotes, a "Bearer " prefix, or the same token pasted twice. */
+export function cleanToken(t) {
+  let x = String(t || "").replace(/^\s*bearer\s+/i, "").replace(/["'\s]/g, "");
+  const h = x.length / 2;
+  if (x.length % 2 === 0 && x.slice(0, h) === x.slice(h)) x = x.slice(0, h);
+  return x;
+}
+
 async function graphAll(env, url) {
   const rows = [];
   for (let page = 0; url && page < 20; page++) {
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${env.META_ADS_TOKEN}` }, signal: AbortSignal.timeout(20000) });
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${cleanToken(env.META_ADS_TOKEN)}` }, signal: AbortSignal.timeout(20000) });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(redact(`graph ${r.status}: ${(body.error && body.error.message) || "error"}`).slice(0, 300));
     rows.push(...(body.data || []));
