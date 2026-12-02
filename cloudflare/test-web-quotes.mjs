@@ -41,7 +41,7 @@ assert.equal(r.quote, false); assert.equal(Object.keys(board).length, 0);
 // 3. confirmed brief → marker hidden from visitor, card with AI draft, quote=true
 gem = ['Mahadsanid Ali! Kooxda ayaa qiimaha kuu diyaarinaysa.\n[[QUOTE]]{"service":"Website","business":"Baraada Restaurant","name":"Ali","phone":"0615 111 222","summary":"4 bog + EVC","details":"menu, EVC, domain"}',
        '{"price":"$460","breakdown":"4 bog $250; EVC $150; domain $60"}'];
-r = await call('/chat', { message: 'haa sax', session: SESSION, history: [{ role: 'user', text: 'website rabaa' }] });
+r = await call('/chat', { message: 'haa sax', session: SESSION, history: [{ role: 'user', text: 'website rabaa, Baraada Restaurant' }, { role: 'user', text: 'Ali, 0615 111 222' }] });
 assert.equal(r.quote, true); assert.doesNotMatch(r.reply, /QUOTE|\{/);
 const card = board.w1; assert.equal(card.list, 'NEW');
 assert.match(card.name, /Website – Baraada Restaurant/); assert.match(card.desc, /🌐 Website chat/); assert.match(card.desc, /QIIMAHA: \$460/); assert.match(card.desc, /wa\.me\/252615111222/);
@@ -72,4 +72,14 @@ board.w2.list = 'OK'; await w.scheduled({ cron: '*/5 * * * *' }, env, { waitUnti
 assert.match(comments.at(-1), /lambar ma bixin/);
 assert.equal((await call('/inbox', { session: 'bcdefghijklmnopqrstuvwxyz1234567' })).messages.length, 1);
 
-console.log('Web quotes: 7 checks passed (phone format, normal answer, brief→card+draft, hidden until approval, approve→inbox once + wa.me link, isolation, no-phone)');
+// 8. AI invents name/business and uses OneStep's own number → all dropped, card still created
+gem = ['Mahadsanid!\n[[QUOTE]]{"service":"Website","business":"Xarunta Aqoonbile","name":"Axmed","phone":"+252615894875"}', '{"price":"$900","breakdown":"x"}'];
+r = await call('/chat', { message: 'haa waa isaga', session: 'cdefghijklmnopqrstuvwxyz12345678', history: [{ role: 'user', text: 'website e-learning ah ayaan rabaa' }] });
+const c3 = board['w' + seq];
+assert.doesNotMatch(c3.name, /Aqoonbile|Axmed/); assert.doesNotMatch(c3.desc, /wa\.me\/252615894875/); assert.match(c3.desc, /lambar lama bixin/);
+// 9. a number the visitor really typed (local format) is kept; ** markdown stripped from reply
+gem = ['**Mahadsanid** Hodan!\n[[QUOTE]]{"service":"Logo","business":"Hodan Shop","name":"Hodan","phone":"0617 123 456"}', '{"price":"$80","breakdown":"Logo"}'];
+r = await call('/chat', { message: 'haa', session: 'defghijklmnopqrstuvwxyz123456789', history: [{ role: 'user', text: 'magacaygu waa Hodan, Hodan Shop, lambarkaygu 0617 123 456' }] });
+assert.doesNotMatch(r.reply, /\*\*/); assert.match(board['w' + seq].desc, /wa\.me\/252617123456/); assert.match(board['w' + seq].name, /Hodan Shop/);
+
+console.log('Web quotes: 9 checks passed (phone format, normal answer, brief→card+draft, hidden until approval, approve→inbox once + wa.me link, isolation, no-phone, invented name/business/OneStep number dropped, real number kept + no markdown)');
