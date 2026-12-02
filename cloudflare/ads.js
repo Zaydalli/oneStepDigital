@@ -14,7 +14,7 @@ const TABLE = `CREATE TABLE IF NOT EXISTS ads_daily (
 const RUNS = "CREATE TABLE IF NOT EXISTS ads_runs (id TEXT PRIMARY KEY, at INTEGER NOT NULL, account_id TEXT, rows INTEGER, ok INTEGER, error TEXT)";
 
 /** Never echo access tokens (Meta repeats a bad token inside its error message). */
-export const redact = s => String(s || "").replace(/EA[A-Za-z0-9]{20,}/g, "[token]").replace(/Bearer\s+\S+/gi, "Bearer [token]");
+export const redact = s => String(s || "").replace(/EA[A-Za-z0-9]{20,}/g, "[token]").replace(/\d{6,}:[A-Za-z0-9_-]{30,}/g, "[token]").replace(/Bearer\s+\S+/gi, "Bearer [token]");
 const ymd = ms => new Date(ms).toISOString().slice(0, 10);
 export const localToday = (now = Date.now()) => ymd(now + TZ_OFFSET_MS);
 export const accounts = env => String(env.META_AD_ACCOUNTS || "").split(",").map(s => s.trim().replace(/^act_/, "")).filter(s => /^\d{5,20}$/.test(s));
@@ -131,30 +131,85 @@ ${cards}
 // ---------------------------------------------------------------------------
 // Daily Trello report card (06:00 after the sync): yesterday + last 7 days + warnings. One card per day.
 
-export async function dailyReport(env, now = Date.now()) {
-  if (!env.TRELLO_KEY || !env.TRELLO_TOKEN || !env.TRELLO_REPORT_LIST_ID) return null;
-  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare("CREATE TABLE IF NOT EXISTS ads_reports (day TEXT PRIMARY KEY, card_id TEXT, at INTEGER)")]);
+const SENT = "CREATE TABLE IF NOT EXISTS ads_sent (day TEXT NOT NULL, channel TEXT NOT NULL, ref TEXT, at INTEGER, PRIMARY KEY (day, channel))";
+
+/** Yesterday + last 7 days, as data for the report channels. */
+async function dailyData(env, now) {
+  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(SENT)]);
   const today = localToday(now), yday = ymd(Date.parse(today) - 86400000), week = ymd(Date.parse(today) - 7 * 86400000);
-  if (await env.DB.prepare("SELECT 1 FROM ads_reports WHERE day=?").bind(yday).first()) return null; // already posted
   const q = (from, to) => env.DB.prepare(`SELECT MAX(campaign_name) AS campaign, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks
      FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id, campaign_id HAVING SUM(spend_cents) > 0 ORDER BY SUM(spend_cents) DESC`).bind(from, to).all();
   const y = (await q(yday, yday)).results, w = (await q(week, yday)).results;
   const tot = (rows, k) => rows.reduce((a, c) => a + (c[k] || 0), 0);
-  const n = v => (v || 0).toLocaleString("en");
-  const lines = y.map(c => `- **${c.campaign}** — ${money(c.spend_cents)} · ${n(c.impressions)} impressions · ${n(c.clicks)} clicks`);
-  const warn = y.filter(c => c.spend_cents >= 200 && !c.clicks).map(c => `- ⚠️ **${c.campaign}**: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`);
-  const desc = [`**Shalay (${yday})**: ${money(tot(y, "spend_cents"))} · ${n(tot(y, "impressions"))} impressions · ${n(tot(y, "clicks"))} clicks`,
-    `**7-dii maalmood**: ${money(tot(w, "spend_cents"))} · ${n(tot(w, "clicks"))} clicks`, "",
-    y.length ? "**Campaign kasta (shalay):**" : "Shalay xayeysiis lacag ku baxday ma jirin.", ...lines,
-    ...(warn.length ? ["", "**Fiiro gaar ah:**", ...warn] : []), "", "_Akhris keliya (ads_read) · OneStep bot_"].join("\n");
+  return { yday, y, w, ySpend: tot(y, "spend_cents"), yImp: tot(y, "impressions"), yClk: tot(y, "clicks"), wSpend: tot(w, "spend_cents"), wClk: tot(w, "clicks"),
+    warn: y.filter(c => c.spend_cents >= 200 && !c.clicks) };
+}
+const n = v => (v || 0).toLocaleString("en");
+
+/** Same report as text; bold markers differ per channel (Trello markdown vs Telegram HTML). */
+function reportText(d, b) {
+  return [`${b("Shalay (" + d.yday + ")")}: ${money(d.ySpend)} · ${n(d.yImp)} impressions · ${n(d.yClk)} clicks`,
+    `${b("7-dii maalmood")}: ${money(d.wSpend)} · ${n(d.wClk)} clicks`, "",
+    d.y.length ? b("Campaign kasta (shalay):") : "Shalay xayeysiis lacag ku baxday ma jirin.",
+    ...d.y.map(c => `- ${b(c.campaign)} — ${money(c.spend_cents)} · ${n(c.impressions)} impressions · ${n(c.clicks)} clicks`),
+    ...(d.warn.length ? ["", b("Fiiro gaar ah:"), ...d.warn.map(c => `- ⚠️ ${b(c.campaign)}: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`)] : [])].join("\n");
+}
+
+async function once(env, day, channel, send) {
+  if (await env.DB.prepare("SELECT 1 FROM ads_sent WHERE day=? AND channel=?").bind(day, channel).first()) return null;
+  const ref = await send();
+  if (ref) await env.DB.prepare("INSERT OR IGNORE INTO ads_sent VALUES (?,?,?,?)").bind(day, channel, String(ref), Date.now()).run();
+  return ref;
+}
+
+async function toTrello(env, d) {
   const u = new URL("https://api.trello.com/1/cards");
   u.searchParams.set("key", env.TRELLO_KEY); u.searchParams.set("token", env.TRELLO_TOKEN);
   const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
-    body: JSON.stringify({ idList: env.TRELLO_REPORT_LIST_ID, name: `📊 Xayeysiiska Meta – ${yday} · ${money(tot(y, "spend_cents"))}`, desc: desc.slice(0, 15000), pos: "top" }) });
+    body: JSON.stringify({ idList: env.TRELLO_REPORT_LIST_ID, name: `📊 Xayeysiiska Meta – ${d.yday} · ${money(d.ySpend)}`,
+      desc: (reportText(d, x => `**${x}**`) + "\n\n_Akhris keliya (ads_read) · OneStep bot_").slice(0, 15000), pos: "top" }) });
   if (!r.ok) { console.warn("ads_report_trello_error", r.status); return null; }
-  const id = (await r.json().catch(() => ({}))).id || null;
-  await env.DB.prepare("INSERT OR IGNORE INTO ads_reports VALUES (?,?,?)").bind(yday, id, Date.now()).run();
-  return id;
+  return (await r.json().catch(() => ({}))).id || null;
+}
+
+const tgEsc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+export const telegramChats = env => String(env.TELEGRAM_CHAT_ID || "").split(",").map(s => s.trim()).filter(s => /^-?\d{3,20}$/.test(s));
+
+async function tgSend(env, chat, text) {
+  const r = await fetch(`https://api.telegram.org/bot${String(env.TELEGRAM_BOT_TOKEN).trim()}/sendMessage`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true }) });
+  if (!r.ok) console.warn("ads_report_telegram_error", r.status, redact((await r.text()).slice(0, 200)));
+  return r.ok;
+}
+
+async function toTelegram(env, d) {
+  const text = `📊 <b>Xayeysiiska Meta – ${d.yday}</b>\n\n` + reportText({ ...d, y: d.y.map(c => ({ ...c, campaign: tgEsc(c.campaign) })), warn: d.warn.map(c => ({ ...c, campaign: tgEsc(c.campaign) })) }, x => `<b>${x}</b>`);
+  let ok = 0;
+  for (const chat of telegramChats(env)) if (await tgSend(env, chat, text)) ok++;
+  return ok ? `${ok} chat` : null;
+}
+
+/** Morning report to every configured channel (Trello card, Telegram), each at most once per day. */
+export async function dailyReport(env, now = Date.now()) {
+  const trello = env.TRELLO_KEY && env.TRELLO_TOKEN && env.TRELLO_REPORT_LIST_ID;
+  const telegram = env.TELEGRAM_BOT_TOKEN && telegramChats(env).length;
+  if (!trello && !telegram) return null;
+  const d = await dailyData(env, now);
+  const out = {};
+  if (trello) out.trello = await once(env, d.yday, "trello", () => toTrello(env, d));
+  if (telegram) out.telegram = await once(env, d.yday, "telegram", () => toTelegram(env, d));
+  return out.trello || out.telegram ? out : null;
+}
+
+/** Chats that have messaged the bot (to find TELEGRAM_CHAT_ID without extra tools). */
+export async function telegramFindChats(env) {
+  const r = await fetch(`https://api.telegram.org/bot${String(env.TELEGRAM_BOT_TOKEN).trim()}/getUpdates`, { signal: AbortSignal.timeout(15000) });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) return { error: redact(body.description || `telegram ${r.status}`) };
+  const seen = new Map();
+  for (const u of body.result || []) { const c = (u.message || u.channel_post || u.my_chat_member || {}).chat; if (c) seen.set(c.id, { id: String(c.id), name: c.title || [c.first_name, c.last_name].filter(Boolean).join(" ") || c.username || "", type: c.type }); }
+  return { chats: [...seen.values()] };
 }
 
 /** /ads routes. Protected by ADS_REPORT_KEY (?key=…) so the report opens in a browser. */
@@ -169,10 +224,19 @@ export async function handleAds(req, env) {
     const results = await syncAds(env);
     return Response.json({ results }, { headers: { "Cache-Control": "no-store" } });
   }
-  if (url.pathname === "/ads/daily") { // post yesterday's Trello report now (for testing); still once per day
+  if (url.pathname === "/ads/daily") { // send yesterday's report now (for testing); still once per day per channel
     await syncAds(env);
-    const id = await dailyReport(env);
-    return Response.json({ posted: !!id, note: id ? "Trello card waa la dhigay" : "Lama dhigin: TRELLO_REPORT_LIST_ID ma jiro, ama shalay horay ayaa loo dhigay" }, { headers: { "Cache-Control": "no-store" } });
+    const out = await dailyReport(env);
+    return Response.json({ sent: out || {}, note: out ? "Waa la diray" : "Lama dirin: channel lama dejin, ama shalay horay ayaa loo diray" }, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (url.pathname === "/ads/telegram") { // list chats that messaged the bot, to copy TELEGRAM_CHAT_ID
+    if (!env.TELEGRAM_BOT_TOKEN) return Response.json({ error: "TELEGRAM_BOT_TOKEN lama helin" });
+    const r = await telegramFindChats(env);
+    if (url.searchParams.get("test") === "1" && telegramChats(env).length) {
+      r.test = [];
+      for (const c of telegramChats(env)) r.test.push({ chat: c, ok: await tgSend(env, c, "✅ OneStep bot: Telegram wuu shaqeynayaa. Warbixinta xayeysiiska subax kasta 06:00 ayay halkan imaan doontaa.") });
+    }
+    return Response.json(r, { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/ads/report") {
     const r = await adsReport(env, url.searchParams.get("from"), url.searchParams.get("to"));
