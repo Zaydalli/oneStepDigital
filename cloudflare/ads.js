@@ -13,6 +13,8 @@ const TABLE = `CREATE TABLE IF NOT EXISTS ads_daily (
   PRIMARY KEY (account_id, campaign_id, date))`;
 const RUNS = "CREATE TABLE IF NOT EXISTS ads_runs (id TEXT PRIMARY KEY, at INTEGER NOT NULL, account_id TEXT, rows INTEGER, ok INTEGER, error TEXT)";
 
+/** Never echo access tokens (Meta repeats a bad token inside its error message). */
+export const redact = s => String(s || "").replace(/EA[A-Za-z0-9]{20,}/g, "[token]").replace(/Bearer\s+\S+/gi, "Bearer [token]");
 const ymd = ms => new Date(ms).toISOString().slice(0, 10);
 export const localToday = (now = Date.now()) => ymd(now + TZ_OFFSET_MS);
 export const accounts = env => String(env.META_AD_ACCOUNTS || "").split(",").map(s => s.trim().replace(/^act_/, "")).filter(s => /^\d{5,20}$/.test(s));
@@ -24,7 +26,7 @@ async function graphAll(env, url) {
   for (let page = 0; url && page < 20; page++) {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${env.META_ADS_TOKEN}` }, signal: AbortSignal.timeout(20000) });
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`graph ${r.status}: ${(body.error && body.error.message) || "error"}`.slice(0, 300));
+    if (!r.ok) throw new Error(redact(`graph ${r.status}: ${(body.error && body.error.message) || "error"}`).slice(0, 300));
     rows.push(...(body.data || []));
     url = body.paging && body.paging.next;
   }
@@ -58,11 +60,12 @@ export async function syncAccount(env, accountId, now = Date.now()) {
 /** Sync every configured account; failures are logged per account and never stop the others. */
 export async function syncAds(env) {
   if (!env.META_ADS_TOKEN || !accounts(env).length) { console.warn("ads_not_configured"); return []; }
-  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS)]);
+  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS),
+    env.DB.prepare("DELETE FROM ads_runs WHERE error LIKE '%EA%' AND error NOT LIKE '%[token]%'")]); // purge errors saved before redaction
   const results = [];
   for (const id of accounts(env)) {
     let rows = 0, error = null;
-    try { rows = await syncAccount(env, id); } catch (e) { error = String(e.message || e).slice(0, 300); console.warn("ads_sync_error", id, error); }
+    try { rows = await syncAccount(env, id); } catch (e) { error = redact(e.message || e).slice(0, 300); console.warn("ads_sync_error", id, error); }
     await env.DB.prepare("INSERT INTO ads_runs VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(), Date.now(), id, rows, error ? 0 : 1, error).run();
     results.push({ account: id, rows, error });
   }
@@ -86,6 +89,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const money = c => `$${((c || 0) / 100).toFixed(2)}`;
 
 export function reportHtml(r) {
+  r = { ...r, runs: r.runs.map(x => ({ ...x, error: x.error && redact(x.error) })) };
   const tr = r.campaigns.map(c => `<tr><td>${esc(c.campaign)}<div class=m>act_${esc(c.account_id)} · ${esc(c.campaign_id)}</div></td><td>${money(c.spend_cents)}</td><td>${(c.impressions || 0).toLocaleString("en")}</td><td>${(c.clicks || 0).toLocaleString("en")}</td><td>${c.days}${c.has_today ? " *" : ""}</td></tr>`).join("") || `<tr><td colspan=5>Xog ma jirto muddadan.</td></tr>`;
   const runs = r.runs.map(x => `<li>${new Date(x.at + TZ_OFFSET_MS).toISOString().slice(0, 16).replace("T", " ")} · act_${esc(x.account_id)} · ${x.ok ? `✅ ${x.rows} saf` : `❌ ${esc(x.error)}`}</li>`).join("");
   return `<!doctype html><html lang=so><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>OneStep · Xayeysiiska Meta</title>
@@ -112,6 +116,7 @@ export async function handleAds(req, env) {
   }
   if (url.pathname === "/ads/report") {
     const r = await adsReport(env, url.searchParams.get("from"), url.searchParams.get("to"));
+    r.runs = r.runs.map(x => ({ ...x, error: x.error && redact(x.error) }));
     if (url.searchParams.get("format") === "json") return Response.json(r, { headers: { "Cache-Control": "no-store" } });
     return new Response(reportHtml(r), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
   }
