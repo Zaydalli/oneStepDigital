@@ -234,8 +234,54 @@ export async function telegramFindChats(env) {
 }
 
 /** /ads routes. Protected by ADS_REPORT_KEY (?key=…) so the report opens in a browser. */
+/** OpenAPI schema for a ChatGPT custom GPT Action (no secrets inside). */
+export function openApi(origin) {
+  return {
+    openapi: "3.1.0",
+    info: { title: "OneStep Meta Ads (read-only)", version: "1.0.0", description: "Read-only Meta ads results for OneStep Digital's ad accounts: spend (USD), impressions, clicks, CTR per campaign and per day." },
+    servers: [{ url: origin }],
+    paths: { "/ads/api/report": { get: {
+      operationId: "getAdsReport",
+      summary: "Ads results for a date range (default: last 30 days). Use it whenever the user asks for an ads/xayeysiis report, spend or campaign results.",
+      parameters: [
+        { name: "from", in: "query", required: false, description: "Start date YYYY-MM-DD (Mogadishu time). Default: 29 days before 'to'.", schema: { type: "string" } },
+        { name: "to", in: "query", required: false, description: "End date YYYY-MM-DD. Default: today (today is still being counted by Meta).", schema: { type: "string" } },
+      ],
+      responses: { "200": { description: "Totals, campaigns and daily rows", content: { "application/json": { schema: { type: "object" } } } } },
+    } } },
+    components: { securitySchemes: { apiKey: { type: "apiKey", in: "header", name: "X-API-Key" } } },
+    security: [{ apiKey: [] }],
+  };
+}
+
+/** Compact JSON for ChatGPT: dollars (not cents), CTR, daily series, freshness. */
+export async function apiReport(env, from, to) {
+  const r = await adsReport(env, from, to);
+  const usd = c => Math.round(c || 0) / 100;
+  const daily = (await env.DB.prepare(`SELECT date, SUM(spend_cents) s, SUM(impressions) i, SUM(clicks) c, MAX(partial) p FROM ads_daily
+    WHERE date BETWEEN ? AND ? GROUP BY date ORDER BY date`).bind(r.from, r.to).all()).results;
+  const imp = r.campaigns.reduce((a, c) => a + (c.impressions || 0), 0), clk = r.campaigns.reduce((a, c) => a + (c.clicks || 0), 0);
+  const ok = r.runs.find(x => x.ok);
+  return {
+    from: r.from, to: r.to, currency: "USD", today_mogadishu: localToday(),
+    totals: { spend: usd(r.total_spend_cents), impressions: imp, clicks: clk, ctr_percent: imp ? +(clk / imp * 100).toFixed(2) : null },
+    campaigns: r.campaigns.map(c => ({ campaign: c.campaign, ad_account: `act_${c.account_id}`, campaign_id: c.campaign_id, spend: usd(c.spend_cents),
+      impressions: c.impressions || 0, clicks: c.clicks || 0, ctr_percent: c.impressions ? +((c.clicks || 0) / c.impressions * 100).toFixed(2) : null, days_with_data: c.days, includes_today: !!c.has_today })),
+    daily: daily.map(d => ({ date: d.date, spend: usd(d.s), impressions: d.i, clicks: d.c, partial: !!d.p })),
+    last_successful_sync: ok ? new Date(ok.at).toISOString() : null,
+    notes: "Read-only data from Meta Marketing API (ads_read). Today's numbers are partial. Results/conversions are not included yet.",
+  };
+}
+
 export async function handleAds(req, env) {
   const url = new URL(req.url);
+  if (url.pathname === "/ads/openapi.json") return Response.json(openApi(url.origin), { headers: { "Cache-Control": "no-store" } });
+  if (url.pathname === "/ads/api/report") { // ChatGPT Action: header X-API-Key = ADS_API_KEY
+    const want = String(env.ADS_API_KEY || "").trim(), got = String(req.headers.get("X-API-Key") || "").trim();
+    if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to")), { headers: { "Cache-Control": "no-store" } }); }
+    catch (e) { console.warn("ads_api_error", redact(e.message || e)); return Response.json({ error: "Report unavailable" }, { status: 500 }); }
+  }
   const key = url.searchParams.get("key") || "";
   const want = String(env.ADS_REPORT_KEY || "").trim();
   if (!want) return new Response("Unauthorized: ADS_REPORT_KEY lama helin (Cloudflare → Variables and Secrets, kadib Deploy)", { status: 401 });

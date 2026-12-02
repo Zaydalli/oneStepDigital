@@ -96,4 +96,17 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   const t = telegramText({ yday: '2026-12-01', y: [], w: [], warn: [], ySpend: 0, yImp: 0, yClk: 0, wSpend: 0, wClk: 0, mSpend: 0, mClk: 0 });
   assert.match(t, /Talaado, 1 Dec 2026/); assert.match(t, /😴/); }
 
-console.log('Ads: 9 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day)');
+// 10. ChatGPT Action: public schema, separate API key in header, compact JSON in dollars
+{
+  const e = { ...env, ADS_API_KEY: 'g'.repeat(24) };
+  const schema = await (await w.fetch(new Request('https://x.test/ads/openapi.json'), e, {})).json();
+  assert.equal(schema.servers[0].url, 'https://x.test'); assert.ok(schema.paths['/ads/api/report'].get.operationId);
+  assert.doesNotMatch(JSON.stringify(schema), /gggg/);
+  const call = h => w.fetch(new Request(`https://x.test/ads/api/report?from=${yday}&to=${today}`, { headers: h }), e, {});
+  assert.equal((await call({})).status, 401); assert.equal((await call({ 'X-API-Key': env.ADS_REPORT_KEY })).status, 401, 'report password is not the API key');
+  const j = await (await call({ 'X-API-Key': 'g'.repeat(24) })).json();
+  assert.equal(j.currency, 'USD'); assert.ok(j.totals.spend > 0); assert.ok(j.campaigns[0].spend < 1000, 'dollars, not cents');
+  assert.ok(j.daily.some(d => d.date === today && d.partial)); assert.ok(j.last_successful_sync);
+}
+
+console.log('Ads: 10 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action)');
