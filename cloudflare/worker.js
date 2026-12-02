@@ -1,5 +1,6 @@
 import { handleAds, syncAds, dailyReport } from "./ads.js";
 import { handleMcp } from "./mcp.js";
+import { syncTrelloMonth, syncTrelloMonthly } from "./trello-ads.js";
 import { handleWhatsApp, waCleanup, sendApprovedQuotes, parseReply, createQuoteCard, normalizePhone, webInbox, ensureTables } from "./whatsapp.js";
 const KNOWLEDGE=`OneStep Digital — Digital Marketing Studio, Muqdisho, Soomaaliya. "Hal Tallaabo Ku Casriyee Ganacsigaaga": OneStep waxay kuu samaysaa naqshado iyo muuqaallo xirfad leh, waxayna kuu maamushaa baraha bulshada iyo xayeysiisyada si macaamiishu toos kuugala soo xiriiraan WhatsApp. Adeegyada: social media, video, web.
 Habka shaqada: 3 tallaabo — Baaris, Hirgelin, Daahfur.
@@ -67,6 +68,13 @@ export default {
   // WhatsApp Cloud API webhook: authenticated by Meta's signature, not by CHAT_SECRET.
   if (new URL(req.url).pathname==="/whatsapp") return handleWhatsApp(req, env, ctx, { gemini, KNOWLEDGE });
   // Meta ads report (read-only), opened in a browser with ?key=ADS_REPORT_KEY.
+  // Build/update the monthly Trello cards now: /ads/trello?key=ADS_REPORT_KEY&month=2026-11
+  if (new URL(req.url).pathname==="/ads/trello") {
+   const u=new URL(req.url),want=String(env.ADS_REPORT_KEY||"").trim();
+   if(want.length<15||(u.searchParams.get("key")||"").trim()!==want) return new Response("Unauthorized",{status:401});
+   try{return json({result:await syncTrelloMonth(env,u.searchParams.get("month"))||"Trello lama dejin (TRELLO_REPORT_LIST_ID)"});}
+   catch(e){console.warn("trello_month_error",String(e).slice(0,200));return json({error:"Trello update failed"},500);}
+  }
   if (new URL(req.url).pathname.startsWith("/ads/")) return handleAds(req, env);
   // Claude custom connector (remote MCP, read-only ads report). Secret path = ADS_MCP_KEY.
   if (new URL(req.url).pathname.startsWith("/mcp/")) return handleMcp(req, env);
@@ -121,7 +129,7 @@ export default {
  },
  async scheduled(event,env,ctx){
   if(event.cron==="*/5 * * * *"){ctx.waitUntil(sendApprovedQuotes(env).catch(e=>console.warn("quotes_exception",String(e).slice(0,300))));return;}
-  ctx.waitUntil(syncAds(env).then(()=>dailyReport(env)).catch(e=>console.warn("ads_exception",String(e).slice(0,300))));
+  ctx.waitUntil(syncAds(env).then(()=>dailyReport(env)).then(()=>syncTrelloMonthly(env)).catch(e=>console.warn("ads_exception",String(e).slice(0,300))));
   ctx.waitUntil(env.DB.batch([
   env.DB.prepare("DELETE FROM messages WHERE created_at < ?").bind(Date.now()-30*86400000),
   env.DB.prepare("DELETE FROM daily_usage WHERE day < ?").bind(new Date(Date.now()-7*86400000).toISOString().slice(0,10)),
