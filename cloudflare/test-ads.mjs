@@ -1,0 +1,57 @@
+// Meta ads sync: pagination, cents, idempotent upsert (no duplicates on re-read), partial today, per-account errors, report auth.
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+const { default: w } = await import('./worker.js');
+const { toCents, accounts, localToday, syncAds } = await import('./ads.js');
+
+const db = new DatabaseSync(':memory:');
+const prepare = sql => ({ args: [], bind(...a) { this.args = a; return this; },
+  async run() { const r = db.prepare(sql).run(...this.args); return { meta: { changes: r.changes } }; },
+  async first() { return db.prepare(sql).get(...this.args) ?? null; },
+  async all() { return { results: db.prepare(sql).all(...this.args) }; } });
+const env = { META_ADS_TOKEN: 'tok', META_AD_ACCOUNTS: 'act_3033545023656925, 111111, bad', ADS_REPORT_KEY: 'k'.repeat(20), DB: { prepare, batch: async s => { for (const x of s) await x.run(); return []; } } };
+const today = localToday(), yday = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+
+let spendToday = '1.50', calls = [], auth = [];
+globalThis.fetch = async (u, o = {}) => {
+  u = new URL(String(u)); calls.push(u.toString()); auth.push(o.headers && o.headers.Authorization);
+  if (u.pathname.includes('act_111111')) return Response.json({ error: { message: 'no permission' } }, { status: 403 });
+  if (u.searchParams.get('after') === 'p2') return Response.json({ data: [{ campaign_id: 'c2', campaign_name: 'Deegan', spend: '0.335', impressions: '100', reach: '90', clicks: '3', account_currency: 'USD', date_start: yday }] });
+  return Response.json({ data: [
+    { campaign_id: 'c1', campaign_name: 'Tigaadsan Likes', spend: '10.73', impressions: '5000', reach: '4000', clicks: '120', account_currency: 'USD', date_start: yday },
+    { campaign_id: 'c1', campaign_name: 'Tigaadsan Likes', spend: spendToday, impressions: '700', reach: '650', clicks: '9', account_currency: 'USD', date_start: today } ],
+    paging: { next: u.origin + u.pathname + '?after=p2' } });
+};
+
+// 1. helpers
+assert.equal(toCents('12.345'), 1235); assert.equal(toCents(undefined), 0);
+assert.deepEqual(accounts(env), ['3033545023656925', '111111']);
+
+// 2. first sync: 2 pages, token in header (not URL), read-only fields, 30-day range incl. today
+let res = await syncAds(env);
+assert.deepEqual(res.map(r => [r.account, r.rows, !!r.error]), [['3033545023656925', 3, false], ['111111', 0, true]]);
+assert.ok(auth.every(a => a === 'Bearer tok')); assert.ok(calls.every(c => !c.includes('tok')));
+const range = JSON.parse(new URL(calls[0]).searchParams.get('time_range')); assert.equal(range.until, today);
+assert.equal((Date.parse(range.until) - Date.parse(range.since)) / 86400000, 29);
+
+// 3. second read (today's spend grew) → same number of rows, updated values (no duplicates)
+spendToday = '2.10'; await syncAds(env);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM ads_daily').get().n, 3);
+const t = db.prepare("SELECT spend_cents, partial FROM ads_daily WHERE campaign_id='c1' AND date=?").get(today);
+assert.equal(t.spend_cents, 210); assert.equal(t.partial, 1);
+assert.equal(db.prepare("SELECT partial FROM ads_daily WHERE campaign_id='c1' AND date=?").get(yday).partial, 0);
+
+// 4. report: auth, totals in cents, HTML escapes, JSON format
+const get = p => w.fetch(new Request('https://x.test' + p), env, {});
+assert.equal((await get('/ads/report')).status, 401);
+assert.equal((await get('/ads/report?key=wrong-key-wrong-key')).status, 401);
+const j = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json`)).json();
+assert.equal(j.total_spend_cents, 1073 + 210 + 34); assert.equal(j.campaigns[0].campaign, 'Tigaadsan Likes');
+assert.ok(j.runs.some(r => r.ok === 0 && /no permission/.test(r.error)));
+const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).text();
+assert.match(html, /\$13\.17/); assert.match(html, /Tigaadsan Likes/);
+
+// 5. not configured → no calls, no crash
+calls = []; assert.deepEqual(await syncAds({ ...env, META_ADS_TOKEN: '' }), []); assert.equal(calls.length, 0);
+
+console.log('Ads: 5 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured)');
