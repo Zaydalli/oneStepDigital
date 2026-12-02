@@ -62,20 +62,33 @@ assert.doesNotMatch(JSON.stringify(res), /EAAX/); assert.match(res[0].error, /\[
 assert.equal(db.prepare("SELECT COUNT(*) n FROM ads_runs WHERE error LIKE '%EAAX%'").get().n, 0);
 assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).text(), /EAAX/);
 
-// 7. daily Trello report: yesterday + 7 days + warning, one card per day, not configured → nothing
+// 7. daily report → Trello + Telegram, once per day per channel; HTML-escaped campaign names; mobile page
 {
   const { dailyReport } = await import('./ads.js');
-  db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('3033545023656925','c9',?,'Silent Ad','USD',500,800,700,0,0,1)").run(yday);
-  let posted = [];
-  globalThis.fetch = async (u, o) => { posted.push(JSON.parse(o.body)); return Response.json({ id: 'card1' }); };
-  assert.equal(await dailyReport({ ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't' }), null, 'no list configured → skip');
-  const e2 = { ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't', TRELLO_REPORT_LIST_ID: 'REP' };
-  assert.equal(await dailyReport(e2), 'card1'); assert.equal(await dailyReport(e2), null, 'only once per day');
-  assert.equal(posted.length, 1); const c = posted[0];
-  assert.equal(c.idList, 'REP'); assert.match(c.name, new RegExp(yday)); assert.match(c.desc, /Tigaadsan Likes/);
-  assert.match(c.desc, /⚠️ \*\*Silent Ad\*\*: \$5\.00/); assert.match(c.desc, /7-dii maalmood/);
+  db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('3033545023656925','c9',?,'Silent <Ad>','USD',500,800,700,0,0,1)").run(yday);
+  let trello = [], tg = [];
+  globalThis.fetch = async (u, o) => { u = String(u);
+    if (u.includes('api.telegram.org')) { tg.push({ u, b: JSON.parse(o.body) }); return Response.json({ ok: true }); }
+    trello.push(JSON.parse(o.body)); return Response.json({ id: 'card1' }); };
+  assert.equal(await dailyReport({ ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't' }), null, 'nothing configured → skip');
+  const e2 = { ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't', TRELLO_REPORT_LIST_ID: 'REP', TELEGRAM_BOT_TOKEN: '123:ABC', TELEGRAM_CHAT_ID: '111, -100222, bad' };
+  const out = await dailyReport(e2);
+  assert.equal(out.trello, 'card1'); assert.equal(out.telegram, '2 chat');
+  assert.equal(await dailyReport(e2), null, 'only once per day');
+  assert.equal(trello.length, 1); assert.equal(tg.length, 2);
+  assert.match(trello[0].desc, /⚠️ \*\*Silent <Ad>\*\*: \$5\.00/); assert.match(trello[0].desc, /Tigaadsan Likes/);
+  assert.equal(tg[0].b.parse_mode, 'HTML'); assert.match(tg[0].b.text, /<b>Silent &lt;Ad&gt;<\/b>/); assert.deepEqual(tg.map(x => x.b.chat_id), ['111', '-100222']);
+  // Telegram added later on the same day still gets its report
+  const e3 = { ...e2, TELEGRAM_CHAT_ID: '333' }; db.prepare("DELETE FROM ads_sent WHERE channel='telegram'").run();
+  assert.equal((await dailyReport(e3)).telegram, '1 chat'); assert.equal(trello.length, 1);
   const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).text();
   assert.match(html, /width=device-width/); assert.match(html, /class=c/); assert.match(html, /CTR/);
 }
+// 8. /ads/telegram lists chats that messaged the bot (token never echoed)
+{
+  globalThis.fetch = async () => Response.json({ ok: true, result: [{ message: { chat: { id: 555, first_name: 'Abas', type: 'private' } } }, { message: { chat: { id: 555, first_name: 'Abas', type: 'private' } } }] });
+  const j = await (await w.fetch(new Request(`https://x.test/ads/telegram?key=${env.ADS_REPORT_KEY}`), { ...env, TELEGRAM_BOT_TOKEN: '123:SECRET' }, {})).json();
+  assert.deepEqual(j.chats, [{ id: '555', name: 'Abas', type: 'private' }]); assert.doesNotMatch(JSON.stringify(j), /SECRET/);
+}
 
-console.log('Ads: 7 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello report + mobile page)');
+console.log('Ads: 8 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats)');

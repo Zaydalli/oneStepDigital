@@ -21,3 +21,9 @@ Compare a day with Ads Manager (same account, same date, same timezone). Errors 
 Add `TRELLO_REPORT_LIST_ID` (Text) = the ID of a list such as **📊 Warbixino** (get it from `trello.com/1/boards/UJlmGBmH/lists?fields=name`).
 Every morning after the sync a card is posted there: yesterday per campaign, last 7 days, and ⚠️ campaigns that spent $2+ with 0 clicks. One card per day.
 Test now: `/ads/daily?key=ADS_REPORT_KEY`.
+
+## Telegram (optional, same morning report)
+1. Telegram → @BotFather → `/newbot` → name `OneStep Reports` → copy the token → Cloudflare secret `TELEGRAM_BOT_TOKEN` → Deploy.
+2. Every person who should get the report opens the bot and presses **Start** (or add the bot to a group and send a message).
+3. Open `/ads/telegram?key=ADS_REPORT_KEY` → copy the `id` values → `TELEGRAM_CHAT_ID` (Text, comma-separated) → Deploy.
+4. Test: `/ads/telegram?key=ADS_REPORT_KEY&test=1` sends a test message; `/ads/daily?key=…` sends yesterday's report.
