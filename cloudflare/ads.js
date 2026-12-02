@@ -11,6 +11,7 @@ const TABLE = `CREATE TABLE IF NOT EXISTS ads_daily (
   impressions INTEGER NOT NULL DEFAULT 0, reach INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0,
   partial INTEGER NOT NULL DEFAULT 0, fetched_at INTEGER NOT NULL,
   PRIMARY KEY (account_id, campaign_id, date))`;
+const ACCTS = "CREATE TABLE IF NOT EXISTS ads_accounts (account_id TEXT PRIMARY KEY, name TEXT, currency TEXT, updated_at INTEGER)";
 const RUNS = "CREATE TABLE IF NOT EXISTS ads_runs (id TEXT PRIMARY KEY, at INTEGER NOT NULL, account_id TEXT, rows INTEGER, ok INTEGER, error TEXT)";
 
 /** Never echo access tokens (Meta repeats a bad token inside its error message). */
@@ -51,6 +52,11 @@ export async function syncAccount(env, accountId, now = Date.now()) {
   u.searchParams.set("time_range", JSON.stringify({ since, until }));
   u.searchParams.set("fields", "campaign_id,campaign_name,spend,impressions,reach,clicks,account_currency,date_start");
   u.searchParams.set("limit", "500");
+  // Account name (shown as a section heading in every report). Best-effort.
+  try {
+    const a = await fetch(`https://graph.facebook.com/${v}/act_${accountId}?fields=name,currency`, { headers: { Authorization: `Bearer ${cleanToken(env.META_ADS_TOKEN)}` }, signal: AbortSignal.timeout(15000) });
+    if (a.ok) { const j = await a.json(); await env.DB.prepare("INSERT INTO ads_accounts VALUES (?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET name=excluded.name, currency=excluded.currency, updated_at=excluded.updated_at").bind(accountId, String(j.name || "").slice(0, 120), j.currency || "USD", Date.now()).run(); }
+  } catch {}
   const data = await graphAll(env, u.toString());
   const at = Date.now();
   const stmts = data.filter(d => d.campaign_id && d.date_start).map(d => env.DB.prepare(
@@ -68,7 +74,7 @@ export async function syncAccount(env, accountId, now = Date.now()) {
 /** Sync every configured account; failures are logged per account and never stop the others. */
 export async function syncAds(env) {
   if (!env.META_ADS_TOKEN || !accounts(env).length) { console.warn("ads_not_configured"); return []; }
-  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS),
+  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS), env.DB.prepare(ACCTS),
     env.DB.prepare("DELETE FROM ads_runs WHERE error LIKE '%EA%' AND error NOT LIKE '%[token]%'")]); // purge errors saved before redaction
   const results = [];
   for (const id of accounts(env)) {
@@ -81,18 +87,28 @@ export async function syncAds(env) {
 }
 
 /** Totals per campaign for a date range (default: last 30 days). */
-export async function adsReport(env, from, to) {
-  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS)]);
+export async function adsReport(env, from, to, account = "") {
+  await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS), env.DB.prepare(ACCTS)]);
   to = /^\d{4}-\d{2}-\d{2}$/.test(to || "") ? to : localToday();
   from = /^\d{4}-\d{2}-\d{2}$/.test(from || "") ? from : ymd(Date.parse(to) - (DAYS - 1) * 86400000);
+  account = String(account || "").replace(/^act_/, "");
+  if (!/^\d{5,20}$/.test(account)) account = "";
+  const f = account ? " AND d.account_id = ?" : "", b = account ? [from, to, account] : [from, to];
   const rows = (await env.DB.prepare(
-    `SELECT account_id, campaign_id, MAX(campaign_name) AS campaign, MAX(currency) AS currency, SUM(spend_cents) AS spend_cents,
-       SUM(impressions) AS impressions, SUM(reach) AS reach_sum, SUM(clicks) AS clicks, COUNT(*) AS days, MAX(partial) AS has_today, MAX(fetched_at) AS fetched_at
-     FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id, campaign_id ORDER BY spend_cents DESC`).bind(from, to).all()).results;
+    `SELECT d.account_id, MAX(a.name) AS account_name, d.campaign_id, MAX(d.campaign_name) AS campaign, MAX(d.currency) AS currency, SUM(d.spend_cents) AS spend_cents,
+       SUM(d.impressions) AS impressions, SUM(d.reach) AS reach_sum, SUM(d.clicks) AS clicks, COUNT(*) AS days, MAX(d.partial) AS has_today, MAX(d.fetched_at) AS fetched_at
+     FROM ads_daily d LEFT JOIN ads_accounts a ON a.account_id = d.account_id
+     WHERE d.date BETWEEN ? AND ?${f} GROUP BY d.account_id, d.campaign_id ORDER BY spend_cents DESC`).bind(...b).all()).results;
   const last = await env.DB.prepare("SELECT at, account_id, rows, ok, error FROM ads_runs ORDER BY at DESC LIMIT 5").all();
   const daily = (await env.DB.prepare(`SELECT date, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks, MAX(partial) AS partial
-     FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY date ORDER BY date`).bind(from, to).all()).results;
-  return { from, to, campaigns: rows, daily, total_spend_cents: rows.reduce((a, r) => a + (r.spend_cents || 0), 0), runs: last.results };
+     FROM ads_daily d WHERE date BETWEEN ? AND ?${f} GROUP BY date ORDER BY date`).bind(...b).all()).results;
+  const known = (await env.DB.prepare("SELECT account_id, name FROM ads_accounts").all()).results;
+  const names = Object.fromEntries(known.map(a => [a.account_id, a.name]));
+  const all = (await env.DB.prepare("SELECT account_id, SUM(spend_cents) s FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id").bind(from, to).all()).results;
+  const accts = [...new Set([...accounts(env), ...known.map(a => a.account_id), ...all.map(a => a.account_id)])].map(id => ({ id, name: names[id] || `act_${id}`,
+    spend_cents: (all.find(a => a.account_id === id) || {}).s || 0 }));
+  return { from, to, account, accounts: accts, campaigns: rows.map(r => ({ ...r, account_name: r.account_name || `act_${r.account_id}` })), daily,
+    total_spend_cents: rows.reduce((a, r) => a + (r.spend_cents || 0), 0), runs: last.results };
 }
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -106,7 +122,7 @@ export function chatgptPrompt(r) {
     "Waxaad tahay khabiir xayeysiiska Meta ee OneStep Digital (Muqdisho). Xogta hoose waa xayeysiiska Meta (Facebook/Instagram) ee muddada " + r.from + " ilaa " + r.to + ", USD.",
     "Ku qor warbixin kooban oo Soomaali ah: 1) wadarta kharashka, impressions, clicks iyo CTR; 2) campaign-ka ugu fiican iyo ugu liita (CTR iyo kharashka click kasta); 3) isbeddelka maalinlaha ah; 4) digniino (kharash badan, clicks yar); 5) 3 talo oo la qaadi karo. Ha sameyn tirooyin aan xogta ku jirin. Maalinta ugu dambeysa (*) weli waa la xisaabinayaa.",
     "", "CAMPAIGNS (campaign | ad account | spend $ | impressions | clicks | CTR % | maalmo)",
-    ...r.campaigns.map(c => [c.campaign, "act_" + c.account_id, usd(c.spend_cents), c.impressions || 0, c.clicks || 0, ctr(c.clicks, c.impressions), c.days].join(" | ")),
+    ...r.campaigns.map(c => [c.campaign, (c.account_name || "act_" + c.account_id), usd(c.spend_cents), c.impressions || 0, c.clicks || 0, ctr(c.clicks, c.impressions), c.days].join(" | ")),
     "", "MAALIN KASTA (taariikh | spend $ | impressions | clicks)",
     ...(r.daily || []).map(d => [d.date + (d.partial ? "*" : ""), usd(d.spend_cents), d.impressions || 0, d.clicks || 0].join(" | ")),
     "", "WADARTA: $" + usd(r.total_spend_cents),
@@ -118,10 +134,15 @@ export function reportHtml(r) {
   const sum = k => r.campaigns.reduce((a, c) => a + (c[k] || 0), 0);
   const n = v => (v || 0).toLocaleString("en");
   const ctr = (cl, im) => im ? `${(cl / im * 100).toFixed(1)}%` : "–";
-  const cards = r.campaigns.map(c => `<article class=c>
+  const groups = [...new Set(r.campaigns.map(c => c.account_id))];
+  const card = c => `<article class=c>
     <div class=h><b>${esc(c.campaign)}</b><span class=s>${money(c.spend_cents)}</span></div>
     <div class=g><div><i>Impressions</i>${n(c.impressions)}</div><div><i>Clicks</i>${n(c.clicks)}</div><div><i>CTR</i>${ctr(c.clicks, c.impressions)}</div><div><i>Maalmo</i>${c.days}${c.has_today ? "*" : ""}</div></div>
-    <div class=m>act_${esc(c.account_id)} · ${esc(c.campaign_id)}</div></article>`).join("") || `<p class=m>Xog ma jirto muddadan.</p>`;
+    <div class=m>act_${esc(c.account_id)} · ${esc(c.campaign_id)}</div></article>`;
+  const cards = groups.map(id => { const cs = r.campaigns.filter(c => c.account_id === id);
+    return `<h2 class=ac>🏢 ${esc(cs[0].account_name)} <span>${money(cs.reduce((a, c) => a + (c.spend_cents || 0), 0))}</span></h2>${cs.map(card).join("")}`; }).join("") || `<p class=m>Xog ma jirto muddadan.</p>`;
+  const qs = a => `?from=${encodeURIComponent(r.from)}&to=${encodeURIComponent(r.to)}${a ? `&account=${a}` : ""}`;
+  const tabs = (r.accounts || []).length > 1 ? `<nav class=tabs><a data-q="${qs("")}" class="${r.account ? "" : "on"}">Dhammaan</a>${r.accounts.map(a => `<a data-q="${qs(a.id)}" class="${r.account === a.id ? "on" : ""}">${esc(a.name)}</a>`).join("")}</nav>` : "";
   const runs = r.runs.map(x => `<li>${new Date(x.at + TZ_OFFSET_MS).toISOString().slice(5, 16).replace("T", " ")} · ${x.ok ? `✅ ${x.rows} saf` : `❌ ${esc(x.error)}`}</li>`).join("");
   return `<!doctype html><html lang=so><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><title>OneStep · Xayeysiiska Meta</title>
 <style>
@@ -134,17 +155,18 @@ main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0}.
 form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin:8px 0 14px}form label{font-size:12px;color:var(--mut)}
 input,button{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt)}button{background:var(--acc);color:var(--on);border:0;font-weight:600}
 .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.h{display:flex;justify-content:space-between;gap:8px}.s{font-weight:700;color:var(--acc);white-space:nowrap}
-.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;font-size:14px}ul{padding-left:18px}.gpt{margin:0 0 4px;background:#10a37f;color:#fff}textarea{font:12px monospace;background:var(--card);color:var(--txt)}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;font-size:14px}ul{padding-left:18px}.ac{font-size:16px;margin:18px 0 8px;display:flex;justify-content:space-between}.ac span{color:var(--acc)}.tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px}.tabs a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;cursor:pointer;color:var(--txt);text-decoration:none;font-size:13px}.tabs a.on{background:var(--acc);color:var(--on);border-color:var(--acc)}.gpt{margin:0 0 4px;background:#10a37f;color:#fff}textarea{font:12px monospace;background:var(--card);color:var(--txt)}
 @media(max-width:420px){.k b{font-size:17px}form{grid-template-columns:1fr 1fr}form button{grid-column:span 2}.g{grid-template-columns:repeat(2,1fr)}}
 </style><main>
 <h1>📊 Xayeysiiska Meta</h1><p class=m>${esc(r.from)} → ${esc(r.to)} · akhris keliya · * maanta weli waa la xisaabinayaa</p>
 <div class=k><div class=big><i>Kharash</i><b>${money(r.total_spend_cents)}</b></div><div><i>Impressions</i><b>${n(sum("impressions"))}</b></div><div><i>Clicks</i><b>${n(sum("clicks"))}</b></div></div>
-<form><input type=hidden name=key value=""><label>Laga bilaabo<input type=date name=from value="${esc(r.from)}"></label><label>ilaa<input type=date name=to value="${esc(r.to)}"></label><button>Muuji</button></form>
+${tabs}<form><input type=hidden name=key value=""><input type=hidden name=account value="${esc(r.account || "")}"><label>Laga bilaabo<input type=date name=from value="${esc(r.from)}"></label><label>ilaa<input type=date name=to value="${esc(r.to)}"></label><button>Muuji</button></form>
 <button type=button id=gpt class=gpt>📋 Koobi u samee ChatGPT</button><p class=m id=gptmsg>Guji, kadib ChatGPT-ga paste garee (Ctrl+V) oo Enter riix.</p>
 ${cards}
 <textarea id=gpttext hidden>${esc(chatgptPrompt(r))}</textarea>
 <details><summary class=m>Akhrisyadii u dambeeyay</summary><ul class=m>${runs || "<li>Weli lama akhrin.</li>"}</ul></details>
-</main><script>document.querySelector("[name=key]").value=new URLSearchParams(location.search).get("key")||"";
+</main><script>const K=new URLSearchParams(location.search).get("key")||"";document.querySelector("[name=key]").value=K;
+document.querySelectorAll(".tabs a").forEach(a=>a.href=a.dataset.q+"&key="+encodeURIComponent(K));
 document.getElementById("gpt").onclick=async()=>{const t=document.getElementById("gpttext").value,m=document.getElementById("gptmsg");
 try{await navigator.clipboard.writeText(t);m.textContent="✅ Waa la koobiyeeyay. ChatGPT fur → paste → Enter.";}
 catch{const a=document.getElementById("gpttext");a.hidden=false;a.style.width="100%";a.rows=8;a.select();m.textContent="Qoraalka hoose dooro oo koobiyee (Copy).";}
@@ -160,13 +182,25 @@ const SENT = "CREATE TABLE IF NOT EXISTS ads_sent (day TEXT NOT NULL, channel TE
 async function dailyData(env, now) {
   await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(SENT)]);
   const today = localToday(now), yday = ymd(Date.parse(today) - 86400000), week = ymd(Date.parse(today) - 7 * 86400000);
-  const q = (from, to) => env.DB.prepare(`SELECT MAX(campaign_name) AS campaign, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks
-     FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id, campaign_id HAVING SUM(spend_cents) > 0 ORDER BY SUM(spend_cents) DESC`).bind(from, to).all();
+  await env.DB.prepare(ACCTS).run();
+  const q = (from, to) => env.DB.prepare(`SELECT d.account_id, COALESCE(MAX(a.name), 'act_' || d.account_id) AS account_name, MAX(d.campaign_name) AS campaign,
+       SUM(d.spend_cents) AS spend_cents, SUM(d.impressions) AS impressions, SUM(d.clicks) AS clicks
+     FROM ads_daily d LEFT JOIN ads_accounts a ON a.account_id = d.account_id
+     WHERE d.date BETWEEN ? AND ? GROUP BY d.account_id, d.campaign_id HAVING SUM(d.spend_cents) > 0 ORDER BY SUM(d.spend_cents) DESC`).bind(from, to).all();
   const y = (await q(yday, yday)).results, w = (await q(week, yday)).results, mo = (await q(yday.slice(0, 8) + "01", yday)).results;
   const tot = (rows, k) => rows.reduce((a, c) => a + (c[k] || 0), 0);
   return { yday, y, w, ySpend: tot(y, "spend_cents"), yImp: tot(y, "impressions"), yClk: tot(y, "clicks"), wSpend: tot(w, "spend_cents"), wClk: tot(w, "clicks"),
     wImp: tot(w, "impressions"), mSpend: tot(mo, "spend_cents"), mClk: tot(mo, "clicks"), mImp: tot(mo, "impressions"),
-    warn: y.filter(c => c.spend_cents >= 200 && !c.clicks) };
+    warn: y.filter(c => c.spend_cents >= 200 && !c.clicks), byAccount: byAccount(y, w, mo) };
+}
+/** Per ad account: yesterday's campaigns + yesterday/7-day/month subtotals, biggest spender first. */
+function byAccount(y, w, mo) {
+  const all = [...y, ...w, ...mo], ids = [...new Set(all.map(c => c.account_id))];
+  const sum = (rows, id, k) => rows.filter(c => c.account_id === id).reduce((a, c) => a + (c[k] || 0), 0);
+  return ids.map(id => ({ id, name: (all.find(c => c.account_id === id) || {}).account_name || `act_${id}`,
+    y: y.filter(c => c.account_id === id), ySpend: sum(y, id, "spend_cents"), yClk: sum(y, id, "clicks"), yImp: sum(y, id, "impressions"),
+    wSpend: sum(w, id, "spend_cents"), wClk: sum(w, id, "clicks"), mSpend: sum(mo, id, "spend_cents") }))
+    .sort((a, b) => b.ySpend - a.ySpend || b.wSpend - a.wSpend);
 }
 const n = v => (v || 0).toLocaleString("en");
 
@@ -194,12 +228,16 @@ export function trelloReport(d) {
     d.y.length ? `**💰 Shalay:** ${money(d.ySpend)}  ·  👁 ${n(d.yImp)}  ·  👆 ${n(d.yClk)} clicks  ·  CTR ${pct(d.yClk, d.yImp)}` : "😴 **Shalay xayeysiis lacag ku baxday ma jirin.**",
     `**📈 7 maalmood:** ${money(d.wSpend)}  ·  ${n(d.wClk)} clicks`,
     `**📅 ${MONTHS[dt.getUTCMonth()]} ilaa hadda:** ${money(d.mSpend)}  ·  ${n(d.mClk)} clicks`];
-  if (d.y.length) L.push("", "### 🏆 Campaign-yada (shalay)", ...d.y.map((c, i) => `${i + 1}. **${c.campaign}** — ${money(c.spend_cents)}  ·  👁 ${n(c.impressions)}  ·  👆 ${n(c.clicks)}  ·  CTR ${pct(c.clicks, c.impressions)}`));
+  const row = (c, i) => `${i + 1}. **${c.campaign}** — ${money(c.spend_cents)}  ·  👁 ${n(c.impressions)}  ·  👆 ${n(c.clicks)}  ·  CTR ${pct(c.clicks, c.impressions)}`;
+  const accts = (d.byAccount || []).filter(a => a.wSpend || a.ySpend);
+  if (accts.length > 1) for (const a of accts) L.push("", `### 🏢 ${a.name}`, `**Shalay:** ${money(a.ySpend)} · ${n(a.yClk)} clicks  ·  **7 maalmood:** ${money(a.wSpend)}  ·  **Bishan:** ${money(a.mSpend)}`, ...(a.y.length ? a.y.map(row) : ["😴 Shalay ma socon"]));
+  else if (d.y.length) L.push("", "### 🏆 Campaign-yada (shalay)", ...d.y.map(row));
   if (d.warn.length) L.push("", "### ⚠️ Fiiro gaar ah", ...d.warn.map(c => `- **${c.campaign}**: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`));
   L.push("", "---", "### 🤖 Xogta (AI / falanqayn)", "```",
     `report=meta_ads date=${d.yday} currency=USD source=Meta Marketing API (ads_read)`,
-    "campaign | spend | impressions | clicks | ctr_percent",
-    ...d.y.map(c => `${c.campaign} | ${(c.spend_cents / 100).toFixed(2)} | ${c.impressions || 0} | ${c.clicks || 0} | ${c.impressions ? (c.clicks / c.impressions * 100).toFixed(2) : "-"}`),
+    "ad_account | campaign | spend | impressions | clicks | ctr_percent",
+    ...d.y.map(c => `${c.account_name || c.account_id} | ${c.campaign} | ${(c.spend_cents / 100).toFixed(2)} | ${c.impressions || 0} | ${c.clicks || 0} | ${c.impressions ? (c.clicks / c.impressions * 100).toFixed(2) : "-"}`),
+    ...(d.byAccount || []).map(a => `${a.name} | account_total_yesterday | ${(a.ySpend / 100).toFixed(2)} | ${a.yImp} | ${a.yClk}`),
     `yesterday_total | ${(d.ySpend / 100).toFixed(2)} | ${d.yImp} | ${d.yClk}`,
     `last_7_days_total | ${(d.wSpend / 100).toFixed(2)} | ${d.wImp || 0} | ${d.wClk}`,
     `month_to_date_total | ${(d.mSpend / 100).toFixed(2)} | ${d.mImp || 0} | ${d.mClk}`, "```", "_OneStep bot · akhris keliya_");
@@ -237,14 +275,21 @@ const pct = (cl, im) => im ? `${(cl / im * 100).toFixed(1)}%` : "–";
 const medal = i => ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
 
 /** Telegram message: short, scannable on a phone. */
+function tgCampaigns(d) {
+  const line = (c, i) => [`${medal(i)} ${tgEsc(c.campaign)} — <b>${money(c.spend_cents)}</b>`, `      👁 ${n(c.impressions)} · 👆 ${n(c.clicks)} · CTR ${pct(c.clicks, c.impressions)}`];
+  const accts = (d.byAccount || []).filter(a => a.wSpend || a.ySpend);
+  if (accts.length <= 1) return [`<b>Campaign-yada</b>`, ...d.y.slice(0, 8).flatMap(line), ...(d.y.length > 8 ? [`… iyo ${d.y.length - 8} kale`] : [])];
+  return accts.flatMap(a => ["", `🏢 <b>${tgEsc(a.name)}</b> — shalay <b>${money(a.ySpend)}</b> · 7 maalmood ${money(a.wSpend)}`,
+    ...(a.y.length ? a.y.slice(0, 5).flatMap(line) : ["      😴 shalay ma socon"])]).slice(1);
+}
+
 export function telegramText(d) {
   const dt = new Date(d.yday + "T12:00:00Z");
   const day = `${DAYS_SO[dt.getUTCDay()]}, ${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
   const out = [`📊 <b>Warbixinta Xayeysiiska</b>`, `🗓 ${day}`, ""];
   if (d.y.length) {
     out.push(`💰 <b>Shalay: ${money(d.ySpend)}</b>`, `👁 ${n(d.yImp)}  ·  👆 ${n(d.yClk)} clicks  ·  CTR ${pct(d.yClk, d.yImp)}`, "",
-      `<b>Campaign-yada</b>`, ...d.y.slice(0, 8).flatMap((c, i) => [`${medal(i)} ${tgEsc(c.campaign)} — <b>${money(c.spend_cents)}</b>`, `      👁 ${n(c.impressions)} · 👆 ${n(c.clicks)} · CTR ${pct(c.clicks, c.impressions)}`]));
-    if (d.y.length > 8) out.push(`… iyo ${d.y.length - 8} kale`);
+      ...tgCampaigns(d));
   } else out.push("😴 Shalay xayeysiis lacag ku baxday ma jirin.");
   out.push("", `📈 7 maalmood:  <b>${money(d.wSpend)}</b>  ·  ${n(d.wClk)} clicks`, `📅 ${MONTHS[dt.getUTCMonth()]} ilaa hadda:  <b>${money(d.mSpend)}</b>  ·  ${n(d.mClk)} clicks`);
   if (d.warn.length) out.push("", "⚠️ <b>Fiiro gaar ah</b>", ...d.warn.map(c => `• ${tgEsc(c.campaign)}: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`));
@@ -293,6 +338,7 @@ export function openApi(origin) {
       parameters: [
         { name: "from", in: "query", required: false, description: "Start date YYYY-MM-DD (Mogadishu time). Default: 29 days before 'to'.", schema: { type: "string" } },
         { name: "to", in: "query", required: false, description: "End date YYYY-MM-DD. Default: today (today is still being counted by Meta).", schema: { type: "string" } },
+        { name: "account", in: "query", required: false, description: "Only this ad account id (e.g. 3033545023656925). Default: all accounts.", schema: { type: "string" } },
       ],
       responses: { "200": { description: "Totals, campaigns and daily rows", content: { "application/json": { schema: { type: "object" } } } } },
     } } },
@@ -302,17 +348,17 @@ export function openApi(origin) {
 }
 
 /** Compact JSON for ChatGPT: dollars (not cents), CTR, daily series, freshness. */
-export async function apiReport(env, from, to) {
-  const r = await adsReport(env, from, to);
+export async function apiReport(env, from, to, account) {
+  const r = await adsReport(env, from, to, account);
   const usd = c => Math.round(c || 0) / 100;
-  const daily = (await env.DB.prepare(`SELECT date, SUM(spend_cents) s, SUM(impressions) i, SUM(clicks) c, MAX(partial) p FROM ads_daily
-    WHERE date BETWEEN ? AND ? GROUP BY date ORDER BY date`).bind(r.from, r.to).all()).results;
+  const daily = (r.daily || []).map(d => ({ date: d.date, s: d.spend_cents, i: d.impressions, c: d.clicks, p: d.partial }));
   const imp = r.campaigns.reduce((a, c) => a + (c.impressions || 0), 0), clk = r.campaigns.reduce((a, c) => a + (c.clicks || 0), 0);
   const ok = r.runs.find(x => x.ok);
   return {
     from: r.from, to: r.to, currency: "USD", today_mogadishu: localToday(),
     totals: { spend: usd(r.total_spend_cents), impressions: imp, clicks: clk, ctr_percent: imp ? +(clk / imp * 100).toFixed(2) : null },
-    campaigns: r.campaigns.map(c => ({ campaign: c.campaign, ad_account: `act_${c.account_id}`, campaign_id: c.campaign_id, spend: usd(c.spend_cents),
+    accounts: r.accounts.map(a => ({ ad_account: `act_${a.id}`, name: a.name, spend: usd(a.spend_cents) })),
+    campaigns: r.campaigns.map(c => ({ campaign: c.campaign, ad_account: `act_${c.account_id}`, account_name: c.account_name, campaign_id: c.campaign_id, spend: usd(c.spend_cents),
       impressions: c.impressions || 0, clicks: c.clicks || 0, ctr_percent: c.impressions ? +((c.clicks || 0) / c.impressions * 100).toFixed(2) : null, days_with_data: c.days, includes_today: !!c.has_today })),
     daily: daily.map(d => ({ date: d.date, spend: usd(d.s), impressions: d.i, clicks: d.c, partial: !!d.p })),
     last_successful_sync: ok ? new Date(ok.at).toISOString() : null,
@@ -326,7 +372,7 @@ export async function handleAds(req, env) {
   if (url.pathname === "/ads/api/report") { // ChatGPT Action: header X-API-Key = ADS_API_KEY
     const want = String(env.ADS_API_KEY || "").trim(), got = String(req.headers.get("X-API-Key") || "").trim();
     if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to")), { headers: { "Cache-Control": "no-store" } }); }
+    try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account")), { headers: { "Cache-Control": "no-store" } }); }
     catch (e) { console.warn("ads_api_error", redact(e.message || e)); return Response.json({ error: "Report unavailable" }, { status: 500 }); }
   }
   const key = url.searchParams.get("key") || "";
@@ -359,7 +405,7 @@ export async function handleAds(req, env) {
     return Response.json(r, { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/ads/report") {
-    const r = await adsReport(env, url.searchParams.get("from"), url.searchParams.get("to"));
+    const r = await adsReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account"));
     r.runs = r.runs.map(x => ({ ...x, error: x.error && redact(x.error) }));
     if (url.searchParams.get("format") === "json") return Response.json(r, { headers: { "Cache-Control": "no-store" } });
     return new Response(reportHtml(r), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
