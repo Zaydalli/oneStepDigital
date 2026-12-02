@@ -66,9 +66,10 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
 {
   const { dailyReport } = await import('./ads.js');
   db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('3033545023656925','c9',?,'Silent <Ad>','USD',500,800,700,0,0,1)").run(yday);
-  let trello = [], tg = [];
+  let trello = [], tg = [], cover = [];
   globalThis.fetch = async (u, o) => { u = String(u);
     if (u.includes('api.telegram.org')) { tg.push({ u, b: JSON.parse(o.body) }); return Response.json({ ok: true }); }
+    if (o.method === 'PUT') { cover.push(JSON.parse(o.body)); return Response.json({}); }
     trello.push(JSON.parse(o.body)); return Response.json({ id: 'card1' }); };
   assert.equal(await dailyReport({ ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't' }), null, 'nothing configured → skip');
   const e2 = { ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't', TRELLO_REPORT_LIST_ID: 'REP', TELEGRAM_BOT_TOKEN: '123:ABC', TELEGRAM_CHAT_ID: '111, -100222, bad' };
@@ -76,7 +77,8 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.equal(out.trello, 'card1'); assert.equal(out.telegram, '2 chat');
   assert.equal(await dailyReport(e2), null, 'only once per day');
   assert.equal(trello.length, 1); assert.equal(tg.length, 2);
-  assert.match(trello[0].desc, /⚠️ \*\*Silent <Ad>\*\*: \$5\.00/); assert.match(trello[0].desc, /Tigaadsan Likes/);
+  assert.match(trello[0].desc, /⚠️ Fiiro gaar ah/); assert.match(trello[0].desc, /\*\*Silent <Ad>\*\*: \$5\.00/); assert.match(trello[0].desc, /Tigaadsan Likes/);
+  assert.match(trello[0].desc, /```\nreport=meta_ads/); assert.match(trello[0].desc, /last_7_days_total \| /); assert.match(trello[0].name, /⚠️$/); assert.equal(cover[0].cover.color, 'red');
   assert.equal(tg[0].b.parse_mode, 'HTML'); assert.match(tg[0].b.text, /Silent &lt;Ad&gt;/); assert.match(tg[0].b.text, /🥇/); assert.match(tg[0].b.text, /CTR/); assert.match(tg[0].b.text, /ilaa hadda/); assert.match(tg[0].b.text, /⚠️/); assert.deepEqual(tg.map(x => x.b.chat_id), ['111', '-100222']);
   // Telegram added later on the same day still gets its report
   const e3 = { ...e2, TELEGRAM_CHAT_ID: '333' }; db.prepare("DELETE FROM ads_sent WHERE channel='telegram'").run();

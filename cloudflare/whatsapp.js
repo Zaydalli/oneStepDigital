@@ -203,13 +203,13 @@ export async function draftQuote(env, deps, data) {
   } catch { console.warn("wa_draft_bad_json", out.slice(0, 200)); return null; }
 }
 
-const draftBlock = d => `🤖 **Qiyaas AI (qabyo) — Abas hubi ka hor ansixinta**
+const draftBlock = d => `### 🤖 Qiyaas AI (qabyo) — Abas hubi ka hor ansixinta
 QIIMAHA: ${d.price}
 
-**Xisaabta:** ${d.breakdown || "-"}${d.missing ? `\n**⚠️ Hubi:** ${d.missing}` : ""}
+**🧮 Xisaabta:** ${d.breakdown || "-"}${d.missing ? `\n\n**⚠️ Hubi:** ${d.missing}` : ""}
 
-✏️ Haddii qiimuhu khaldan yahay, beddel sadarka QIIMAHA (ikhtiyaari: ku dar \`XUSUUS: ...\` macmiilka loo dirayo).
-✅ Ansixin: u guuri kaarka list-ka ansixinta → bot-ku 5 daqiiqo gudahood ayuu macmiilka u dirayaa.`;
+> ✏️ Qiimuhu khaldan yahay? Beddel sadarka **QIIMAHA** (ikhtiyaari: \`XUSUUS: ...\` macmiilka loo dirayo).
+> ✅ Ansixin: kaarka u guuri list-ka ansixinta → 5 daqiiqo gudahood ayaa macmiilka loo dirayaa.`;
 
 /** Create the Trello quote card (with AI draft when possible) and remember who to deliver it to. */
 export async function createQuoteCard(env, deps, data, { who, phone, channel, session = null, name = null, transcript }) {
@@ -217,7 +217,11 @@ export async function createQuoteCard(env, deps, data, { who, phone, channel, se
   const contact = phone ? `https://wa.me/${phone}` : "— (lambar lama bixin)";
   const source = channel === "web" ? "🌐 Website chat" : "💬 WhatsApp bot";
   const cardId = await trelloCard(env, `💰 ${data.service || "Xigasho"} – ${data.business || who}`,
-    `${draft ? draftBlock(draft) : QUOTE_HOWTO}\n\n---\n**Ka yimid:** ${source}\n**Macmiil:** ${who}\n**WhatsApp:** ${contact}\n**Adeeg:** ${data.service || "-"}\n**Ganacsi:** ${data.business || "-"}\n**Kooban:** ${data.summary || "-"}\n\n**Faahfaahin:**\n${data.details || "-"}\n\n---\n**Wadahadalka:**\n${transcript}`);
+    [`## 💰 Xigasho — ${data.service || "Adeeg"}`, "", draft ? draftBlock(draft) : QUOTE_HOWTO, "", "---",
+     "### 👤 Macmiil", `- **Magac:** ${who}`, `- **WhatsApp:** ${contact}`, `- **Ka yimid:** ${source}`, "",
+     "### 📝 Codsiga", `- **Adeeg:** ${data.service || "-"}`, `- **Ganacsi:** ${data.business || "-"}`, `- **Kooban:** ${data.summary || "-"}`, "",
+     "**Faahfaahin:**", String(data.details || "-").split(/\n|;\s*/).filter(Boolean).map(x => `- ${x.trim()}`).join("\n"), "",
+     "### 💬 Wadahadalka", ...String(transcript || "").split("\n").filter(Boolean).map(x => `> ${x}`)].join("\n"));
   if (cardId) await env.DB.prepare("INSERT OR IGNORE INTO wa_quotes(card_id,phone,service,status,created_at,channel,session,name) VALUES (?,?,?,?,?,?,?,?)")
     .bind(cardId, phone || "", String(data.service || "").slice(0, 100), "pending", Date.now(), channel, session, name).run();
   return cardId;

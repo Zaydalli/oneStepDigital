@@ -101,7 +101,7 @@ geminiText = ['Mahadsanid! Kooxdu qiimaha ayay diyaarinaysaa, ansixin kadib ayaa
   '{"price":"$450","breakdown":"5 bog: $300; Booking: $100; Domain+hosting: $50","missing":""}'];
 await post(msg('m3', 'haa waa sax', '252644444444'));
 const c3 = Object.keys(board).at(-1);
-assert.match(board[c3].desc, /^🤖/); assert.match(board[c3].desc, /^QIIMAHA: \$450$/m); assert.match(board[c3].desc, /Booking: \$100/);
+assert.match(board[c3].desc, /^### 🤖 Qiyaas AI/m); assert.match(board[c3].desc, /^QIIMAHA: \$450$/m); assert.match(board[c3].desc, /Booking: \$100/);
 assert.equal(sent.length, draftSeen + 1); assert.doesNotMatch(sent.at(-1).text.body, /450/, 'draft price must not reach the customer before approval');
 approve(c3); await cron();
 assert.match(sent.at(-1).text.body, /\$450/); assert.doesNotMatch(sent.at(-1).text.body, /Booking: \$100/, 'internal breakdown is not sent');
