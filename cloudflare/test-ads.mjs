@@ -109,4 +109,11 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.ok(j.daily.some(d => d.date === today && d.partial)); assert.ok(j.last_successful_sync);
 }
 
-console.log('Ads: 10 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action)');
+// 11. "Copy for ChatGPT": prompt with instructions + campaign and daily data, escaped inside the page
+{
+  const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&from=${yday}&to=${today}`)).text();
+  assert.match(html, /Koobi u samee ChatGPT/); assert.match(html, /<textarea id=gpttext hidden>[^<]*CAMPAIGNS/);
+  assert.match(html, /Silent &lt;Ad&gt; \| act_3033545023656925 \| 5\.00/); assert.match(html, /MAALIN KASTA/); assert.match(html, new RegExp(today + "\\*"));
+}
+
+console.log('Ads: 11 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT)');
