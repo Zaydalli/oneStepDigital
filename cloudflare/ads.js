@@ -186,14 +186,38 @@ async function once(env, day, channel, send) {
   return ref;
 }
 
+/** Trello card: readable for people, plus a plain data block that ChatGPT/Claude can read from the card. */
+export function trelloReport(d) {
+  const dt = new Date(d.yday + "T12:00:00Z");
+  const day = `${DAYS_SO[dt.getUTCDay()]}, ${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+  const L = [`## 📊 Warbixinta Xayeysiiska — ${day}`, "",
+    d.y.length ? `**💰 Shalay:** ${money(d.ySpend)}  ·  👁 ${n(d.yImp)}  ·  👆 ${n(d.yClk)} clicks  ·  CTR ${pct(d.yClk, d.yImp)}` : "😴 **Shalay xayeysiis lacag ku baxday ma jirin.**",
+    `**📈 7 maalmood:** ${money(d.wSpend)}  ·  ${n(d.wClk)} clicks`,
+    `**📅 ${MONTHS[dt.getUTCMonth()]} ilaa hadda:** ${money(d.mSpend)}  ·  ${n(d.mClk)} clicks`];
+  if (d.y.length) L.push("", "### 🏆 Campaign-yada (shalay)", ...d.y.map((c, i) => `${i + 1}. **${c.campaign}** — ${money(c.spend_cents)}  ·  👁 ${n(c.impressions)}  ·  👆 ${n(c.clicks)}  ·  CTR ${pct(c.clicks, c.impressions)}`));
+  if (d.warn.length) L.push("", "### ⚠️ Fiiro gaar ah", ...d.warn.map(c => `- **${c.campaign}**: ${money(c.spend_cents)} ayuu ku bixiyay, 0 clicks`));
+  L.push("", "---", "### 🤖 Xogta (AI / falanqayn)", "```",
+    `report=meta_ads date=${d.yday} currency=USD source=Meta Marketing API (ads_read)`,
+    "campaign | spend | impressions | clicks | ctr_percent",
+    ...d.y.map(c => `${c.campaign} | ${(c.spend_cents / 100).toFixed(2)} | ${c.impressions || 0} | ${c.clicks || 0} | ${c.impressions ? (c.clicks / c.impressions * 100).toFixed(2) : "-"}`),
+    `yesterday_total | ${(d.ySpend / 100).toFixed(2)} | ${d.yImp} | ${d.yClk}`,
+    `last_7_days_total | ${(d.wSpend / 100).toFixed(2)} | ${d.wImp || 0} | ${d.wClk}`,
+    `month_to_date_total | ${(d.mSpend / 100).toFixed(2)} | ${d.mImp || 0} | ${d.mClk}`, "```", "_OneStep bot · akhris keliya_");
+  return { name: `📊 Xayeysiis · ${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]} · ${money(d.ySpend)} · ${n(d.yClk)} clicks${d.warn.length ? " ⚠️" : ""}`,
+    desc: L.join("\n"), color: d.warn.length ? "red" : d.y.length ? "green" : "sky" };
+}
+
 async function toTrello(env, d) {
-  const u = new URL("https://api.trello.com/1/cards");
-  u.searchParams.set("key", env.TRELLO_KEY); u.searchParams.set("token", env.TRELLO_TOKEN);
-  const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
-    body: JSON.stringify({ idList: env.TRELLO_REPORT_LIST_ID, name: `📊 Xayeysiiska Meta – ${d.yday} · ${money(d.ySpend)}`,
-      desc: (reportText(d, x => `**${x}**`) + "\n\n_Akhris keliya (ads_read) · OneStep bot_").slice(0, 15000), pos: "top" }) });
+  const t = trelloReport(d);
+  const auth = u => { u.searchParams.set("key", env.TRELLO_KEY); u.searchParams.set("token", env.TRELLO_TOKEN); return u; };
+  const r = await fetch(auth(new URL("https://api.trello.com/1/cards")), { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ idList: env.TRELLO_REPORT_LIST_ID, name: t.name, desc: t.desc.slice(0, 15000), pos: "top" }) });
   if (!r.ok) { console.warn("ads_report_trello_error", r.status); return null; }
-  return (await r.json().catch(() => ({}))).id || null;
+  const id = (await r.json().catch(() => ({}))).id || null;
+  // Colour strip: green = normal, red = warnings, blue = no spend. Cosmetic; failures ignored.
+  if (id) await fetch(auth(new URL(`https://api.trello.com/1/cards/${id}`)), { method: "PUT", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({ cover: { color: t.color, size: "normal" } }) }).catch(() => {});
+  return id;
 }
 
 const tgEsc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
