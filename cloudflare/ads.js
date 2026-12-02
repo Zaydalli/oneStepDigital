@@ -278,14 +278,14 @@ export async function handleAds(req, env) {
   if (url.pathname === "/ads/openapi.json") return Response.json(openApi(url.origin), { headers: { "Cache-Control": "no-store" } });
   if (url.pathname === "/ads/api/report") { // ChatGPT Action: header X-API-Key = ADS_API_KEY
     const want = String(env.ADS_API_KEY || "").trim(), got = String(req.headers.get("X-API-Key") || "").trim();
-    if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (want.length < 15 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
     try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to")), { headers: { "Cache-Control": "no-store" } }); }
     catch (e) { console.warn("ads_api_error", redact(e.message || e)); return Response.json({ error: "Report unavailable" }, { status: 500 }); }
   }
   const key = url.searchParams.get("key") || "";
   const want = String(env.ADS_REPORT_KEY || "").trim();
   if (!want) return new Response("Unauthorized: ADS_REPORT_KEY lama helin (Cloudflare → Variables and Secrets, kadib Deploy)", { status: 401 });
-  if (want.length < 16) return new Response("Unauthorized: ADS_REPORT_KEY waa inuu ahaadaa 16+ xaraf", { status: 401 });
+  if (want.length < 15) return new Response("Unauthorized: ADS_REPORT_KEY waa inuu ahaadaa 15+ xaraf", { status: 401 });
   if (key.trim() !== want) return new Response("Unauthorized: password-ku ma saxna", { status: 401 });
   if (url.pathname === "/ads/sync") {
     const results = await syncAds(env);
