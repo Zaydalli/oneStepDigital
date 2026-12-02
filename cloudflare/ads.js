@@ -43,9 +43,9 @@ async function graphAll(env, url) {
 }
 
 /** Fetch the last 30 days (including today, marked partial) for one ad account and upsert into D1. */
-export async function syncAccount(env, accountId, now = Date.now()) {
+export async function syncAccount(env, accountId, now = Date.now(), days = DAYS) {
   const v = env.WA_GRAPH_VERSION || "v23.0";
-  const until = localToday(now), since = ymd(Date.parse(until) - (DAYS - 1) * 86400000);
+  const until = localToday(now), since = ymd(Date.parse(until) - (Math.min(Math.max(days, 1), 400) - 1) * 86400000);
   const u = new URL(`https://graph.facebook.com/${v}/act_${accountId}/insights`);
   u.searchParams.set("level", "campaign");
   u.searchParams.set("time_increment", "1");
@@ -72,14 +72,14 @@ export async function syncAccount(env, accountId, now = Date.now()) {
 }
 
 /** Sync every configured account; failures are logged per account and never stop the others. */
-export async function syncAds(env) {
+export async function syncAds(env, days = DAYS) {
   if (!env.META_ADS_TOKEN || !accounts(env).length) { console.warn("ads_not_configured"); return []; }
   await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS), env.DB.prepare(ACCTS),
     env.DB.prepare("DELETE FROM ads_runs WHERE error LIKE '%EA%' AND error NOT LIKE '%[token]%'")]); // purge errors saved before redaction
   const results = [];
   for (const id of accounts(env)) {
     let rows = 0, error = null;
-    try { rows = await syncAccount(env, id); } catch (e) { error = redact(e.message || e).slice(0, 300); console.warn("ads_sync_error", id, error); }
+    try { rows = await syncAccount(env, id, Date.now(), days); } catch (e) { error = redact(e.message || e).slice(0, 300); console.warn("ads_sync_error", id, error); }
     await env.DB.prepare("INSERT INTO ads_runs VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(), Date.now(), id, rows, error ? 0 : 1, error).run();
     results.push({ account: id, rows, error });
   }
@@ -87,13 +87,16 @@ export async function syncAds(env) {
 }
 
 /** Totals per campaign for a date range (default: last 30 days). */
-export async function adsReport(env, from, to, account = "") {
+export async function adsReport(env, from, to, account = "", campaign = "") {
   await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS), env.DB.prepare(ACCTS)]);
   to = /^\d{4}-\d{2}-\d{2}$/.test(to || "") ? to : localToday();
   from = /^\d{4}-\d{2}-\d{2}$/.test(from || "") ? from : ymd(Date.parse(to) - (DAYS - 1) * 86400000);
   account = String(account || "").replace(/^act_/, "");
   if (!/^\d{5,20}$/.test(account)) account = "";
-  const f = account ? " AND d.account_id = ?" : "", b = account ? [from, to, account] : [from, to];
+  campaign = String(campaign || "").trim().slice(0, 80);
+  let f = "", b = [from, to];
+  if (account) { f += " AND d.account_id = ?"; b.push(account); }
+  if (campaign) { f += " AND (LOWER(d.campaign_name) LIKE ? OR d.campaign_id = ?)"; b.push(`%${campaign.toLowerCase()}%`, campaign); }
   const rows = (await env.DB.prepare(
     `SELECT d.account_id, MAX(a.name) AS account_name, d.campaign_id, MAX(d.campaign_name) AS campaign, MAX(d.currency) AS currency, SUM(d.spend_cents) AS spend_cents,
        SUM(d.impressions) AS impressions, SUM(d.reach) AS reach_sum, SUM(d.clicks) AS clicks, COUNT(*) AS days, MAX(d.partial) AS has_today, MAX(d.fetched_at) AS fetched_at
@@ -107,7 +110,7 @@ export async function adsReport(env, from, to, account = "") {
   const all = (await env.DB.prepare("SELECT account_id, SUM(spend_cents) s FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id").bind(from, to).all()).results;
   const accts = [...new Set([...accounts(env), ...known.map(a => a.account_id), ...all.map(a => a.account_id)])].map(id => ({ id, name: names[id] || `act_${id}`,
     spend_cents: (all.find(a => a.account_id === id) || {}).s || 0 }));
-  return { from, to, account, accounts: accts, campaigns: rows.map(r => ({ ...r, account_name: r.account_name || `act_${r.account_id}` })), daily,
+  return { from, to, account, campaign, accounts: accts, campaigns: rows.map(r => ({ ...r, account_name: r.account_name || `act_${r.account_id}` })), daily,
     total_spend_cents: rows.reduce((a, r) => a + (r.spend_cents || 0), 0), runs: last.results };
 }
 
@@ -141,7 +144,7 @@ export function reportHtml(r) {
     <div class=m>act_${esc(c.account_id)} · ${esc(c.campaign_id)}</div></article>`;
   const cards = groups.map(id => { const cs = r.campaigns.filter(c => c.account_id === id);
     return `<h2 class=ac>🏢 ${esc(cs[0].account_name)} <span>${money(cs.reduce((a, c) => a + (c.spend_cents || 0), 0))}</span></h2>${cs.map(card).join("")}`; }).join("") || `<p class=m>Xog ma jirto muddadan.</p>`;
-  const qs = a => `?from=${encodeURIComponent(r.from)}&to=${encodeURIComponent(r.to)}${a ? `&account=${a}` : ""}`;
+  const qs = a => `?from=${encodeURIComponent(r.from)}&to=${encodeURIComponent(r.to)}${a ? `&account=${a}` : ""}${r.campaign ? `&campaign=${encodeURIComponent(r.campaign)}` : ""}`;
   const tabs = (r.accounts || []).length > 1 ? `<nav class=tabs><a data-q="${qs("")}" class="${r.account ? "" : "on"}">Dhammaan</a>${r.accounts.map(a => `<a data-q="${qs(a.id)}" class="${r.account === a.id ? "on" : ""}">${esc(a.name)}</a>`).join("")}</nav>` : "";
   const runs = r.runs.map(x => `<li>${new Date(x.at + TZ_OFFSET_MS).toISOString().slice(5, 16).replace("T", " ")} · ${x.ok ? `✅ ${x.rows} saf` : `❌ ${esc(x.error)}`}</li>`).join("");
   return `<!doctype html><html lang=so><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><title>OneStep · Xayeysiiska Meta</title>
@@ -158,9 +161,9 @@ input,button{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px so
 .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;font-size:14px}ul{padding-left:18px}.ac{font-size:16px;margin:18px 0 8px;display:flex;justify-content:space-between}.ac span{color:var(--acc)}.tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px}.tabs a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;cursor:pointer;color:var(--txt);text-decoration:none;font-size:13px}.tabs a.on{background:var(--acc);color:var(--on);border-color:var(--acc)}.gpt{margin:0 0 4px;background:#10a37f;color:#fff}textarea{font:12px monospace;background:var(--card);color:var(--txt)}
 @media(max-width:420px){.k b{font-size:17px}form{grid-template-columns:1fr 1fr}form button{grid-column:span 2}.g{grid-template-columns:repeat(2,1fr)}}
 </style><main>
-<h1>📊 Xayeysiiska Meta</h1><p class=m>${esc(r.from)} → ${esc(r.to)} · akhris keliya · * maanta weli waa la xisaabinayaa</p>
+<h1>📊 Xayeysiiska Meta${r.campaign ? ` · ${esc(r.campaign)}` : ""}</h1><p class=m>${esc(r.from)} → ${esc(r.to)} · akhris keliya · * maanta weli waa la xisaabinayaa</p>
 <div class=k><div class=big><i>Kharash</i><b>${money(r.total_spend_cents)}</b></div><div><i>Impressions</i><b>${n(sum("impressions"))}</b></div><div><i>Clicks</i><b>${n(sum("clicks"))}</b></div></div>
-${tabs}<form><input type=hidden name=key value=""><input type=hidden name=account value="${esc(r.account || "")}"><label>Laga bilaabo<input type=date name=from value="${esc(r.from)}"></label><label>ilaa<input type=date name=to value="${esc(r.to)}"></label><button>Muuji</button></form>
+${tabs}<form><input type=hidden name=key value=""><input type=hidden name=account value="${esc(r.account || "")}"><input type=hidden name=campaign value="${esc(r.campaign || "")}"><label>Laga bilaabo<input type=date name=from value="${esc(r.from)}"></label><label>ilaa<input type=date name=to value="${esc(r.to)}"></label><button>Muuji</button></form>
 <button type=button id=gpt class=gpt>📋 Koobi u samee ChatGPT</button><p class=m id=gptmsg>Guji, kadib ChatGPT-ga paste garee (Ctrl+V) oo Enter riix.</p>
 ${cards}
 <textarea id=gpttext hidden>${esc(chatgptPrompt(r))}</textarea>
@@ -339,6 +342,7 @@ export function openApi(origin) {
         { name: "from", in: "query", required: false, description: "Start date YYYY-MM-DD (Mogadishu time). Default: 29 days before 'to'.", schema: { type: "string" } },
         { name: "to", in: "query", required: false, description: "End date YYYY-MM-DD. Default: today (today is still being counted by Meta).", schema: { type: "string" } },
         { name: "account", in: "query", required: false, description: "Only this ad account id (e.g. 3033545023656925). Default: all accounts.", schema: { type: "string" } },
+        { name: "campaign", in: "query", required: false, description: "Only campaigns whose name contains this text (e.g. 'Binu Khalifa'), or a campaign id. Daily rows are then for those campaigns only.", schema: { type: "string" } },
       ],
       responses: { "200": { description: "Totals, campaigns and daily rows", content: { "application/json": { schema: { type: "object" } } } } },
     } } },
@@ -348,8 +352,8 @@ export function openApi(origin) {
 }
 
 /** Compact JSON for ChatGPT: dollars (not cents), CTR, daily series, freshness. */
-export async function apiReport(env, from, to, account) {
-  const r = await adsReport(env, from, to, account);
+export async function apiReport(env, from, to, account, campaign) {
+  const r = await adsReport(env, from, to, account, campaign);
   const usd = c => Math.round(c || 0) / 100;
   const daily = (r.daily || []).map(d => ({ date: d.date, s: d.spend_cents, i: d.impressions, c: d.clicks, p: d.partial }));
   const imp = r.campaigns.reduce((a, c) => a + (c.impressions || 0), 0), clk = r.campaigns.reduce((a, c) => a + (c.clicks || 0), 0);
@@ -372,7 +376,7 @@ export async function handleAds(req, env) {
   if (url.pathname === "/ads/api/report") { // ChatGPT Action: header X-API-Key = ADS_API_KEY
     const want = String(env.ADS_API_KEY || "").trim(), got = String(req.headers.get("X-API-Key") || "").trim();
     if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account")), { headers: { "Cache-Control": "no-store" } }); }
+    try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account"), url.searchParams.get("campaign")), { headers: { "Cache-Control": "no-store" } }); }
     catch (e) { console.warn("ads_api_error", redact(e.message || e)); return Response.json({ error: "Report unavailable" }, { status: 500 }); }
   }
   const key = url.searchParams.get("key") || "";
@@ -381,8 +385,10 @@ export async function handleAds(req, env) {
   if (want.length < 16) return new Response("Unauthorized: ADS_REPORT_KEY waa inuu ahaadaa 16+ xaraf", { status: 401 });
   if (key.trim() !== want) return new Response("Unauthorized: password-ku ma saxna", { status: 401 });
   if (url.pathname === "/ads/sync") {
-    const results = await syncAds(env);
-    return Response.json({ results }, { headers: { "Cache-Control": "no-store" } });
+    // ?days=120 reads further back once (e.g. to fill a past month); default 30.
+    const days = Math.min(Math.max(parseInt(url.searchParams.get("days") || "30") || 30, 1), 400);
+    const results = await syncAds(env, days);
+    return Response.json({ days, results }, { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/ads/preview") { // Telegram preview of yesterday's report; does not count as the daily send
     await syncAds(env);
@@ -405,7 +411,7 @@ export async function handleAds(req, env) {
     return Response.json(r, { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/ads/report") {
-    const r = await adsReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account"));
+    const r = await adsReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account"), url.searchParams.get("campaign"));
     r.runs = r.runs.map(x => ({ ...x, error: x.error && redact(x.error) }));
     if (url.searchParams.get("format") === "json") return Response.json(r, { headers: { "Cache-Control": "no-store" } });
     return new Response(reportHtml(r), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });

@@ -138,4 +138,20 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   const tr = trelloReport(d).desc; assert.match(tr, /### 🏢 Abas/); assert.match(tr, /Sayid \| account_total_yesterday \| 3\.00/);
 }
 
-console.log('Ads: 12 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections)');
+// 13. campaign filter (name contains / id) incl. daily rows; backfill days param
+{
+  const j = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json&campaign=binu`)).json();
+  assert.ok(j.campaigns.length === 0 || j.campaigns.every(c => /binu/i.test(c.campaign)));
+  db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('3033545023656925','bk1',?,'Sales Campaign - Binu Khalifa','USD',943,3859,3000,41,0,1)").run(yday);
+  const k = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}&format=json&campaign=Binu%20Khalifa`)).json();
+  assert.deepEqual(k.campaigns.map(c => c.campaign), ['Sales Campaign - Binu Khalifa']); assert.equal(k.total_spend_cents, 943);
+  assert.equal(k.daily.reduce((a, d) => a + d.spend_cents, 0), 943, 'daily rows only for the filtered campaign');
+  let seen = [];
+  globalThis.fetch = async u => { seen.push(String(u)); return Response.json({ data: [] }); };
+  const sj = await (await get(`/ads/sync?key=${env.ADS_REPORT_KEY}&days=120`)).json();
+  assert.equal(sj.days, 120);
+  const tr = JSON.parse(new URL(seen.find(x => x.includes('time_range'))).searchParams.get('time_range'));
+  assert.equal((Date.parse(tr.until) - Date.parse(tr.since)) / 86400000, 119);
+}
+
+console.log('Ads: 13 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill)');
