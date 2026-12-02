@@ -7,7 +7,7 @@ Daily at 06:00 Mogadishu the Worker reads campaign insights (last 30 days, today
 |---|---|---|
 | `META_ADS_TOKEN` | Secret | System user `onestep-bot` token, **ads_read only**, expiration Never |
 | `META_AD_ACCOUNTS` | Text | Ad account IDs, comma-separated, e.g. `3033545023656925,2303952919876084` |
-| `ADS_REPORT_KEY` | Secret | Any long random text (20+ characters) — the report password |
+| `ADS_REPORT_KEY` | Secret | Any long random text (15+ characters) — the report password |
 
 `onestep-bot` must be assigned to each ad account with **View performance**.
 
@@ -29,7 +29,7 @@ Test now: `/ads/daily?key=ADS_REPORT_KEY`.
 4. Test: `/ads/telegram?key=ADS_REPORT_KEY&test=1` sends a test message; `/ads/daily?key=…` sends yesterday's report.
 
 ## ChatGPT (custom GPT Action)
-1. Cloudflare secret `ADS_API_KEY` = a new long random key (20+ letters/numbers, different from ADS_REPORT_KEY) → Deploy.
+1. Cloudflare secret `ADS_API_KEY` = a new long random key (15+ letters/numbers, different from ADS_REPORT_KEY) → Deploy.
 2. ChatGPT → Explore GPTs → your GPT (e.g. OneStep AI) → Edit → Configure → **Create new action**.
 3. Schema → **Import from URL**: `https://onestep-chat.sayidcali934.workers.dev/ads/openapi.json`
 4. Authentication → **API Key** → Auth type **Custom** → header name `X-API-Key` → paste ADS_API_KEY → Save.
