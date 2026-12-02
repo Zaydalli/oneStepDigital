@@ -27,3 +27,12 @@ Test now: `/ads/daily?key=ADS_REPORT_KEY`.
 2. Every person who should get the report opens the bot and presses **Start** (or add the bot to a group and send a message).
 3. Open `/ads/telegram?key=ADS_REPORT_KEY` → copy the `id` values → `TELEGRAM_CHAT_ID` (Text, comma-separated) → Deploy.
 4. Test: `/ads/telegram?key=ADS_REPORT_KEY&test=1` sends a test message; `/ads/daily?key=…` sends yesterday's report.
+
+## ChatGPT (custom GPT Action)
+1. Cloudflare secret `ADS_API_KEY` = a new long random key (20+ letters/numbers, different from ADS_REPORT_KEY) → Deploy.
+2. ChatGPT → Explore GPTs → your GPT (e.g. OneStep AI) → Edit → Configure → **Create new action**.
+3. Schema → **Import from URL**: `https://onestep-chat.sayidcali934.workers.dev/ads/openapi.json`
+4. Authentication → **API Key** → Auth type **Custom** → header name `X-API-Key` → paste ADS_API_KEY → Save.
+5. Add to the GPT instructions: "When asked for an ads/xayeysiis report, call getAdsReport (dates YYYY-MM-DD, Mogadishu time) and write the report in Somali: totals, best and worst campaigns by CTR, daily trend, and warnings. Today's numbers are partial."
+6. Privacy (optional field): `https://onestepdigital.co/privacy-policy`
+To revoke ChatGPT's access, change ADS_API_KEY in Cloudflare.
