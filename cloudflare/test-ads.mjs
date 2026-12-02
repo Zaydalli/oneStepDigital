@@ -62,4 +62,20 @@ assert.doesNotMatch(JSON.stringify(res), /EAAX/); assert.match(res[0].error, /\[
 assert.equal(db.prepare("SELECT COUNT(*) n FROM ads_runs WHERE error LIKE '%EAAX%'").get().n, 0);
 assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).text(), /EAAX/);
 
-console.log('Ads: 6 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors)');
+// 7. daily Trello report: yesterday + 7 days + warning, one card per day, not configured → nothing
+{
+  const { dailyReport } = await import('./ads.js');
+  db.prepare("INSERT OR REPLACE INTO ads_daily VALUES ('3033545023656925','c9',?,'Silent Ad','USD',500,800,700,0,0,1)").run(yday);
+  let posted = [];
+  globalThis.fetch = async (u, o) => { posted.push(JSON.parse(o.body)); return Response.json({ id: 'card1' }); };
+  assert.equal(await dailyReport({ ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't' }), null, 'no list configured → skip');
+  const e2 = { ...env, TRELLO_KEY: 'k', TRELLO_TOKEN: 't', TRELLO_REPORT_LIST_ID: 'REP' };
+  assert.equal(await dailyReport(e2), 'card1'); assert.equal(await dailyReport(e2), null, 'only once per day');
+  assert.equal(posted.length, 1); const c = posted[0];
+  assert.equal(c.idList, 'REP'); assert.match(c.name, new RegExp(yday)); assert.match(c.desc, /Tigaadsan Likes/);
+  assert.match(c.desc, /⚠️ \*\*Silent Ad\*\*: \$5\.00/); assert.match(c.desc, /7-dii maalmood/);
+  const html = await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).text();
+  assert.match(html, /width=device-width/); assert.match(html, /class=c/); assert.match(html, /CTR/);
+}
+
+console.log('Ads: 7 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello report + mobile page)');
