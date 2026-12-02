@@ -90,11 +90,28 @@ export async function adsReport(env, from, to) {
        SUM(impressions) AS impressions, SUM(reach) AS reach_sum, SUM(clicks) AS clicks, COUNT(*) AS days, MAX(partial) AS has_today, MAX(fetched_at) AS fetched_at
      FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY account_id, campaign_id ORDER BY spend_cents DESC`).bind(from, to).all()).results;
   const last = await env.DB.prepare("SELECT at, account_id, rows, ok, error FROM ads_runs ORDER BY at DESC LIMIT 5").all();
-  return { from, to, campaigns: rows, total_spend_cents: rows.reduce((a, r) => a + (r.spend_cents || 0), 0), runs: last.results };
+  const daily = (await env.DB.prepare(`SELECT date, SUM(spend_cents) AS spend_cents, SUM(impressions) AS impressions, SUM(clicks) AS clicks, MAX(partial) AS partial
+     FROM ads_daily WHERE date BETWEEN ? AND ? GROUP BY date ORDER BY date`).bind(from, to).all()).results;
+  return { from, to, campaigns: rows, daily, total_spend_cents: rows.reduce((a, r) => a + (r.spend_cents || 0), 0), runs: last.results };
 }
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const money = c => `$${((c || 0) / 100).toFixed(2)}`;
+
+/** Text to paste into ChatGPT (works on any plan): instructions + the data. */
+export function chatgptPrompt(r) {
+  const usd = c => ((c || 0) / 100).toFixed(2);
+  const ctr = (cl, im) => im ? (cl / im * 100).toFixed(2) : "-";
+  return [
+    "Waxaad tahay khabiir xayeysiiska Meta ee OneStep Digital (Muqdisho). Xogta hoose waa xayeysiiska Meta (Facebook/Instagram) ee muddada " + r.from + " ilaa " + r.to + ", USD.",
+    "Ku qor warbixin kooban oo Soomaali ah: 1) wadarta kharashka, impressions, clicks iyo CTR; 2) campaign-ka ugu fiican iyo ugu liita (CTR iyo kharashka click kasta); 3) isbeddelka maalinlaha ah; 4) digniino (kharash badan, clicks yar); 5) 3 talo oo la qaadi karo. Ha sameyn tirooyin aan xogta ku jirin. Maalinta ugu dambeysa (*) weli waa la xisaabinayaa.",
+    "", "CAMPAIGNS (campaign | ad account | spend $ | impressions | clicks | CTR % | maalmo)",
+    ...r.campaigns.map(c => [c.campaign, "act_" + c.account_id, usd(c.spend_cents), c.impressions || 0, c.clicks || 0, ctr(c.clicks, c.impressions), c.days].join(" | ")),
+    "", "MAALIN KASTA (taariikh | spend $ | impressions | clicks)",
+    ...(r.daily || []).map(d => [d.date + (d.partial ? "*" : ""), usd(d.spend_cents), d.impressions || 0, d.clicks || 0].join(" | ")),
+    "", "WADARTA: $" + usd(r.total_spend_cents),
+  ].join("\n");
+}
 
 export function reportHtml(r) {
   r = { ...r, runs: r.runs.map(x => ({ ...x, error: x.error && redact(x.error) })) };
@@ -117,15 +134,21 @@ main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0}.
 form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin:8px 0 14px}form label{font-size:12px;color:var(--mut)}
 input,button{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt)}button{background:var(--acc);color:var(--on);border:0;font-weight:600}
 .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.h{display:flex;justify-content:space-between;gap:8px}.s{font-weight:700;color:var(--acc);white-space:nowrap}
-.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;font-size:14px}ul{padding-left:18px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;font-size:14px}ul{padding-left:18px}.gpt{margin:0 0 4px;background:#10a37f;color:#fff}textarea{font:12px monospace;background:var(--card);color:var(--txt)}
 @media(max-width:420px){.k b{font-size:17px}form{grid-template-columns:1fr 1fr}form button{grid-column:span 2}.g{grid-template-columns:repeat(2,1fr)}}
 </style><main>
 <h1>📊 Xayeysiiska Meta</h1><p class=m>${esc(r.from)} → ${esc(r.to)} · akhris keliya · * maanta weli waa la xisaabinayaa</p>
 <div class=k><div class=big><i>Kharash</i><b>${money(r.total_spend_cents)}</b></div><div><i>Impressions</i><b>${n(sum("impressions"))}</b></div><div><i>Clicks</i><b>${n(sum("clicks"))}</b></div></div>
 <form><input type=hidden name=key value=""><label>Laga bilaabo<input type=date name=from value="${esc(r.from)}"></label><label>ilaa<input type=date name=to value="${esc(r.to)}"></label><button>Muuji</button></form>
+<button type=button id=gpt class=gpt>📋 Koobi u samee ChatGPT</button><p class=m id=gptmsg>Guji, kadib ChatGPT-ga paste garee (Ctrl+V) oo Enter riix.</p>
 ${cards}
+<textarea id=gpttext hidden>${esc(chatgptPrompt(r))}</textarea>
 <details><summary class=m>Akhrisyadii u dambeeyay</summary><ul class=m>${runs || "<li>Weli lama akhrin.</li>"}</ul></details>
-</main><script>document.querySelector("[name=key]").value=new URLSearchParams(location.search).get("key")||"";</script></html>`;
+</main><script>document.querySelector("[name=key]").value=new URLSearchParams(location.search).get("key")||"";
+document.getElementById("gpt").onclick=async()=>{const t=document.getElementById("gpttext").value,m=document.getElementById("gptmsg");
+try{await navigator.clipboard.writeText(t);m.textContent="✅ Waa la koobiyeeyay. ChatGPT fur → paste → Enter.";}
+catch{const a=document.getElementById("gpttext");a.hidden=false;a.style.width="100%";a.rows=8;a.select();m.textContent="Qoraalka hoose dooro oo koobiyee (Copy).";}
+setTimeout(()=>window.open("https://chatgpt.com/","_blank"),400);};</script></html>`;
 }
 
 // ---------------------------------------------------------------------------
