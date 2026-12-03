@@ -1,8 +1,9 @@
 "use client";
 
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Menu, X, ArrowRight, Phone } from "lucide-react";
+import { Menu, X, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -168,8 +169,8 @@ export default function Navbar() {
                   rel="noopener noreferrer"
                   className="w-full bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 text-center py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Phone size={15} className="text-green-500" />
-                  <span>Toos noola hadal (+252 615 894875)</span>
+                  <span className="text-wa"><WhatsAppIcon size={17} /></span>
+                  <span>Nala hadal WhatsApp-ka</span>
                 </a>
               </div>
             </motion.div>

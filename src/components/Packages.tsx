@@ -3,6 +3,7 @@
 // Monthly packages. Laptops: three cards side by side. Phones: a package switcher and one card,
 // so all three prices are visible at once and nothing is cut off at the screen edge.
 // Each card shows its month as a small strip of tiles (designs, filmed videos, AI videos, the filming visit).
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { KeyboardEvent, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Camera, Check, ChevronDown, Image as ImageIcon, Play, Sparkles } from "lucide-react";
@@ -73,8 +74,8 @@ function PackageCard({ p, sticker = true }: { p: Pkg; sticker?: boolean }) {
       </ul>
       <p className={`mt-4 border-l-[3px] border-sun pl-3 text-xs leading-relaxed ${dark ? "text-slate-300" : "text-slate-600 dark:text-slate-400"}`}>{p.note}</p>
       <a href={waLink(p)} target="_blank" rel="noopener noreferrer"
-        className={`mt-6 flex items-center justify-center rounded-full px-5 py-3.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 ${dark ? "bg-wa text-wa-ink hover:brightness-95" : "bg-ink text-white hover:bg-ink-soft dark:bg-white dark:text-ink"}`}>
-        Ka dalbo WhatsApp-ka
+        className={`mt-6 flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 ${dark ? "bg-wa text-wa-ink hover:brightness-95" : "bg-white text-ink ring-1 ring-slate-300 hover:ring-2 hover:ring-wa dark:bg-transparent dark:text-white dark:ring-slate-600"}`}>
+        <span className={dark ? "" : "text-wa"}><WhatsAppIcon size={18} /></span> Ka dalbo WhatsApp-ka
       </a>
     </article>
   );
