@@ -27,37 +27,37 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 pt-16 pb-12">
+    <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 pt-12 pb-8 lg:pt-16 lg:pb-10">
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
         
         {/* Main 4-Col Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-9 lg:gap-8 pb-9 lg:pb-12 border-b border-slate-100 dark:border-slate-800/80">
           
           {/* Brand Info (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="col-span-2 lg:col-span-5 space-y-4">
             <Link href="/" className="inline-block">
               <Image 
-                src="/logo.webp" 
+                src="/logo-wordmark.webp" 
                 alt="OneStep Digital Logo" 
-                width={360} 
-                height={120} 
-                className="h-16 sm:h-20 w-auto dark:hidden"
+                width={900}
+                height={280} 
+                className="h-9 w-auto dark:hidden"
               />
               <Image 
-                src="/dark mode logo.webp" 
+                src="/logo-wordmark-dark.webp" 
                 alt="OneStep Digital Logo Dark" 
-                width={360} 
-                height={120} 
-                className="h-16 sm:h-20 w-auto hidden dark:block"
+                width={900}
+                height={280} 
+                className="h-9 w-auto hidden dark:block"
               />
             </Link>
 
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
-              OneStep Digital waa shirkad u heellan casriyeynta ganacsiyada Soomaaliyeed iyada oo loo dhisayo nidaam dijitaal ah oo kobciya macaamiisha iyo dakhliga.
+              Naqshado, muuqaallo, xayeysiis Meta iyo WhatsApp ganacsiyada Soomaaliyeed.
             </p>
 
             {/* Social Icons */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-3 pt-1">
               <a 
                 href="https://www.facebook.com/share/1EmiJsmLUa/" 
                 target="_blank" 
@@ -132,10 +132,10 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} OneStep Digital. Dhammaan xuquuqda way dhowran yihiin.</p>
           
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {policies.map((p) => (
               <Link key={p.name} href={p.href} className="hover:text-brand transition-colors">
                 {p.name}

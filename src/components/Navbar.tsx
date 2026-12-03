@@ -52,19 +52,19 @@ export default function Navbar() {
           {/* Logo */}
           <a href="#" className="flex items-center group">
             <Image 
-              src="/logo.webp" 
+              src="/logo-wordmark.webp" 
               alt="OneStep Digital Logo" 
-              width={340} 
-              height={115} 
-              className="h-[44px] sm:h-[50px] w-auto dark:hidden transition-transform duration-300 group-hover:scale-105"
+              width={900}
+              height={280} 
+              className="h-8 sm:h-9 w-auto dark:hidden transition-transform duration-300 group-hover:scale-105"
               priority
             />
             <Image 
-              src="/dark mode logo.webp" 
+              src="/logo-wordmark-dark.webp" 
               alt="OneStep Digital Logo Dark" 
-              width={340} 
-              height={115} 
-              className="h-[44px] sm:h-[50px] w-auto hidden dark:block transition-transform duration-300 group-hover:scale-105"
+              width={900}
+              height={280} 
+              className="h-8 sm:h-9 w-auto hidden dark:block transition-transform duration-300 group-hover:scale-105"
               priority
             />
           </a>
