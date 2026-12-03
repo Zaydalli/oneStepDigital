@@ -6,17 +6,17 @@ import { Facebook, Instagram } from "lucide-react";
 
 export default function Footer() {
   const services = [
-    { name: "Naqshado & Muuqaallo AI", href: "#pricing" },
-    { name: "Duubis & Video", href: "#pricing" },
-    { name: "Social Media & Meta Ads", href: "#pricing" },
-    { name: "Website & Apps", href: "#custom" },
+    { name: "Naqshado & muuqaallo AI", href: "#pricing" },
+    { name: "Duubis & video", href: "#pricing" },
+    { name: "Social media & Meta ads", href: "#pricing" },
+    { name: "Website & apps", href: "#custom" },
   ];
 
   const company = [
-    { name: "Ku Saabsan", href: "#about" },
-    { name: "Nidaamka Shaqada", href: "#process" },
-    { name: "Xirmooyinka & Qiimaha", href: "#pricing" },
-    { name: "Nala Soo Xiriir", href: "#contact" },
+    { name: "Ku saabsan", href: "#about" },
+    { name: "Nidaamka shaqada", href: "#process" },
+    { name: "Xirmooyinka & qiimaha", href: "#pricing" },
+    { name: "Nala soo xiriir", href: "#contact" },
   ];
 
   const policies = [

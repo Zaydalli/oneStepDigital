@@ -9,10 +9,10 @@ import { Camera, Check, ChevronDown, Image as ImageIcon, Play, Sparkles } from "
 import { askAssistant } from "@/lib/ask";
 
 type Item = "post" | "video" | "ai" | "shoot";
-type Pkg = { key: string; name: string; price: number; tag: string; recommended?: boolean; lines: string[]; note: string; month: Partial<Record<Item, number>> };
+export type Pkg = { key: string; name: string; price: number; tag: string; recommended?: boolean; lines: string[]; note: string; month: Partial<Record<Item, number>> };
 
 // Contents follow the OneStep rate card.
-const PACKAGES: Pkg[] = [
+export const PACKAGES: Pkg[] = [
   { key: "digital", name: "Digital", price: 150, tag: "Naqshado & muuqaallo AI ah",
     lines: ["6 naqshadood", "2 muuqaal oo AI ah"], note: "Waxaan adeegsannaa sawirrada alaabtaada iyo goobtaada.", month: { post: 6, ai: 2 } },
   { key: "duubis", name: "Duubis", price: 225, tag: "Duubis goobta ah & naqshado", recommended: true,
@@ -34,7 +34,7 @@ const TILE: Record<Item, { label: string; cls: string; Icon: typeof Play }> = {
 const waLink = (p: Pkg) => `https://wa.me/252615894875?text=${encodeURIComponent(`Salaan OneStep, waxaan rabaa xirmada ${p.name} ($${p.price} bishii). Magacaygu waa ___, ganacsigayguna waa ___.`)}`;
 
 /** The month in tiles: one tile per design, video and filming visit. */
-function MonthStrip({ p }: { p: Pkg }) {
+export function MonthStrip({ p }: { p: Pkg }) {
   const items = (Object.keys(TILE) as Item[]).filter(i => p.month[i]);
   const tiles = items.flatMap(item => Array.from({ length: p.month[item] || 0 }, () => item));
   return (
@@ -100,7 +100,7 @@ export default function Packages() {
     <section id="services" className="scroll-mt-24 bg-[#F4F7FD] py-16 lg:py-24 dark:bg-slate-900/40">
       <div id="pricing" className="mx-auto max-w-6xl scroll-mt-24 px-5 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-5xl dark:text-white">Xirmooyinka bishii</h2>
+          <h2 className="text-[1.85rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-[2.6rem] lg:text-5xl dark:text-white">Xirmooyinka bishii</h2>
           <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">Dooro xirmada ku habboon ganacsigaaga. Mid kasta waxaa ku jira $50 xayeysiis Meta ah iyo warbixin bille ah.</p>
         </div>
 
