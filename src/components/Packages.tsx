@@ -1,176 +1,156 @@
 "use client";
 
-// Packages as a month sheet: pick a package and see what lands in your month —
-// designs, videos, the filming visit, the Meta ads running all month and the report at the end.
-import { useState, type KeyboardEvent } from "react";
+// Monthly packages. Laptops: three cards side by side. Phones: a package switcher and one card,
+// so all three prices are visible at once and nothing is cut off at the screen edge.
+// Each card shows its month as a small strip of tiles (designs, filmed videos, AI videos, the filming visit).
+import { KeyboardEvent, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { BarChart3, Camera, Check, ChevronDown, Image as ImageIcon, Play, Sparkles, Target } from "lucide-react";
+import { Camera, Check, ChevronDown, Image as ImageIcon, Play, Sparkles } from "lucide-react";
 import { askAssistant } from "@/lib/ask";
 
-type Item = "post" | "video" | "ai" | "shoot" | "report";
-type Pkg = {
-  key: string; name: string; price: number; tag: string; recommended?: boolean;
-  lines: string[]; note: string; plan: Partial<Record<Item, number[]>>;
-};
+type Item = "post" | "video" | "ai" | "shoot";
+type Pkg = { key: string; name: string; price: number; tag: string; recommended?: boolean; lines: string[]; note: string; month: Partial<Record<Item, number>> };
 
-// Contents follow the OneStep rate card. Day positions are an example of how a month is spread out.
+// Contents follow the OneStep rate card.
 const PACKAGES: Pkg[] = [
   { key: "digital", name: "Digital", price: 150, tag: "Naqshado & muuqaallo AI ah",
-    lines: ["6 naqshadood", "2 muuqaal oo AI ah"], note: "Waxaan adeegsannaa sawirrada alaabtaada iyo goobtaada.",
-    plan: { post: [1, 5, 9, 15, 19, 24], ai: [11, 22] } },
+    lines: ["6 naqshadood", "2 muuqaal oo AI ah"], note: "Waxaan adeegsannaa sawirrada alaabtaada iyo goobtaada.", month: { post: 6, ai: 2 } },
   { key: "duubis", name: "Duubis", price: 225, tag: "Duubis goobta ah & naqshado", recommended: true,
-    lines: ["6 naqshadood", "2 muuqaal oo goobta lagu duubo", "1 booqasho duubis"], note: "Hal booqasho duubis bishii, hal goob oo magaalada ah.",
-    plan: { post: [1, 5, 11, 15, 18, 24], shoot: [3], video: [8, 20] } },
+    lines: ["6 naqshadood", "2 muuqaal oo goobta lagu duubo", "1 booqasho duubis"], note: "Hal booqasho duubis bishii, hal goob oo magaalada ah.", month: { post: 6, video: 2, shoot: 1 } },
   { key: "plus", name: "Duubis Plus", price: 300, tag: "Duubis, AI & naqshado",
-    lines: ["10 naqshadood", "2 muuqaal oo goobta lagu duubo", "2 muuqaal oo AI ah", "1 booqasho duubis"], note: "4 muuqaal bishii: 2 duubis ah iyo 2 AI ah.",
-    plan: { post: [1, 4, 6, 10, 12, 15, 17, 19, 22, 24], shoot: [3], video: [8, 20], ai: [13, 25] } },
+    lines: ["10 naqshadood", "2 muuqaal oo goobta lagu duubo", "2 muuqaal oo AI ah", "1 booqasho duubis"], note: "4 muuqaal bishii: 2 duubis ah iyo 2 AI ah.", month: { post: 10, video: 2, ai: 2, shoot: 1 } },
 ];
 
 const INCLUDED = ["Qorshaha nuxurka bisha", "Fikradaha iyo qoraalka muuqaallada", "Tafatir iyo cod-sharraxaad haddii loo baahdo",
   "Qorista qoraallada baraha bulshada", "Daabacaadda Facebook, Instagram iyo TikTok", "Maamulka xayeysiisyada Facebook iyo Instagram", "Warbixinta waxqabadka bisha"];
 
-// Somali week starts on Saturday; Friday closes it.
-const WEEK = ["Sab", "Axd", "Isn", "Tal", "Arb", "Kha", "Jim"];
-const DAYS = 28;
-
 const TILE: Record<Item, { label: string; cls: string; Icon: typeof Play }> = {
-  post: { label: "Naqshad", cls: "bg-[#2563EB] text-white", Icon: ImageIcon },
-  video: { label: "Muuqaal la duubay", cls: "bg-[#0B1530] text-white dark:bg-slate-200 dark:text-[#0B1530]", Icon: Play },
-  ai: { label: "Muuqaal AI", cls: "bg-[#38BDF8] text-[#0B1530]", Icon: Sparkles },
-  shoot: { label: "Maalinta duubista", cls: "bg-white text-[#0B1530] ring-1 ring-slate-300 dark:bg-slate-100", Icon: Camera },
-  report: { label: "Warbixinta bisha", cls: "bg-white text-[#2563EB] ring-1 ring-blue-200 dark:bg-slate-100", Icon: BarChart3 },
+  post: { label: "naqshad", cls: "bg-[#2563EB] text-white", Icon: ImageIcon },
+  video: { label: "muuqaal la duubay", cls: "bg-[#0B1530] text-white ring-1 ring-white/25", Icon: Play },
+  ai: { label: "muuqaal AI", cls: "bg-[#38BDF8] text-[#0B1530]", Icon: Sparkles },
+  shoot: { label: "maalin duubis", cls: "bg-[#FFD43B] text-[#0B1530]", Icon: Camera },
 };
-
-function dayMap(p: Pkg) {
-  const m = new Map<number, Item>();
-  for (const [item, days] of Object.entries(p.plan) as [Item, number[]][]) for (const d of days) m.set(d, item);
-  m.set(DAYS - 1, "report");
-  return m;
-}
 
 const waLink = (p: Pkg) => `https://wa.me/252615894875?text=${encodeURIComponent(`Salaan OneStep, waxaan rabaa xirmada ${p.name} ($${p.price} bishii). Magacaygu waa ___, ganacsigayguna waa ___.`)}`;
 
-/** Hand-drawn marker ring around the filming day. */
-const MarkerRing = () => (
-  <svg viewBox="0 0 100 100" className="pointer-events-none absolute -inset-[18%] h-[136%] w-[136%]" aria-hidden="true">
-    <path d="M52 7C79 5 95 25 93 51 91 79 70 95 46 93 21 91 5 72 7 47 9 23 27 9 57 10" fill="none" stroke="#FFD43B" strokeWidth="7" strokeLinecap="round" />
-  </svg>
-);
+/** The month in tiles: one tile per design, video and filming visit. */
+function MonthStrip({ p }: { p: Pkg }) {
+  const items = (Object.keys(TILE) as Item[]).filter(i => p.month[i]);
+  const tiles = items.flatMap(item => Array.from({ length: p.month[item] || 0 }, () => item));
+  return (
+    <>
+      <div role="img" aria-label={`Bishii: ${items.map(i => `${p.month[i]} ${TILE[i].label}`).join(", ")}`} className="flex flex-wrap gap-1">
+        {tiles.map((item, i) => {
+          const t = TILE[item];
+          return <span key={i} aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-[5px] ${t.cls}`}>
+            <t.Icon size={13} strokeWidth={2.4} fill={item === "video" ? "currentColor" : "none"} />
+          </span>;
+        })}
+      </div>
+      <p aria-hidden="true" className="mt-2 text-[11px] leading-snug opacity-70">{items.map(i => `${p.month[i]} ${TILE[i].label}`).join(" · ")}</p>
+    </>
+  );
+}
+
+function PackageCard({ p, sticker = true }: { p: Pkg; sticker?: boolean }) {
+  const dark = p.recommended;
+  return (
+    <article className={`relative flex h-full flex-col rounded-[22px] p-6 ${dark ? "bg-[#0B1530] text-white shadow-xl shadow-slate-900/20 dark:ring-1 dark:ring-slate-700" : "bg-white text-[#0B1530] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-800"}`}>
+      {dark && sticker && <span className="absolute -top-3 left-6 -rotate-2 rounded-sm bg-[#FFD43B] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0B1530] shadow-sm">Lagu taliyay</span>}
+      <h3 className="font-display text-2xl font-extrabold">{p.name}</h3>
+      <p className={`text-sm ${dark ? "text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>{p.tag}</p>
+      <p className="font-display mt-4 flex items-baseline gap-1.5">
+        <span className="text-5xl font-extrabold tabular-nums tracking-tight">${p.price}</span>
+        <span className={`text-sm font-semibold ${dark ? "text-slate-300" : "text-slate-500"}`}>/ bishii</span>
+      </p>
+      <div className={`mt-5 rounded-xl p-3 ${dark ? "bg-white/5" : "bg-[#F4F7FD] dark:bg-slate-800/60"}`}>
+        <p className={`mb-2 text-[11px] font-semibold uppercase tracking-wide ${dark ? "text-slate-400" : "text-slate-500"}`}>Bishaada</p>
+        <MonthStrip p={p} />
+      </div>
+      <ul className="mt-5 space-y-2">
+        {[...p.lines, "$50 xayeysiis Meta ah"].map(l => <li key={l} className="flex items-start gap-2 text-[15px] font-medium">
+          <Check size={17} strokeWidth={3} className={`mt-0.5 shrink-0 ${dark ? "text-[#38BDF8]" : "text-[#2563EB]"}`} />{l}</li>)}
+      </ul>
+      <p className={`mt-4 border-l-[3px] border-[#FFD43B] pl-3 text-xs leading-relaxed ${dark ? "text-slate-300" : "text-slate-600 dark:text-slate-400"}`}>{p.note}</p>
+      <a href={waLink(p)} target="_blank" rel="noopener noreferrer"
+        className={`mt-6 flex items-center justify-center rounded-full px-5 py-3.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 ${dark ? "bg-[#25D366] text-[#06240f] hover:brightness-95" : "bg-[#0B1530] text-white hover:bg-[#1e293b] dark:bg-white dark:text-[#0B1530]"}`}>
+        Ka dalbo WhatsApp-ka
+      </a>
+    </article>
+  );
+}
 
 export default function Packages() {
-  const [active, setActive] = useState(1); // Duubis (recommended)
+  const [wide, setWide] = useState(true);
+  const [active, setActive] = useState(() => Math.max(0, PACKAGES.findIndex(p => p.recommended)));
   const reduce = useReducedMotion();
-  const pkg = PACKAGES[active];
-  const days = dayMap(pkg);
-  const counts = (Object.keys(TILE) as Item[]).map(item => ({ item, n: [...days.values()].filter(v => v === item).length })).filter(c => c.n);
+  useEffect(() => { setWide(window.matchMedia("(min-width: 640px)").matches); }, []);
+  const current = PACKAGES[active];
 
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    e.preventDefault();
-    const next = (active + (e.key === "ArrowRight" ? 1 : PACKAGES.length - 1)) % PACKAGES.length;
-    setActive(next);
-    (e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]")[next])?.focus();
-  };
-
-  let order = 0; // stagger tiles in calendar order
+  // Arrow keys move between the package buttons (tab pattern).
+  function onKey(e: KeyboardEvent) {
+    const n = PACKAGES.length;
+    const next = e.key === "ArrowRight" ? (active + 1) % n : e.key === "ArrowLeft" ? (active + n - 1) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (next < 0) return;
+    e.preventDefault(); setActive(next);
+    document.getElementById(`pkg-tab-${PACKAGES[next].key}`)?.focus();
+  }
 
   return (
-    <section id="services" className="scroll-mt-24 bg-[#F4F7FD] py-20 lg:py-24 dark:bg-slate-900/40">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+    <section id="services" className="scroll-mt-24 bg-[#F4F7FD] py-16 lg:py-24 dark:bg-slate-900/40">
+      <div id="pricing" className="mx-auto max-w-6xl scroll-mt-24 px-5 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-5xl dark:text-white">Maxaad helaysaa bil kasta?</h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">Dooro xirmo — bishaada ayaa kuu buuxsamaysa: naqshadaha, muuqaallada, maalinta duubista iyo warbixinta dhammaadka bisha.</p>
+          <h2 className="text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-5xl dark:text-white">Xirmooyinka bishii</h2>
+          <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">Dooro xirmada ku habboon ganacsigaaga. Mid kasta waxaa ku jira $50 xayeysiis Meta ah iyo warbixin bille ah.</p>
         </div>
 
-        {/* Package picker */}
-        <div id="pricing" role="radiogroup" aria-label="Xirmooyinka" onKeyDown={onKey} className="mt-10 grid scroll-mt-28 grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200 sm:max-w-xl dark:bg-slate-900 dark:ring-slate-800">
-          {PACKAGES.map((p, i) => (
-            <button key={p.key} type="button" role="radio" aria-checked={i === active} tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)}
-              className={`relative rounded-xl px-2 py-2.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${i === active ? "bg-[#0B1530] text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
-              {p.recommended && <span className="absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2 whitespace-nowrap rounded-sm bg-[#FFD43B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0B1530] shadow-sm">Lagu taliyay</span>}
-              <span className="font-display block text-sm font-bold sm:text-base">{p.name}</span>
-              <span className={`block text-xs tabular-nums ${i === active ? "text-sky-200" : "text-slate-500"}`}>${p.price}/bishii</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 grid items-start gap-6 lg:mt-8 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
-          {/* Month sheet */}
-          <figure className="rounded-[22px] bg-white p-4 shadow-xl shadow-slate-900/5 ring-1 ring-slate-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-800">
-            <figcaption className="mb-4 flex items-baseline justify-between gap-3">
-              <span className="font-display text-lg font-bold text-[#0B1530] dark:text-white">Bishaada — {pkg.name}</span>
-              <span className="text-[11px] text-slate-500">Tusaale jadwal</span>
-            </figcaption>
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="img"
-              aria-label={`Tusaale jadwal bishii, xirmada ${pkg.name}: ${counts.map(c => `${c.n} ${TILE[c.item].label}`).join(", ")}, iyo xayeysiis Meta bisha oo dhan.`}>
-              {WEEK.map(d => <span key={d} aria-hidden="true" className="pb-1 text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">{d}</span>)}
-              {Array.from({ length: DAYS }, (_, i) => {
-                const item = days.get(i);
-                const t = item && TILE[item];
-                const delay = item ? (order++) * 0.035 : 0;
-                return (
-                  <div key={i} aria-hidden="true" className="relative aspect-square rounded-lg bg-slate-50 dark:bg-slate-800/60">
-                    <span className="absolute left-1 top-0.5 text-[9px] tabular-nums text-slate-400 sm:left-1.5 sm:top-1 sm:text-[10px]">{i + 1}</span>
-                    <AnimatePresence mode="popLayout">
-                      {t && (
-                        <motion.div key={`${pkg.key}-${i}-${item}`} title={t.label}
-                          initial={reduce ? false : { opacity: 0, scale: 0.55 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? undefined : { opacity: 0, scale: 0.6 }}
-                          transition={{ duration: 0.22, delay: reduce ? 0 : delay }}
-                          className={`absolute inset-[3px] flex items-center justify-center rounded-md sm:inset-1 ${t.cls}`}>
-                          <t.Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.2} fill={item === "video" ? "currentColor" : "none"} />
-                          {item === "shoot" && <MarkerRing />}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-            {/* Ads run across the whole month, in every package */}
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#0B1530] px-3 py-2 text-xs text-white ring-1 ring-transparent sm:text-sm dark:bg-slate-800 dark:ring-slate-700">
-              <Target size={16} className="shrink-0 text-[#38BDF8]" />
-              <span><b className="tabular-nums">$50</b> xayeysiis Meta — bisha oo dhan socda</span>
-            </div>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-300">
-              {counts.map(({ item, n }) => {
-                const t = TILE[item];
-                return <li key={item} className="flex items-center gap-1.5">
-                  <span className={`flex h-5 w-5 items-center justify-center rounded ${t.cls}`}><t.Icon size={12} strokeWidth={2.4} fill={item === "video" ? "currentColor" : "none"} /></span>
-                  <span><b className="tabular-nums">{n}</b> {t.label}</span>
-                </li>;
-              })}
-            </ul>
-          </figure>
-
-          {/* Price and order */}
-          <div className="lg:sticky lg:top-28">
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{pkg.tag}</p>
-            <p className="font-display mt-1 flex items-baseline gap-2 text-[#0B1530] dark:text-white">
-              <span className="text-6xl font-extrabold tabular-nums tracking-tight">${pkg.price}</span>
-              <span className="text-base font-semibold text-slate-500">/ bishii</span>
-            </p>
-            <ul className="mt-5 space-y-2.5">
-              {pkg.lines.map(l => <li key={l} className="flex items-start gap-2.5 text-[15px] font-medium text-[#0B1530] dark:text-slate-100">
-                <Check size={18} strokeWidth={3} className="mt-0.5 shrink-0 text-[#2563EB]" />{l}</li>)}
-              <li className="flex items-start gap-2.5 text-[15px] font-medium text-[#0B1530] dark:text-slate-100"><Check size={18} strokeWidth={3} className="mt-0.5 shrink-0 text-[#2563EB]" />$50 xayeysiis Meta ah</li>
-            </ul>
-            <p className="mt-4 border-l-4 border-[#FFD43B] pl-3 text-sm text-slate-600 dark:text-slate-300">{pkg.note}</p>
-            <details className="group mt-5 rounded-xl bg-white p-4 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-              <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-[#0B1530] dark:text-white [&::-webkit-details-marker]:hidden">
-                Xirmo kasta waxaa kale oo ku jira ({INCLUDED.length}) <ChevronDown size={16} className="transition group-open:rotate-180" />
-              </summary>
-              <ul className="mt-3 grid gap-1.5 text-sm text-slate-600 dark:text-slate-300">{INCLUDED.map(x => <li key={x}>· {x}</li>)}</ul>
-              <p className="mt-3 text-xs text-slate-500">Muuqaal kasta: ugu badnaan 60 ilbiriqsi.</p>
-            </details>
-            <a href={waLink(pkg)} target="_blank" rel="noopener noreferrer"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-4 font-bold text-[#06240f] shadow-lg shadow-green-900/10 transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1530] focus-visible:ring-offset-2">
-              Ka dalbo {pkg.name} WhatsApp-ka
-            </a>
-            <button type="button" onClick={() => askAssistant(`Su'aal ayaan ka qabaa xirmada ${pkg.name}`)}
-              className="mt-3 w-full rounded-full px-6 py-3 text-sm font-semibold text-[#2563EB] hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-sky-300 dark:hover:bg-slate-800">
-              Su'aal ma qabtaa? Weydii kaaliyaha
-            </button>
+        {/* Phones and tablets: pick a package, see its card */}
+        <div className="mx-auto mt-8 max-w-md lg:hidden">
+          <div role="tablist" aria-label="Xirmooyinka" onKeyDown={onKey}
+            className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+            {PACKAGES.map((p, i) => {
+              const on = i === active;
+              return (
+                <button key={p.key} type="button" role="tab" id={`pkg-tab-${p.key}`} aria-selected={on} aria-controls="pkg-panel" tabIndex={on ? 0 : -1}
+                  onClick={() => setActive(i)}
+                  className={`relative rounded-xl px-1 pb-2.5 pt-3.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${on ? "text-white dark:text-[#0B1530]" : "text-[#0B1530] dark:text-white"}`}>
+                  {on && <motion.span layoutId="pkg-pill" aria-hidden="true" transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0.18, duration: 0.4 }}
+                    className="absolute inset-0 rounded-xl bg-[#0B1530] dark:bg-white" />}
+                  {p.recommended && <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 -rotate-2 whitespace-nowrap rounded-sm bg-[#FFD43B] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[#0B1530] shadow-sm">Lagu taliyay</span>}
+                  <span className={`relative block text-[13px] font-semibold leading-tight ${on ? "" : "text-slate-500 dark:text-slate-400"}`}>{p.name}</span>
+                  <span className="font-display relative mt-1 block text-[1.4rem] font-extrabold leading-none tabular-nums">${p.price}</span>
+                </button>
+              );
+            })}
           </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={current.key} id="pkg-panel" role="tabpanel" aria-labelledby={`pkg-tab-${current.key}`} className="mt-4"
+              initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}>
+              <PackageCard p={current} sticker={false} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Laptops: three cards side by side */}
+        <div className="mt-10 hidden grid-cols-3 gap-6 pt-4 lg:grid">
+          {PACKAGES.map(p => <PackageCard key={p.key} p={p} />)}
+        </div>
+
+        <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
+          <details open={wide} className="group rounded-2xl bg-white p-5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-[#0B1530] dark:text-white [&::-webkit-details-marker]:hidden">
+              Xirmo kasta waxaa kale oo ku jira <ChevronDown size={16} className="transition group-open:rotate-180" />
+            </summary>
+            <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm text-slate-600 sm:grid-cols-2 dark:text-slate-300">
+              {INCLUDED.map(x => <li key={x} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-[#2563EB]" />{x}</li>)}
+            </ul>
+            <p className="mt-3 text-xs text-slate-500">Muuqaal kasta: ugu badnaan 60 ilbiriqsi.</p>
+          </details>
+          <button type="button" onClick={() => askAssistant("Xirmadee igu habboon ganacsigayga?")}
+            className="rounded-full px-5 py-3 text-sm font-semibold text-[#2563EB] ring-1 ring-blue-200 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-sky-300 dark:ring-slate-700 dark:hover:bg-slate-900">
+            Ma hubtid? Weydii kaaliyaha xirmada kugu habboon
+          </button>
         </div>
       </div>
     </section>
