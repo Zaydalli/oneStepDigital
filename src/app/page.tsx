@@ -4,10 +4,9 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Stats from "@/components/Stats";
 import About from "@/components/About";
-import Services from "@/components/Services";
+import Packages from "@/components/Packages";
 import Process from "@/components/Process";
-import Pricing from "@/components/Pricing";
-import CustomServices from "@/components/CustomServices";
+import CustomWork from "@/components/CustomWork";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import OneStepChat from "@/components/OneStepChat";
@@ -16,13 +15,12 @@ export default function Home() {
   return (
     <>
       <Navbar />
-      <main className="overflow-hidden">
+      <main className="overflow-x-clip">
         <Hero />
         <Stats />
-        <Services />
+        <Packages />
+        <CustomWork />
         <Process />
-        <Pricing />
-        <CustomServices />
         <About />
         <Contact />
       </main>
