@@ -4,9 +4,9 @@
 import { motion } from "framer-motion";
 
 const STEPS = [
-  { title: "Baaris & qorsheyn", desc: "Waxaan barannaa ganacsigaaga iyo macaamiishaada, kadib qorshe bille ah ayaan dejinaa." },
-  { title: "Naqshadeyn & duubis", desc: "Naqshadaha, muuqaallada (goobta iyo AI) iyo xayeysiisyada ayaan diyaarinaa." },
-  { title: "Daabacaad & warbixin", desc: "Waan daabacnaa oo xayeysiinaa, bil kastana warbixin ayaan kuu soo dirnaa." },
+  { title: "Baaris & qorsheyn", desc: "Waxaan barannaa ganacsigaaga iyo macaamiishaada, kadib qorshe bille ah ayaan dejinaa" },
+  { title: "Naqshadeyn & duubis", desc: "Naqshadaha, muuqaallada (goobta iyo AI) iyo xayeysiisyada ayaan diyaarinaa" },
+  { title: "Daabacaad & warbixin", desc: "Waan daabacnaa oo xayeysiinaa, bil kastana warbixin ayaan kuu soo dirnaa" },
 ];
 
 export default function Process() {

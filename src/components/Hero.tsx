@@ -33,12 +33,12 @@ export default function Hero() {
           </motion.p>
 
           <motion.h1 {...rise(0.05)} className="mt-5 text-[1.75rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem] dark:text-white">
-            Jooji luminta macaamiisha.{" "}
-            <span className="block bg-gradient-to-r from-brand to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Nidaami dalabaadkaaga.</span>
+            Jooji luminta macaamiisha{" "}
+            <span className="block bg-gradient-to-r from-brand to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Nidaami dalabaadkaaga</span>
           </motion.h1>
 
           <motion.p {...rise(0.1)} className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-            Naqshado, muuqaallo iyo xayeysiis Meta oo macaamiil toos ugu keena WhatsApp-kaaga.
+            Naqshado, muuqaallo iyo xayeysiis Meta oo macaamiil toos ugu keena WhatsApp-kaaga
           </motion.p>
 
           <motion.div {...rise(0.15)} className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">

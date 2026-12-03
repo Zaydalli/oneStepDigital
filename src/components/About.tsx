@@ -18,7 +18,7 @@ export default function About() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">Dhibaatada &amp; xalka</p>
         <h2 className="mt-2 max-w-3xl text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
-          Ganacsigu uma baahna mashquul. Wuxuu u baahan yahay <span className="text-brand dark:text-sky-300">nidaam</span>.
+          Ganacsigu uma baahna mashquul, wuxuu u baahan yahay <span className="text-brand dark:text-sky-300">nidaam</span>
         </h2>
 
         <div className="mt-8 grid items-stretch gap-3 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">

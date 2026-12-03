@@ -66,7 +66,7 @@ export default function Contact() {
             Diyaar ma u tahay inaad ganacsigaaga casriyeyso?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-            Noo soo qor WhatsApp-ka ama buuxi foomkan, waanu kula soo xiriiri doonnaa.
+            Noo soo qor WhatsApp-ka ama buuxi foomkan, waanu kula soo xiriiri doonnaa
           </p>
         </div>
 

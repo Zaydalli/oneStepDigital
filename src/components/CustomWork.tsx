@@ -6,11 +6,11 @@ import { ArrowUpRight, Code2, MapPin, Palette, Clapperboard, Target } from "luci
 import { askAssistant } from "@/lib/ask";
 
 const JOBS = [
-  { Icon: Code2, title: "Website & apps", desc: "Website ganacsi, online shop, booking ama app u gaar ah ganacsigaaga.", ask: "Website ayaan rabaa" },
-  { Icon: Palette, title: "Logo & branding", desc: "Logo, midabada iyo aqoonsiga ganacsiga oo dhan.", ask: "Logo iyo branding ayaan rabaa" },
-  { Icon: Target, title: "Olole xayeysiis Meta", desc: "Olole Facebook iyo Instagram oo ka weyn $50-ka xirmada: qorshe, maamul iyo warbixin.", ask: "Olole xayeysiis Meta ayaan rabaa" },
-  { Icon: Clapperboard, title: "Duubis munaasabad & muuqaallo dheeri", desc: "Furitaan, shir ama xaflad; naqshado, muuqaallo ama muuqaallo AI dheeri ah.", ask: "Duubis munaasabad ayaan rabaa" },
-  { Icon: MapPin, title: "QR menu, WhatsApp Business & Google Maps", desc: "Menu QR ah, WhatsApp Business oo la habeeyay, iyo ganacsigaaga oo Google Maps laga helo.", ask: "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa" },
+  { Icon: Code2, title: "Website & apps", desc: "Website ganacsi, online shop, booking ama app u gaar ah ganacsigaaga", ask: "Website ayaan rabaa" },
+  { Icon: Palette, title: "Logo & branding", desc: "Logo, midabada iyo aqoonsiga ganacsiga oo dhan", ask: "Logo iyo branding ayaan rabaa" },
+  { Icon: Target, title: "Olole xayeysiis Meta", desc: "Olole Facebook iyo Instagram oo ka weyn $50-ka xirmada: qorshe, maamul iyo warbixin", ask: "Olole xayeysiis Meta ayaan rabaa" },
+  { Icon: Clapperboard, title: "Duubis munaasabad & muuqaallo dheeri", desc: "Furitaan, shir ama xaflad; naqshado, muuqaallo ama muuqaallo AI dheeri ah", ask: "Duubis munaasabad ayaan rabaa" },
+  { Icon: MapPin, title: "QR menu, WhatsApp Business & Google Maps", desc: "Menu QR ah, WhatsApp Business oo la habeeyay, iyo ganacsigaaga oo Google Maps laga helo", ask: "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa" },
 ];
 
 export default function CustomWork() {
@@ -22,9 +22,9 @@ export default function CustomWork() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-brand/25 blur-[100px]" />
           <div className="relative grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <h2 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight sm:text-[2.1rem] lg:text-[2.6rem]">Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa.</h2>
+              <h2 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight sm:text-[2.1rem] lg:text-[2.6rem]">Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa</h2>
               <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-                Riix <b className="text-white">Hel qiimo</b>, ka jawaab dhowr su&apos;aalood, qiimahana WhatsApp-ka ayaan kuugu soo diraynaa.
+                Riix <b className="text-white">Hel qiimo</b>, ka jawaab dhowr su&apos;aalood, qiimahana WhatsApp-ka ayaan kuugu soo diraynaa
               </p>
             </div>
             <ul className="divide-y divide-white/10 border-y border-white/10">
