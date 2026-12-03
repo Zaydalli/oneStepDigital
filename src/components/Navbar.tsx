@@ -74,7 +74,7 @@ export default function Navbar() {
               <a
                 key={link.name}
                 href={link.href}
-                className="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-colors font-medium text-sm"
+                className="text-slate-600 dark:text-slate-300 hover:text-brand dark:hover:text-brand transition-colors font-medium text-sm"
               >
                 {link.name}
               </a>
@@ -86,9 +86,9 @@ export default function Navbar() {
             <ThemeToggle />
             <a
               href="#pricing"
-              className="bg-primary hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-semibold text-sm transition-all shadow-md shadow-primary/20 hover:shadow-primary/30 hover:scale-105 active:scale-95 flex items-center gap-1.5"
+              className="bg-brand hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-semibold text-sm transition-all shadow-md shadow-brand/20 hover:shadow-brand/30 hover:scale-105 active:scale-95 flex items-center gap-1.5"
             >
-              <span>Dalbo Xirmo</span>
+              <span>Dalbo xirmo</span>
               <ArrowRight size={14} />
             </a>
           </div>
@@ -97,7 +97,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2.5 md:hidden">
             <ThemeToggle />
             <button
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-secondary dark:text-white hover:text-primary transition-colors border border-slate-200/70 dark:border-slate-700/70"
+              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:text-brand transition-colors border border-slate-200/70 dark:border-slate-700/70"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Xir menu-ka" : "Fur menu-ka"}
             >
@@ -143,7 +143,7 @@ export default function Navbar() {
                     key={link.name}
                     href={link.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 text-secondary dark:text-white font-semibold text-lg transition-all"
+                    className="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 text-ink dark:text-white font-semibold text-lg transition-all"
                   >
                     <span>{link.name}</span>
                     <span className="text-xs font-mono text-slate-400">0{idx + 1}</span>
@@ -156,9 +156,9 @@ export default function Navbar() {
                 <a
                   href="#pricing"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full bg-primary hover:bg-blue-700 text-white text-center py-3.5 rounded-full font-bold text-base shadow-lg shadow-primary/25 flex items-center justify-center gap-2"
+                  className="w-full bg-brand hover:bg-blue-700 text-white text-center py-3.5 rounded-full font-bold text-base shadow-lg shadow-brand/25 flex items-center justify-center gap-2"
                 >
-                  <span>Dalbo Xirmo</span>
+                  <span>Dalbo xirmo</span>
                   <ArrowRight size={16} />
                 </a>
 
@@ -166,7 +166,7 @@ export default function Navbar() {
                   href="https://wa.me/252615894875"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full bg-slate-100 dark:bg-slate-800 text-secondary dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 text-center py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+                  className="w-full bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 text-center py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <Phone size={15} className="text-green-500" />
                   <span>Toos noola hadal (+252 615 894875)</span>

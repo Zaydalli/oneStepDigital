@@ -103,11 +103,11 @@ export default function Footer() {
 
           {/* Services Links (4 cols) */}
           <div className="lg:col-span-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-secondary dark:text-white mb-4">Adeegyada</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-ink dark:text-white mb-4">Adeegyada</h3>
             <ul className="space-y-2.5">
               {services.map((item) => (
                 <li key={item.name}>
-                  <a href={item.href} className="text-sm text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
+                  <a href={item.href} className="text-sm text-slate-600 dark:text-slate-400 hover:text-brand transition-colors">
                     {item.name}
                   </a>
                 </li>
@@ -117,11 +117,11 @@ export default function Footer() {
 
           {/* Company Links (3 cols) */}
           <div className="lg:col-span-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-secondary dark:text-white mb-4">Shirkadda</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-ink dark:text-white mb-4">Shirkadda</h3>
             <ul className="space-y-2.5">
               {company.map((item) => (
                 <li key={item.name}>
-                  <a href={item.href} className="text-sm text-slate-600 dark:text-slate-400 hover:text-primary transition-colors">
+                  <a href={item.href} className="text-sm text-slate-600 dark:text-slate-400 hover:text-brand transition-colors">
                     {item.name}
                   </a>
                 </li>
@@ -137,7 +137,7 @@ export default function Footer() {
           
           <div className="flex flex-wrap items-center gap-4">
             {policies.map((p) => (
-              <Link key={p.name} href={p.href} className="hover:text-primary transition-colors">
+              <Link key={p.name} href={p.href} className="hover:text-brand transition-colors">
                 {p.name}
               </Link>
             ))}

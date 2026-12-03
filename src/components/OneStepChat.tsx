@@ -70,25 +70,25 @@ export default function OneStepChat() {
       <p className="px-3 pb-2 text-[10px] text-slate-500 sm:py-1.5 sm:text-[11px]">Jawaabaha xaqiiji marka ay khuseeyaan qiime ama heshiis. <a className="underline" href="/privacy-policy">Asturnaanta</a></p>
     </section>}
     {panel && !open && <div id="onestep-contact" className="mb-2 w-[min(18rem,calc(100vw-1.5rem))] origin-bottom-right animate-[fadeUp_.16s_ease-out_both] rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-      <a href={handoffUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-[#25D366] px-3 py-3 text-[#06240f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1530]">
+      <a href={handoffUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-wa px-3 py-3 text-wa-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ink">
         <WhatsAppIcon /><span className="leading-tight"><b className="block">WhatsApp</b><span className="text-xs tabular-nums">+252 615 894875</span></span>
       </a>
-      <button type="button" onClick={() => { setPanel(false); setOpen(true); }} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#0B1530] hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-white dark:hover:bg-slate-800">
-        <Bot size={22} className="text-[#2563EB]" /><span className="leading-tight"><b className="block">Kaaliyaha AI</b><span className="text-xs text-slate-500 dark:text-slate-400">Qiimaha iyo su&apos;aalaha, isla markiiba</span></span>
+      <button type="button" onClick={() => { setPanel(false); setOpen(true); }} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-ink hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:text-white dark:hover:bg-slate-800">
+        <Bot size={22} className="text-brand" /><span className="leading-tight"><b className="block">Kaaliyaha AI</b><span className="text-xs text-slate-500 dark:text-slate-400">Qiimaha iyo su&apos;aalaha, isla markiiba</span></span>
       </button>
       <div className="mt-1 flex items-center justify-around border-t border-slate-100 pt-2 dark:border-slate-800">
         {contacts.filter(c => !c.href.startsWith("https://wa.me")).map(c => <a key={c.label} href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-[#0B1530] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-slate-300 dark:hover:bg-slate-800">{c.icon}</a>)}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:text-slate-300 dark:hover:bg-slate-800">{c.icon}</a>)}
       </div>
     </div>}
     <button ref={toggle} type="button" aria-expanded={open || panel} aria-controls={open ? "onestep-chat" : "onestep-contact"} aria-label={open ? "Xir chat-ka" : panel ? "Xir" : "Nala hadal"}
       onClick={() => { if (open) close(); else setPanel(p => !p); }}
-      className={`relative h-12 items-center gap-2 rounded-full bg-[#0B1530] ${open ? "hidden sm:flex" : "flex"}  pl-1.5 pr-4 text-white shadow-xl shadow-slate-900/25 ring-1 ring-white/10 transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:bg-white dark:text-[#0B1530]`} >
+      className={`relative h-12 items-center gap-2 rounded-full bg-ink ${open ? "hidden sm:flex" : "flex"}  pl-1.5 pr-4 text-white shadow-xl shadow-slate-900/25 ring-1 ring-white/10 transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:bg-white dark:text-ink`} >
       {open || panel
         ? <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 dark:bg-slate-200"><X size={18} /></span>
         : <span className="flex -space-x-2" aria-hidden="true">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-[#06240f] ring-2 ring-[#0B1530] dark:ring-white [&_svg]:h-5 [&_svg]:w-5"><WhatsAppIcon /></span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-white ring-2 ring-[#0B1530] dark:ring-white"><Bot size={17} /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-wa text-wa-ink ring-2 ring-ink dark:ring-white [&_svg]:h-5 [&_svg]:w-5"><WhatsAppIcon /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white ring-2 ring-ink dark:ring-white"><Bot size={17} /></span>
           </span>}
       <span className="font-display text-sm font-bold">{open || panel ? "Xir" : "Nala hadal"}</span>
       {!open && pending.length > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold text-white dark:border-slate-900" aria-label="Qiimahaagii waa diyaar">{pending.length}</span>}
@@ -105,5 +105,5 @@ const contacts = [
   { label: "TikTok", href: "https://www.tiktok.com/@onestepdigital.co", color: "bg-black", icon: <TikTokIcon /> },
   { label: "Instagram", href: "https://www.instagram.com/onestepdigital.co", color: "bg-gradient-to-br from-fuchsia-600 via-pink-500 to-amber-400", icon: <Instagram size={20} /> },
   { label: "Facebook", href: "https://www.facebook.com/share/1EmiJsmLUa/", color: "bg-[#1877F2]", icon: <Facebook size={20} /> },
-  { label: "WhatsApp: +252615894875", href: handoffUrl, color: "bg-[#25D366]", icon: <WhatsAppIcon /> },
+  { label: "WhatsApp: +252615894875", href: handoffUrl, color: "bg-wa", icon: <WhatsAppIcon /> },
 ];

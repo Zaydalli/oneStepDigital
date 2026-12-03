@@ -21,20 +21,20 @@ export default function Hero() {
 
   return (
     <section id="home" className="relative overflow-hidden bg-white pb-14 pt-24 sm:pb-20 sm:pt-28 lg:pb-24 lg:pt-32 dark:bg-slate-950">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#2563EB]/10 blur-[120px] dark:bg-[#2563EB]/15" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-brand/10 blur-[120px] dark:bg-brand/15" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:px-8">
         <div>
-          <motion.p {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#0B1530] shadow-sm sm:text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+          <motion.p {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-sm sm:text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2563EB] opacity-60 motion-reduce:hidden" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#2563EB]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
             </span>
-            Digital marketing studio · <span className="text-[#2563EB] dark:text-sky-300">Muqdisho</span>
+            Digital marketing studio · <span className="text-brand dark:text-sky-300">Muqdisho</span>
           </motion.p>
 
-          <motion.h1 {...rise(0.05)} className="mt-5 text-[1.75rem] font-bold leading-[1.08] tracking-tight text-[#0B1530] sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem] dark:text-white">
+          <motion.h1 {...rise(0.05)} className="mt-5 text-[1.75rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem] dark:text-white">
             Jooji luminta macaamiisha.{" "}
-            <span className="block bg-gradient-to-r from-[#2563EB] to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Nidaami dalabaadkaaga.</span>
+            <span className="block bg-gradient-to-r from-brand to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Nidaami dalabaadkaaga.</span>
           </motion.h1>
 
           <motion.p {...rise(0.1)} className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
@@ -43,17 +43,17 @@ export default function Hero() {
 
           <motion.div {...rise(0.15)} className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
             <a href={WA} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-wa px-6 py-3.5 text-[15px] font-bold text-wa-ink shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
               <WhatsAppIcon size={19} /> Nala hadal WhatsApp-ka
             </a>
             <a href="#pricing"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full px-6 py-3.5 text-[15px] font-semibold text-[#0B1530] ring-1 ring-slate-200 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-white dark:ring-slate-700 dark:hover:bg-slate-900">
+              className="inline-flex items-center justify-center gap-1.5 rounded-full px-6 py-3.5 text-[15px] font-semibold text-ink ring-1 ring-slate-200 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:text-white dark:ring-slate-700 dark:hover:bg-slate-900">
               Eeg xirmooyinka <ArrowRight size={16} />
             </a>
           </motion.div>
 
           <motion.ul {...rise(0.2)} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
-            {PROOF.map(t => <li key={t} className="flex items-center gap-1.5"><Check size={15} strokeWidth={3} className="text-[#2563EB] dark:text-sky-300" />{t}</li>)}
+            {PROOF.map(t => <li key={t} className="flex items-center gap-1.5"><Check size={15} strokeWidth={3} className="text-brand dark:text-sky-300" />{t}</li>)}
           </motion.ul>
         </div>
 
@@ -66,12 +66,12 @@ export default function Hero() {
 /** The navy stage: phone chat, Meta ads card and the Duubis month card. Decorative, so hidden from screen readers. */
 function HeroVisual() {
   const pop = (delay: number, y = 18) => ({ initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] as const } });
-  const card = "rounded-2xl bg-white p-3 text-[#0B1530] shadow-xl shadow-slate-900/15 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-700";
+  const card = "rounded-2xl bg-white p-3 text-ink shadow-xl shadow-slate-900/15 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-700";
   return (
     <div aria-hidden="true" className="relative mx-auto h-[400px] w-full max-w-[400px] max-[379px]:h-[424px] sm:h-[430px] lg:h-[520px] lg:max-w-[460px]">
-      <div className="absolute inset-x-0 bottom-0 top-7 overflow-hidden rounded-[28px] bg-[#0B1530] ring-1 ring-white/10 lg:left-8 lg:top-10">
-        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#2563EB]/45 blur-3xl" />
-        <div className="absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-[#38BDF8]/20 blur-3xl" />
+      <div className="absolute inset-x-0 bottom-0 top-7 overflow-hidden rounded-[28px] bg-ink ring-1 ring-white/10 lg:left-8 lg:top-10">
+        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand/45 blur-3xl" />
+        <div className="absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-glow/20 blur-3xl" />
         <div className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]" />
         <motion.div {...pop(0.15, 40)} className="absolute left-5 top-8 w-[200px] max-[379px]:top-10 max-[379px]:w-[184px] sm:left-8 sm:w-[220px] lg:left-[14%] lg:top-10 lg:w-[248px]">
           <PhoneChat />
@@ -80,11 +80,11 @@ function HeroVisual() {
 
       <motion.div {...pop(0.4)} className={`absolute right-0 top-0 w-[168px] max-[379px]:w-[148px] sm:w-[190px] lg:-right-3 lg:w-[176px] ${card}`}>
         <p className="flex items-center gap-2 text-[13px] font-bold">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB]/10 text-[#2563EB] dark:text-sky-300"><BarChart3 size={15} /></span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand dark:text-sky-300"><BarChart3 size={15} /></span>
           Xayeysiis Meta
         </p>
         <div className="mt-3 flex h-11 items-end gap-1">
-          {BARS.map((h, i) => <span key={i} style={{ height: `${h}%` }} className={`flex-1 rounded-[3px] ${i === BARS.length - 1 ? "bg-[#2563EB]" : "bg-[#2563EB]/20 dark:bg-sky-400/25"}`} />)}
+          {BARS.map((h, i) => <span key={i} style={{ height: `${h}%` }} className={`flex-1 rounded-[3px] ${i === BARS.length - 1 ? "bg-brand" : "bg-brand/20 dark:bg-sky-400/25"}`} />)}
         </div>
         <p className="mt-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">Warbixin bille ah</p>
       </motion.div>
@@ -106,15 +106,15 @@ function PhoneChat() {
     <div className="rounded-[30px] bg-[#05091A] p-[7px] shadow-2xl shadow-black/40 ring-1 ring-white/15">
       <div className="overflow-hidden rounded-[24px] bg-[#EEF2F7]">
         <div className="flex items-center gap-2 bg-white px-3 pb-2 pt-4">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F4F7FD] ring-1 ring-slate-200">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-mist ring-1 ring-slate-200">
             <Image src="/logo.webp" alt="" width={18} height={18} />
           </span>
           <span className="leading-tight">
-            <b className="block text-[12px] text-[#0B1530]">OneStep Digital</b>
+            <b className="block text-[12px] text-ink">OneStep Digital</b>
             <span className="text-[10px] font-medium text-emerald-600">online</span>
           </span>
         </div>
-        <div className="space-y-1.5 px-2.5 pb-16 pt-3 text-[11px] leading-snug text-[#0B1530] lg:text-[12px]">
+        <div className="space-y-1.5 px-2.5 pb-16 pt-3 text-[11px] leading-snug text-ink lg:text-[12px]">
           <Msg me>Salaan, xirmada Duubis maxaa ku jira?</Msg>
           <Msg>6 naqshadood, 2 muuqaal la duubay iyo 1 booqasho duubis. <b>$225</b> bishii.</Msg>
           <Msg me>Aan bilowno!</Msg>
