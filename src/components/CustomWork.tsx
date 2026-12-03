@@ -8,7 +8,7 @@ import { askAssistant } from "@/lib/ask";
 const JOBS = [
   { Icon: Code2, title: "Website & apps", desc: "Website ganacsi, online shop, booking ama app u gaar ah ganacsigaaga.", ask: "Website ayaan rabaa" },
   { Icon: Palette, title: "Logo & branding", desc: "Logo, midabada iyo aqoonsiga ganacsiga oo dhan.", ask: "Logo iyo branding ayaan rabaa" },
-  { Icon: Target, title: "Olole xayeysiis Meta", desc: "Olole Facebook iyo Instagram oo ka weyn $50-ka xirmada — qorshe, maamul iyo warbixin.", ask: "Olole xayeysiis Meta ayaan rabaa" },
+  { Icon: Target, title: "Olole xayeysiis Meta", desc: "Olole Facebook iyo Instagram oo ka weyn $50-ka xirmada: qorshe, maamul iyo warbixin.", ask: "Olole xayeysiis Meta ayaan rabaa" },
   { Icon: Clapperboard, title: "Duubis munaasabad & muuqaallo dheeri", desc: "Furitaan, shir ama xaflad; naqshado, muuqaallo ama muuqaallo AI dheeri ah.", ask: "Duubis munaasabad ayaan rabaa" },
   { Icon: MapPin, title: "QR menu, WhatsApp Business & Google Maps", desc: "Menu QR ah, WhatsApp Business oo la habeeyay, iyo ganacsigaaga oo Google Maps laga helo.", ask: "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa" },
 ];
@@ -20,7 +20,7 @@ export default function CustomWork() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h2 className="text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-5xl dark:text-white">Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa.</h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-            Riix <b className="text-[#0B1530] dark:text-white">Hel qiimo</b> — kaaliyaha ayaa ku weydiinaya dhowr su&apos;aalood, kooxduna qiimaha waxay kuu soo diraysaa WhatsApp-ka, inta badan isla maalinta.
+            Riix <b className="text-[#0B1530] dark:text-white">Hel qiimo</b>. Kaaliyaha ayaa ku weydiinaya dhowr su&apos;aalood, kooxduna qiimaha waxay kuu soo diraysaa WhatsApp-ka, inta badan isla maalinta.
           </p>
         </div>
         <ul className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">

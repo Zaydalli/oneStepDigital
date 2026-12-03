@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
@@ -10,6 +10,9 @@ import MetaEvents from "@/components/MetaEvents";
 const META_PIXEL_ID = "29151464267851295";
 
 const inter = Inter({ subsets: ["latin"] });
+
+// Phones: when the keyboard opens, the page (and the fixed chat window) shrink above it instead of being covered.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://onestepdigital.co"),
