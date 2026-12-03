@@ -37,7 +37,7 @@ export default function About() {
             </span>
           </div>
 
-          <motion.div {...show(0.12)} className="rounded-[22px] bg-[#0B1530] p-6 text-white shadow-xl shadow-slate-900/15 dark:ring-1 dark:ring-slate-700">
+          <motion.div {...show(0.12)} className="rounded-[22px] bg-[#0B1530] p-6 text-white shadow-xl shadow-slate-900/15 dark:bg-gradient-to-b dark:from-[#17336f] dark:to-[#0B1530] dark:ring-1 dark:ring-sky-400/30">
             <OrderedMonth />
             <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-[#38BDF8]">OneStep kadib</p>
             <ul className="mt-2 space-y-2">
