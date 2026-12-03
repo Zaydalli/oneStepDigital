@@ -5,7 +5,7 @@
 // No stock photos and no invented results.
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { ArrowRight, BarChart3, Check, CheckCheck } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarDays, Check, CheckCheck, Megaphone, PenLine, Scissors, Send } from "lucide-react";
 import { motion } from "framer-motion";
 import { MonthStrip, PACKAGES } from "@/components/Packages";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
@@ -13,6 +13,11 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 const WA = `https://wa.me/252615894875?text=${encodeURIComponent("Salaan OneStep, waxaan rabaa inaan wax ka ogaado xirmooyinkiinna.")}`;
 const PROOF = ["Xirmooyin laga bilaabo $150", "Duubis goobta ah", "Warbixin bille ah"];
 const BARS = [30, 42, 36, 55, 62, 74, 92];
+// What else every package includes, as one-word chips inside the chat reply.
+const EXTRAS = [
+  { Icon: CalendarDays, label: "Qorshe" }, { Icon: PenLine, label: "Qoraal" }, { Icon: Scissors, label: "Tafatir" },
+  { Icon: Send, label: "Daabacaad" }, { Icon: Megaphone, label: "Xayeysiis" }, { Icon: BarChart3, label: "Warbixin" },
+];
 const duubis = PACKAGES.find(p => p.key === "duubis") ?? PACKAGES[0];
 
 export default function Hero() {
@@ -68,7 +73,7 @@ function HeroVisual() {
   const pop = (delay: number, y = 18) => ({ initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] as const } });
   const card = "rounded-2xl bg-white p-3 text-ink shadow-xl shadow-slate-900/15 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-700";
   return (
-    <div aria-hidden="true" className="relative mx-auto h-[400px] w-full max-w-[400px] max-[379px]:h-[424px] sm:h-[430px] lg:h-[520px] lg:max-w-[460px]">
+    <div aria-hidden="true" className="relative mx-auto h-[432px] w-full max-w-[400px] max-[379px]:h-[456px] sm:h-[464px] lg:h-[520px] lg:max-w-[460px]">
       <div className="absolute inset-x-0 bottom-0 top-7 overflow-hidden rounded-[28px] bg-ink ring-1 ring-white/10 lg:left-8 lg:top-10">
         <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand/45 blur-3xl" />
         <div className="absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-glow/20 blur-3xl" />
@@ -116,9 +121,17 @@ function PhoneChat() {
         </div>
         <div className="space-y-1.5 px-2.5 pb-16 pt-3 text-[11px] leading-snug text-ink lg:text-[12px]">
           <Msg me>Salaan, xirmada Duubis maxaa ku jira?</Msg>
-          <Msg>6 naqshadood, 2 muuqaal la duubay iyo 1 booqasho duubis. <b>$225</b> bishii.</Msg>
-          <Msg me>Aan bilowno!</Msg>
-          <Msg className="hidden lg:block">Waa hagaag. Kooxda ayaa hadda kula soo xiriiraysa.</Msg>
+          <Msg>
+            6 naqshadood, 2 muuqaal iyo 1 booqasho duubis. <b>$225</b> bishii
+            <span className="mt-1.5 grid grid-cols-2 gap-1 border-t border-slate-100 pt-1.5">
+              {EXTRAS.map(({ Icon, label }) => (
+                <span key={label} className="flex items-center gap-1 rounded-md bg-mist px-1.5 py-0.5 text-[10px] font-medium text-ink lg:text-[10.5px]">
+                  <Icon size={10} className="shrink-0 text-brand" />{label}
+                </span>
+              ))}
+            </span>
+          </Msg>
+          <Msg me className="hidden lg:block">Aan bilowno!</Msg>
         </div>
       </div>
     </div>
