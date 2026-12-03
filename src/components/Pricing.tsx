@@ -1,9 +1,18 @@
 "use client";
 
 import { Check, Sparkles, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
 export default function Pricing() {
+  const track = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    setWide(mq.matches);
+    // On phones, open the swipe row on the recommended plan.
+    const el = track.current, rec = el?.querySelector<HTMLElement>("[data-recommended]");
+    if (el && rec && !window.matchMedia("(min-width: 1024px)").matches) el.scrollLeft = rec.offsetLeft - (el.clientWidth - rec.clientWidth) / 2;
+  }, []);
   const plans = [
     {
       name: "DIGITAL",
@@ -72,15 +81,13 @@ export default function Pricing() {
         </div>
 
         {/* 3 Pricing Cards Grid */}
-        <div className="grid lg:grid-cols-3 gap-8 items-stretch">
-          {plans.map((plan, index) => (
-            <motion.div
+        {/* Phones: swipe sideways (snap), opening on the recommended plan. Desktop: 3 columns. */}
+        <div ref={track} className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pt-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:px-0 lg:pb-0 lg:pt-0 items-stretch">
+          {plans.map((plan) => (
+            <div
               key={plan.name}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={`rounded-[28px] p-8 sm:p-9 flex flex-col justify-between transition-all duration-300 relative ${
+              data-recommended={plan.recommended ? "true" : undefined}
+              className={`min-w-[84%] snap-center sm:min-w-[60%] lg:min-w-0 rounded-[28px] p-7 sm:p-9 flex flex-col justify-between transition-all duration-300 relative ${
                 plan.recommended
                   ? "bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 text-white border-2 border-blue-400/60 shadow-2xl shadow-blue-700/30 lg:-translate-y-3 lg:scale-[1.03]"
                   : "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 shadow-lg shadow-slate-900/5 hover:border-slate-300 dark:hover:border-slate-700"
@@ -146,17 +153,18 @@ export default function Pricing() {
                 <span>{plan.buttonText}</span>
                 <ArrowRight size={16} />
               </a>
-            </motion.div>
+            </div>
           ))}
         </div>
+        <p className="mt-1 text-center text-xs text-slate-500 dark:text-slate-400 lg:hidden">← Dhinac u jiid si aad u aragto xirmooyinka kale →</p>
 
         {/* Shared by every package */}
-        <div className="mt-10 rounded-[28px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 p-7 sm:p-9">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <h3 className="text-lg sm:text-xl font-bold text-secondary dark:text-white">Xirmo kasta waxaa kale oo ku jira</h3>
+        <details open={wide} className="group mt-8 sm:mt-10 rounded-[28px] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 p-6 sm:p-9">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+            <h3 className="text-lg sm:text-xl font-bold text-secondary dark:text-white">Xirmo kasta waxaa kale oo ku jira <span className="text-primary transition group-open:rotate-180 inline-block sm:hidden">▾</span></h3>
             <span className="rounded-full bg-primary/10 dark:bg-primary/20 px-4 py-1.5 text-sm font-bold text-primary dark:text-blue-300">+ $50 xayeysiis Meta ah</span>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
+          </summary>
+          <div className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-3">
             {included.map(item => (
               <div key={item} className="flex items-start gap-3">
                 <div className="w-5 h-5 rounded-full bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5"><Check size={13} strokeWidth={3} /></div>
@@ -165,7 +173,7 @@ export default function Pricing() {
             ))}
           </div>
           <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">Xirmo kasta waxaa ku jira $50 oo xayeysiiska Meta ah. Muuqaal kasta: ugu badnaan 60 ilbiriqsi.</p>
-        </div>
+        </details>
 
       </div>
     </section>

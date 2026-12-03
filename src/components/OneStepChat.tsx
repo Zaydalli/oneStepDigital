@@ -32,7 +32,7 @@ export default function OneStepChat() {
     } catch { setMessages(previous => [...previous, { role: "assistant", text: "Xiriirka ayaa go'ay. Mar kale isku day ama WhatsApp noogala xiriir." }]); }
     finally { setBusy(false); field.current?.focus(); }
   }
-  return <div className="fixed bottom-5 right-4 z-50 flex flex-col items-end sm:bottom-6 sm:right-6" onKeyDown={event => { if (event.key === "Escape" && dial) setDial(false); }}>
+  return <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-6 sm:right-6" onKeyDown={event => { if (event.key === "Escape" && dial) setDial(false); }}>
     {open && <section id="onestep-chat" role="dialog" aria-labelledby="chat-title" onKeyDown={event => { if (event.key === "Escape") close(); }} className="mb-3 flex h-[min(640px,calc(100dvh-7rem))] w-[calc(100vw-3rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
       <header className="flex items-center justify-between bg-slate-950 px-4 py-2 text-white"><div><h2 id="chat-title" className="font-semibold">OneStep Digital</h2><p className="text-xs text-slate-300">Kaaliyaha adeegyada</p></div><button aria-label="Xir chat-ka" onClick={close} className="rounded p-2 hover:bg-slate-800"><X size={20} /></button></header>
       <div ref={log} role="log" aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 text-sm">
@@ -45,18 +45,17 @@ export default function OneStepChat() {
       <form onSubmit={send} className="flex gap-2 p-3"><input ref={field} aria-label="Farriintaada" value={input} onChange={event => setInput(event.target.value)} maxLength={1000} placeholder="Qor su'aashaada…" className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-600" /><button disabled={busy || !input.trim()} aria-label="Dir su'aasha" className="rounded-lg bg-blue-600 p-3 text-white disabled:opacity-40"><Send size={18} /></button></form>
       <p className="px-3 py-1.5 text-[11px] text-slate-500">Jawaabaha xaqiiji marka ay khuseeyaan qiime ama heshiis. <a className="underline" href="/privacy-policy">Asturnaanta</a></p>
     </section>}
-    {!open && <div className="mb-3 flex flex-col items-center gap-3">
+    {!open && <div className="mb-2 flex flex-col items-center gap-2 sm:mb-3 sm:gap-3">
       {dial && <ul id="onestep-contact" className="flex flex-col items-center gap-3">
         {contacts.map((c, i) => <li key={c.label} className="animate-[fadeUp_.2s_ease-out_both]" style={{ animationDelay: `${(contacts.length - 1 - i) * 40}ms` }}>
-          <a href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label} className={`flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg ring-2 ring-white/80 transition hover:scale-110 dark:ring-slate-900 ${c.color}`}>{c.icon}</a>
+          <a href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label} className={`flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg ring-2 sm:h-12 sm:w-12 ring-white/80 transition hover:scale-110 dark:ring-slate-900 ${c.color}`}>{c.icon}</a>
         </li>)}
       </ul>}
-      <button type="button" aria-label={dial ? "Xir xiriirada" : "Nala soo xiriir"} aria-expanded={dial} aria-controls="onestep-contact" onClick={() => setDial(d => !d)} className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl transition hover:scale-105">
-        {dial ? <X size={24} /> : <Share2 size={22} />}
-        {!dial && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold dark:border-slate-900">{contacts.length}</span>}
+      <button type="button" aria-label={dial ? "Xir xiriirada" : "Nala soo xiriir"} aria-expanded={dial} aria-controls="onestep-contact" onClick={() => setDial(d => !d)} className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl transition hover:scale-105 sm:h-14 sm:w-14">
+        {dial ? <X size={22} /> : <Share2 size={20} />}
       </button>
     </div>}
-    <button ref={toggle} type="button" aria-label={open ? "Xir chat-ka" : "La hadal kaaliyaha AI"} title="Kaaliyaha AI" aria-expanded={open} aria-controls="onestep-chat" onClick={() => { setDial(false); if (open) close(); else setOpen(true); }} className="relative flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-800 shadow-xl ring-1 ring-blue-200 transition hover:scale-105 dark:bg-blue-950 dark:text-blue-200 dark:ring-blue-900">{open ? <X size={24} /> : <Bot size={26} />}{!open && pending.length > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold text-white dark:border-slate-900" aria-label="Qiimahaagii waa diyaar">{pending.length}</span>}</button>
+    <button ref={toggle} type="button" aria-label={open ? "Xir chat-ka" : "La hadal kaaliyaha AI"} title="Kaaliyaha AI" aria-expanded={open} aria-controls="onestep-chat" onClick={() => { setDial(false); if (open) close(); else setOpen(true); }} className="relative flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-800 shadow-xl ring-1 ring-blue-200 transition hover:scale-105 sm:h-14 sm:w-14 dark:bg-blue-950 dark:text-blue-200 dark:ring-blue-900">{open ? <X size={22} /> : <Bot size={24} />}{!open && pending.length > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold text-white dark:border-slate-900" aria-label="Qiimahaagii waa diyaar">{pending.length}</span>}</button>
   </div>;
 }
 
