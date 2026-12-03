@@ -1,7 +1,8 @@
 "use client";
 
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { useState } from "react";
-import { Mail, MessageCircle, MapPin, Send, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
+import { Mail, MapPin, Send, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { trackMeta } from "@/lib/meta";
 
@@ -78,14 +79,14 @@ export default function Contact() {
               href="https://wa.me/252615894875" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="p-5 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-green-500/50 transition-all flex items-center gap-4 group"
+              className="p-5 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-wa/60 transition-all flex items-center gap-4 group"
             >
-              <div className="w-13 h-13 rounded-2xl bg-green-50 dark:bg-green-950/50 text-green-600 dark:text-green-400 flex items-center justify-center shrink-0 border border-green-200/60 dark:border-green-900/50 group-hover:scale-105 transition-transform">
-                <MessageCircle size={24} />
+              <div className="w-13 h-13 rounded-2xl bg-wa/10 text-wa flex items-center justify-center shrink-0 border border-wa/25 group-hover:scale-105 transition-transform">
+                <WhatsAppIcon size={24} />
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">WhatsApp</div>
-                <div className="text-base sm:text-base font-semibold text-ink dark:text-white group-hover:text-green-600 transition-colors">
+                <div className="text-base sm:text-base font-semibold text-ink dark:text-white group-hover:text-wa transition-colors">
                   +252 615 894875
                 </div>
               </div>
