@@ -55,7 +55,7 @@ export function MonthStrip({ p }: { p: Pkg }) {
 function PackageCard({ p, sticker = true }: { p: Pkg; sticker?: boolean }) {
   const dark = p.recommended;
   return (
-    <article className={`relative flex h-full flex-col rounded-[22px] p-6 ${dark ? "bg-[#0B1530] text-white shadow-xl shadow-slate-900/20 dark:ring-1 dark:ring-slate-700" : "bg-white text-[#0B1530] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-800"}`}>
+    <article className={`relative flex h-full flex-col rounded-[22px] p-6 ${dark ? "bg-[#0B1530] text-white shadow-xl shadow-slate-900/20 dark:bg-gradient-to-b dark:from-[#17336f] dark:to-[#0B1530] dark:ring-1 dark:ring-sky-400/30" : "bg-white text-[#0B1530] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-800"}`}>
       {dark && sticker && <span className="absolute -top-3 left-6 -rotate-2 rounded-sm bg-[#FFD43B] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0B1530] shadow-sm">Lagu taliyay</span>}
       <h3 className="font-display text-xl font-bold">{p.name}</h3>
       <p className={`text-sm ${dark ? "text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>{p.tag}</p>
@@ -113,9 +113,9 @@ export default function Packages() {
               return (
                 <button key={p.key} type="button" role="tab" id={`pkg-tab-${p.key}`} aria-selected={on} aria-controls="pkg-panel" tabIndex={on ? 0 : -1}
                   onClick={() => setActive(i)}
-                  className={`relative rounded-xl px-1 pb-2.5 pt-3.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${on ? "text-white dark:text-[#0B1530]" : "text-[#0B1530] dark:text-white"}`}>
+                  className={`relative rounded-xl px-1 pb-2.5 pt-3.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${on ? "text-white" : "text-[#0B1530] dark:text-white"}`}>
                   {on && <motion.span layoutId="pkg-pill" aria-hidden="true" transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0.18, duration: 0.4 }}
-                    className="absolute inset-0 rounded-xl bg-[#0B1530] dark:bg-white" />}
+                    className="absolute inset-0 rounded-xl bg-[#0B1530] dark:bg-[#2563EB]" />}
                   {p.recommended && <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 -rotate-2 whitespace-nowrap rounded-sm bg-[#FFD43B] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[#0B1530] shadow-sm">Lagu taliyay</span>}
                   <span className={`relative block text-[13px] font-semibold leading-tight ${on ? "" : "text-slate-500 dark:text-slate-400"}`}>{p.name}</span>
                   <span className="font-display relative mt-1 block text-[1.25rem] font-bold leading-none tabular-nums">${p.price}</span>
