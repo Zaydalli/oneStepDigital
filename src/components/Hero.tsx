@@ -42,8 +42,8 @@ export default function Hero() {
             <span className="block text-[0.89em] bg-gradient-to-r from-brand to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Kobci Ganacsiga .. Kordhi Iibka</span>
           </motion.h1>
 
-          <motion.p {...rise(0.1)} className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-            Naqshado, muuqaallo iyo xayeysiis Meta oo macaamiil toos ugu keena WhatsApp-kaaga
+          <motion.p {...rise(0.1)} className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+            Waxaan kuu maamuleynaa baraha bulshada, kuu duubeynaa muuqaallo qurux badan, kuu naqshadeeneynaa posters, kuu qorsheeneynaa olole xayeysiis oo guuleysta, kuuna dhiseynaa website ama app ugaar ah ganacsigaaga
           </motion.p>
 
           <motion.div {...rise(0.15)} className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
