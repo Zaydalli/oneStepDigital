@@ -53,15 +53,15 @@ export default function Contact() {
   return (
     <section id="contact" className="scroll-mt-24 py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/40 border-t border-slate-200/70 dark:border-slate-800/70 relative overflow-hidden">
       {/* Background Glows */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-glow/5 rounded-full blur-[130px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-sky-300">Nala soo xiriir</p>
-          <h2 className="mt-2 text-[1.6rem] font-bold leading-[1.1] tracking-tight text-[#0B1530] sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">Nala soo xiriir</p>
+          <h2 className="mt-2 text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
             Diyaar ma u tahay inaad ganacsigaaga casriyeyso?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
@@ -85,7 +85,7 @@ export default function Contact() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">WhatsApp</div>
-                <div className="text-base sm:text-base font-semibold text-secondary dark:text-white group-hover:text-green-600 transition-colors">
+                <div className="text-base sm:text-base font-semibold text-ink dark:text-white group-hover:text-green-600 transition-colors">
                   +252 615 894875
                 </div>
               </div>
@@ -93,14 +93,14 @@ export default function Contact() {
 
             <a 
               href="mailto:info@onestepdigital.co" 
-              className="p-5 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-primary/50 transition-all flex items-center gap-4 group"
+              className="p-5 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-brand/50 transition-all flex items-center gap-4 group"
             >
-              <div className="w-13 h-13 rounded-2xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center shrink-0 border border-primary/20 group-hover:scale-105 transition-transform">
+              <div className="w-13 h-13 rounded-2xl bg-brand/10 dark:bg-brand/20 text-brand flex items-center justify-center shrink-0 border border-brand/20 group-hover:scale-105 transition-transform">
                 <Mail size={24} />
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">Email</div>
-                <div className="text-base sm:text-base font-semibold text-secondary dark:text-white group-hover:text-primary transition-colors">
+                <div className="text-base sm:text-base font-semibold text-ink dark:text-white group-hover:text-brand transition-colors">
                   info@onestepdigital.co
                 </div>
               </div>
@@ -112,7 +112,7 @@ export default function Contact() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">Xafiiska</div>
-                <div className="text-base sm:text-base font-semibold text-secondary dark:text-white">
+                <div className="text-base sm:text-base font-semibold text-ink dark:text-white">
                   Muqdisho, Soomaaliya
                 </div>
               </div>
@@ -127,7 +127,7 @@ export default function Contact() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="lg:col-span-7 bg-white dark:bg-slate-900 p-8 sm:p-10 rounded-[28px] shadow-xl shadow-slate-900/5 border border-slate-200/90 dark:border-slate-800/90"
           >
-            <h3 className="text-xl font-semibold text-secondary dark:text-white mb-6">Noo soo dir fariin</h3>
+            <h3 className="text-xl font-semibold text-ink dark:text-white mb-6">Noo soo dir fariin</h3>
 
             <AnimatePresence>
               {formStatus === "success" && (
@@ -171,58 +171,58 @@ export default function Contact() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-secondary dark:text-slate-200 mb-1.5">Magacaaga *</label>
+                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Magacaaga *</label>
                   <input 
                     type="text" 
                     placeholder="Tusaale: Axmed Cali"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all dark:text-white text-sm sm:text-base"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all dark:text-white text-sm sm:text-base"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-secondary dark:text-slate-200 mb-1.5">Magaca ganacsiga *</label>
+                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Magaca ganacsiga *</label>
                   <input 
                     type="text" 
                     placeholder="Tusaale: Safari Cafe"
                     value={formData.businessName}
                     onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                     required
-                    className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all dark:text-white text-sm sm:text-base"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all dark:text-white text-sm sm:text-base"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-secondary dark:text-slate-200 mb-1.5">Number-ka WhatsApp-ka *</label>
+                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Number-ka WhatsApp-ka *</label>
                 <input 
                   type="tel" 
                   placeholder="+252 61..."
                   value={formData.whatsapp}
                   onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all dark:text-white text-sm sm:text-base"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all dark:text-white text-sm sm:text-base"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-secondary dark:text-slate-200 mb-1.5">Fariintaada *</label>
+                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Fariintaada *</label>
                 <textarea 
                   placeholder="Noo sheeg adeegga aad u baahan tahay..."
                   rows={3}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none dark:text-white text-sm sm:text-base"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all resize-none dark:text-white text-sm sm:text-base"
                 />
               </div>
 
               <button 
                 type="submit"
                 disabled={formStatus === "submitting"}
-                className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-blue-700 text-white py-4 rounded-full font-bold text-base transition-all shadow-lg shadow-primary/25 hover:shadow-primary/35 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 bg-brand hover:bg-blue-700 text-white py-4 rounded-full font-bold text-base transition-all shadow-lg shadow-brand/25 hover:shadow-brand/35 disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 <span>{formStatus === "submitting" ? "Fariinta waa la dirayaa..." : "Dir fariinta"}</span>
                 {formStatus !== "submitting" && <Send size={18} />}

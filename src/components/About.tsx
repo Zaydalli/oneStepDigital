@@ -16,9 +16,9 @@ export default function About() {
   return (
     <section id="about" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-sky-300">Dhibaatada &amp; xalka</p>
-        <h2 className="mt-2 max-w-3xl text-[1.6rem] font-bold leading-[1.1] tracking-tight text-[#0B1530] sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
-          Ganacsigu uma baahna mashquul. Wuxuu u baahan yahay <span className="text-[#2563EB] dark:text-sky-300">nidaam</span>.
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">Dhibaatada &amp; xalka</p>
+        <h2 className="mt-2 max-w-3xl text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
+          Ganacsigu uma baahna mashquul. Wuxuu u baahan yahay <span className="text-brand dark:text-sky-300">nidaam</span>.
         </h2>
 
         <div className="mt-8 grid items-stretch gap-3 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
@@ -26,23 +26,23 @@ export default function About() {
             <ScatteredChats />
             <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Hadda</p>
             <ul className="mt-2 space-y-2">
-              {BEFORE.map(t => <li key={t} className="flex items-start gap-2 text-[15px] font-medium text-[#0B1530] dark:text-slate-200">
+              {BEFORE.map(t => <li key={t} className="flex items-start gap-2 text-[15px] font-medium text-ink dark:text-slate-200">
                 <X size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-red-500" />{t}</li>)}
             </ul>
           </motion.div>
 
           <div aria-hidden="true" className="flex items-center justify-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFD43B] text-[#0B1530] shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sun text-ink shadow-sm">
               <ArrowDown size={18} strokeWidth={2.6} className="lg:hidden" /><ArrowRight size={18} strokeWidth={2.6} className="hidden lg:block" />
             </span>
           </div>
 
-          <motion.div {...show(0.12)} className="rounded-[22px] bg-[#0B1530] p-6 text-white shadow-xl shadow-slate-900/15 dark:bg-gradient-to-b dark:from-[#17336f] dark:to-[#0B1530] dark:ring-1 dark:ring-sky-400/30">
+          <motion.div {...show(0.12)} className="rounded-[22px] bg-ink p-6 text-white shadow-xl shadow-slate-900/15 dark:bg-gradient-to-b dark:from-ink-soft dark:to-ink dark:ring-1 dark:ring-sky-400/30">
             <OrderedMonth />
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-[#38BDF8]">OneStep kadib</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-glow">OneStep kadib</p>
             <ul className="mt-2 space-y-2">
               {AFTER.map(t => <li key={t} className="flex items-start gap-2 text-[15px] font-medium">
-                <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-[#38BDF8]" />{t}</li>)}
+                <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-glow" />{t}</li>)}
             </ul>
           </motion.div>
         </div>
@@ -69,7 +69,7 @@ function OrderedMonth() {
   return (
     <div aria-hidden="true" className="flex h-24 flex-col justify-between">
       <div className="[&_p]:hidden"><MonthStrip p={duubis} /></div>
-      <span className="inline-flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1530]">
+      <span className="inline-flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-semibold text-ink">
         Dalab cusub ayaa yimid <CheckCheck size={14} className="text-sky-500" />
       </span>
     </div>

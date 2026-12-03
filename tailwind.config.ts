@@ -9,12 +9,15 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // OneStep colour system. Use these names, never raw hex, in components.
       colors: {
-        primary: "#2563EB",
-        secondary: "#0F172A",
-        accent: "#38BDF8",
-        text: "#1E293B",
-        border: "#E2E8F0"
+        ink: { DEFAULT: "#0B1530", soft: "#17336f" }, // navy: text, dark cards, panels (soft = lighter end of gradients, hovers)
+        brand: "#2563EB",    // blue: links, main actions, accents
+        glow: "#38BDF8",     // sky: accents on navy
+        sun: "#FFD43B",      // yellow: stickers, highlights
+        mist: "#F4F7FD",     // pale blue section background
+        wa: { DEFAULT: "#25D366", ink: "#06240f" }, // WhatsApp buttons only
+        body: "#1E293B",     // long-form text (legal pages)
       },
     },
   },
