@@ -20,10 +20,10 @@ export default function Hero() {
   const rise = (delay: number) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay } });
 
   return (
-    <section id="home" className="relative overflow-hidden bg-white pb-14 pt-24 sm:pb-20 sm:pt-28 lg:pb-24 lg:pt-32 dark:bg-slate-950">
+    <section id="home" className="relative overflow-hidden bg-white pb-14 pt-24 sm:pb-20 sm:pt-28 lg:pb-16 lg:pt-24 dark:bg-slate-950">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-brand/10 blur-[120px] dark:bg-brand/15" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:px-8">
-        <div>
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:items-start px-5 sm:px-6 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:px-8">
+        <div className="lg:pt-12">
           <motion.p {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-sm sm:text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:hidden" />
