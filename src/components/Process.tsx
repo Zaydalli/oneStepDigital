@@ -9,7 +9,7 @@ export default function Process() {
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-16">
           <div className="inline-block px-4 py-1.5 rounded-full bg-accent/15 text-sky-600 dark:text-cyan-300 font-semibold text-xs sm:text-sm mb-4 border border-accent/20">
             Sidee U Shaqeynaa?
           </div>
@@ -22,7 +22,7 @@ export default function Process() {
         </div>
 
         {/* Visual Timeline Grid */}
-        <div className="grid md:grid-cols-3 gap-8 relative">
+        <div className="grid md:grid-cols-3 gap-4 sm:gap-8 relative">
           
           {/* Step 01 */}
           <motion.div
@@ -30,11 +30,11 @@ export default function Process() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="relative rounded-[28px] bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-8 sm:p-9 flex flex-col justify-between"
+            className="relative rounded-[24px] sm:rounded-[28px] bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-9 flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between mb-8">
-                <span className="text-4xl sm:text-5xl font-black font-mono text-primary/30 dark:text-primary/40">
+              <div className="flex items-center justify-between mb-4 sm:mb-8">
+                <span className="text-3xl sm:text-5xl font-black font-mono text-primary/30 dark:text-primary/40">
                   01
                 </span>
                 <div className="w-13 h-13 p-3 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700/60 text-primary flex items-center justify-center">
@@ -42,7 +42,7 @@ export default function Process() {
                 </div>
               </div>
 
-              <h3 className="text-2xl font-bold text-secondary dark:text-white mb-3">
+              <h3 className="text-xl sm:text-2xl font-bold text-secondary dark:text-white mb-2 sm:mb-3">
                 Baaris & Qorsheyn
               </h3>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -50,7 +50,7 @@ export default function Process() {
               </p>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-800 flex items-center gap-2 text-xs font-semibold text-primary">
+            <div className="hidden sm:flex mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-800 items-center gap-2 text-xs font-semibold text-primary">
               <span>Tallaabada 1-aad</span>
               <ArrowRight size={14} />
             </div>
@@ -62,11 +62,11 @@ export default function Process() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="relative rounded-[28px] bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-8 sm:p-9 flex flex-col justify-between"
+            className="relative rounded-[24px] sm:rounded-[28px] bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-9 flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between mb-8">
-                <span className="text-4xl sm:text-5xl font-black font-mono text-primary/30 dark:text-primary/40">
+              <div className="flex items-center justify-between mb-4 sm:mb-8">
+                <span className="text-3xl sm:text-5xl font-black font-mono text-primary/30 dark:text-primary/40">
                   02
                 </span>
                 <div className="w-13 h-13 p-3 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700/60 text-primary flex items-center justify-center">
@@ -74,7 +74,7 @@ export default function Process() {
                 </div>
               </div>
 
-              <h3 className="text-2xl font-bold text-secondary dark:text-white mb-3">
+              <h3 className="text-xl sm:text-2xl font-bold text-secondary dark:text-white mb-2 sm:mb-3">
                 Hirgelin & Naqshadeyn
               </h3>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -82,7 +82,7 @@ export default function Process() {
               </p>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-800 flex items-center gap-2 text-xs font-semibold text-primary">
+            <div className="hidden sm:flex mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-800 items-center gap-2 text-xs font-semibold text-primary">
               <span>Tallaabada 2-aad</span>
               <ArrowRight size={14} />
             </div>
@@ -94,11 +94,11 @@ export default function Process() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="relative rounded-[28px] bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-8 sm:p-9 flex flex-col justify-between"
+            className="relative rounded-[24px] sm:rounded-[28px] bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-9 flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between mb-8">
-                <span className="text-4xl sm:text-5xl font-black font-mono text-primary/30 dark:text-primary/40">
+              <div className="flex items-center justify-between mb-4 sm:mb-8">
+                <span className="text-3xl sm:text-5xl font-black font-mono text-primary/30 dark:text-primary/40">
                   03
                 </span>
                 <div className="w-13 h-13 p-3 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700/60 text-primary flex items-center justify-center">
@@ -106,7 +106,7 @@ export default function Process() {
                 </div>
               </div>
 
-              <h3 className="text-2xl font-bold text-secondary dark:text-white mb-3">
+              <h3 className="text-xl sm:text-2xl font-bold text-secondary dark:text-white mb-2 sm:mb-3">
                 Daahfur & Kobcin
               </h3>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -114,7 +114,7 @@ export default function Process() {
               </p>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-800 flex items-center gap-2 text-xs font-semibold text-primary">
+            <div className="hidden sm:flex mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-800 items-center gap-2 text-xs font-semibold text-primary">
               <span>Tallaabada 3-aad</span>
               <ArrowRight size={14} />
             </div>
