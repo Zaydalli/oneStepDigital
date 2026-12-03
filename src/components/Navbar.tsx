@@ -170,7 +170,7 @@ export default function Navbar() {
                   className="w-full bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 text-center py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <span className="text-wa"><WhatsAppIcon size={17} /></span>
-                  <span>Nala hadal WhatsApp-ka</span>
+                  <span>Nagala hadal WhatsApp-ka</span>
                 </a>
               </div>
             </motion.div>
