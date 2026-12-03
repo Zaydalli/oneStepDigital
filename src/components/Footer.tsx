@@ -9,7 +9,7 @@ export default function Footer() {
     { name: "Naqshado & Muuqaallo AI", href: "#pricing" },
     { name: "Duubis & Video", href: "#pricing" },
     { name: "Social Media & Meta Ads", href: "#pricing" },
-    { name: "Website & Apps", href: "#services" },
+    { name: "Website & Apps", href: "#custom" },
   ];
 
   const company = [

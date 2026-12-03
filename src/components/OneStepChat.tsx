@@ -1,11 +1,12 @@
 "use client";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Bot, Facebook, Instagram, Mail, Send, Share2, X } from "lucide-react";
+import { Bot, Facebook, Instagram, Mail, Send, X } from "lucide-react";
+import { ASK_EVENT } from "@/lib/ask";
 import { handoffUrl, welcome } from "@/lib/chat";
 
 export default function OneStepChat() {
   const [open, setOpen] = useState(false);
-  const [dial, setDial] = useState(false);
+  const [panel, setPanel] = useState(false);
   const [messages, setMessages] = useState([{ role: "assistant", text: welcome }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,6 +22,13 @@ export default function OneStepChat() {
   useEffect(() => { if (open && pending.length) { setMessages(previous => [...previous, ...pending.map(text => ({ role: "assistant", text }))]); setPending([]); } }, [open, pending]);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [messages, busy]);
   function close() { setOpen(false); toggle.current?.focus(); }
+  // "Hel qiimo" / "Weydii kaaliyaha" buttons elsewhere on the page open the chat with a ready question.
+  const sendRef = useRef<typeof send>(null!);
+  useEffect(() => {
+    const onAsk = (e: Event) => { const text = (e as CustomEvent<string>).detail; setPanel(false); setOpen(true); if (text) setTimeout(() => sendRef.current(undefined, text), 60); };
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
   async function send(event?: FormEvent, preset?: string) {
     event?.preventDefault(); const message = (preset ?? input).trim(); if (!message || busy) return;
     setInput(""); setMessages(previous => [...previous.slice(-18), { role: "user", text: message }]); setBusy(true);
@@ -32,7 +40,8 @@ export default function OneStepChat() {
     } catch { setMessages(previous => [...previous, { role: "assistant", text: "Xiriirka ayaa go'ay. Mar kale isku day ama WhatsApp noogala xiriir." }]); }
     finally { setBusy(false); field.current?.focus(); }
   }
-  return <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-6 sm:right-6" onKeyDown={event => { if (event.key === "Escape" && dial) setDial(false); }}>
+  sendRef.current = send;
+  return <div className="fixed bottom-3 right-3 z-50 flex flex-col items-end sm:bottom-6 sm:right-6" onKeyDown={event => { if (event.key === "Escape" && panel) { setPanel(false); toggle.current?.focus(); } }}>
     {open && <section id="onestep-chat" role="dialog" aria-labelledby="chat-title" onKeyDown={event => { if (event.key === "Escape") close(); }} className="mb-3 flex h-[min(640px,calc(100dvh-7rem))] w-[calc(100vw-3rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
       <header className="flex items-center justify-between bg-slate-950 px-4 py-2 text-white"><div><h2 id="chat-title" className="font-semibold">OneStep Digital</h2><p className="text-xs text-slate-300">Kaaliyaha adeegyada</p></div><button aria-label="Xir chat-ka" onClick={close} className="rounded p-2 hover:bg-slate-800"><X size={20} /></button></header>
       <div ref={log} role="log" aria-live="polite" aria-relevant="additions" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 text-sm">
@@ -45,17 +54,30 @@ export default function OneStepChat() {
       <form onSubmit={send} className="flex gap-2 p-3"><input ref={field} aria-label="Farriintaada" value={input} onChange={event => setInput(event.target.value)} maxLength={1000} placeholder="Qor su'aashaada…" className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-600" /><button disabled={busy || !input.trim()} aria-label="Dir su'aasha" className="rounded-lg bg-blue-600 p-3 text-white disabled:opacity-40"><Send size={18} /></button></form>
       <p className="px-3 py-1.5 text-[11px] text-slate-500">Jawaabaha xaqiiji marka ay khuseeyaan qiime ama heshiis. <a className="underline" href="/privacy-policy">Asturnaanta</a></p>
     </section>}
-    {!open && <div className="mb-2 flex flex-col items-center gap-2 sm:mb-3 sm:gap-3">
-      {dial && <ul id="onestep-contact" className="flex flex-col items-center gap-3">
-        {contacts.map((c, i) => <li key={c.label} className="animate-[fadeUp_.2s_ease-out_both]" style={{ animationDelay: `${(contacts.length - 1 - i) * 40}ms` }}>
-          <a href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label} className={`flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg ring-2 sm:h-12 sm:w-12 ring-white/80 transition hover:scale-110 dark:ring-slate-900 ${c.color}`}>{c.icon}</a>
-        </li>)}
-      </ul>}
-      <button type="button" aria-label={dial ? "Xir xiriirada" : "Nala soo xiriir"} aria-expanded={dial} aria-controls="onestep-contact" onClick={() => setDial(d => !d)} className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl transition hover:scale-105 sm:h-14 sm:w-14">
-        {dial ? <X size={22} /> : <Share2 size={20} />}
+    {panel && !open && <div id="onestep-contact" className="mb-2 w-[min(18rem,calc(100vw-1.5rem))] origin-bottom-right animate-[fadeUp_.16s_ease-out_both] rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+      <a href={handoffUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-[#25D366] px-3 py-3 text-[#06240f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1530]">
+        <WhatsAppIcon /><span className="leading-tight"><b className="block">WhatsApp</b><span className="text-xs tabular-nums">+252 615 894875</span></span>
+      </a>
+      <button type="button" onClick={() => { setPanel(false); setOpen(true); }} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[#0B1530] hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-white dark:hover:bg-slate-800">
+        <Bot size={22} className="text-[#2563EB]" /><span className="leading-tight"><b className="block">Kaaliyaha AI</b><span className="text-xs text-slate-500 dark:text-slate-400">Qiimaha iyo su&apos;aalaha, isla markiiba</span></span>
       </button>
+      <div className="mt-1 flex items-center justify-around border-t border-slate-100 pt-2 dark:border-slate-800">
+        {contacts.filter(c => !c.href.startsWith("https://wa.me")).map(c => <a key={c.label} href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-[#0B1530] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-slate-300 dark:hover:bg-slate-800">{c.icon}</a>)}
+      </div>
     </div>}
-    <button ref={toggle} type="button" aria-label={open ? "Xir chat-ka" : "La hadal kaaliyaha AI"} title="Kaaliyaha AI" aria-expanded={open} aria-controls="onestep-chat" onClick={() => { setDial(false); if (open) close(); else setOpen(true); }} className="relative flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-800 shadow-xl ring-1 ring-blue-200 transition hover:scale-105 sm:h-14 sm:w-14 dark:bg-blue-950 dark:text-blue-200 dark:ring-blue-900">{open ? <X size={22} /> : <Bot size={24} />}{!open && pending.length > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold text-white dark:border-slate-900" aria-label="Qiimahaagii waa diyaar">{pending.length}</span>}</button>
+    <button ref={toggle} type="button" aria-expanded={open || panel} aria-controls={open ? "onestep-chat" : "onestep-contact"} aria-label={open ? "Xir chat-ka" : panel ? "Xir" : "Nala hadal"}
+      onClick={() => { if (open) close(); else setPanel(p => !p); }}
+      className="relative flex h-12 items-center gap-2 rounded-full bg-[#0B1530] pl-1.5 pr-4 text-white shadow-xl shadow-slate-900/25 ring-1 ring-white/10 transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:bg-white dark:text-[#0B1530]">
+      {open || panel
+        ? <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 dark:bg-slate-200"><X size={18} /></span>
+        : <span className="flex -space-x-2" aria-hidden="true">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-[#06240f] ring-2 ring-[#0B1530] dark:ring-white [&_svg]:h-5 [&_svg]:w-5"><WhatsAppIcon /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-white ring-2 ring-[#0B1530] dark:ring-white"><Bot size={17} /></span>
+          </span>}
+      <span className="font-display text-sm font-bold">{open || panel ? "Xir" : "Nala hadal"}</span>
+      {!open && pending.length > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold text-white dark:border-slate-900" aria-label="Qiimahaagii waa diyaar">{pending.length}</span>}
+    </button>
   </div>;
 }
 
