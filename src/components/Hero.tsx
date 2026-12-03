@@ -39,7 +39,7 @@ export default function Hero() {
 
           <motion.h1 {...rise(0.05)} className="mt-5 text-[1.75rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem] dark:text-white">
             Jooji Luminta Macaamiisha{" "}
-            <span className="block bg-gradient-to-r from-brand to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Kobci Ganacsiga, Kordhi Iibka</span>
+            <span className="block bg-gradient-to-r from-brand to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Kobci Ganacsiga...Kordhi Iibka</span>
           </motion.h1>
 
           <motion.p {...rise(0.1)} className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
