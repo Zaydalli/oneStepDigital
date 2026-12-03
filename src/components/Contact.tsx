@@ -61,7 +61,7 @@ export default function Contact() {
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-sky-300">Nala soo xiriir</p>
-          <h2 className="mt-2 text-[1.85rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-[2.6rem] lg:text-5xl dark:text-white">
+          <h2 className="mt-2 text-[1.6rem] font-bold leading-[1.1] tracking-tight text-[#0B1530] sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
             Diyaar ma u tahay inaad ganacsigaaga casriyeyso?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
@@ -85,7 +85,7 @@ export default function Contact() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">WhatsApp</div>
-                <div className="text-base sm:text-lg font-bold text-secondary dark:text-white group-hover:text-green-600 transition-colors">
+                <div className="text-base sm:text-base font-semibold text-secondary dark:text-white group-hover:text-green-600 transition-colors">
                   +252 615 894875
                 </div>
               </div>
@@ -100,7 +100,7 @@ export default function Contact() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">Email</div>
-                <div className="text-base sm:text-lg font-bold text-secondary dark:text-white group-hover:text-primary transition-colors">
+                <div className="text-base sm:text-base font-semibold text-secondary dark:text-white group-hover:text-primary transition-colors">
                   info@onestepdigital.co
                 </div>
               </div>
@@ -112,7 +112,7 @@ export default function Contact() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">Xafiiska</div>
-                <div className="text-base sm:text-lg font-bold text-secondary dark:text-white">
+                <div className="text-base sm:text-base font-semibold text-secondary dark:text-white">
                   Muqdisho, Soomaaliya
                 </div>
               </div>
@@ -127,7 +127,7 @@ export default function Contact() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="lg:col-span-7 bg-white dark:bg-slate-900 p-8 sm:p-10 rounded-[28px] shadow-xl shadow-slate-900/5 border border-slate-200/90 dark:border-slate-800/90"
           >
-            <h3 className="text-2xl font-bold text-secondary dark:text-white mb-6">Noo soo dir fariin</h3>
+            <h3 className="text-xl font-semibold text-secondary dark:text-white mb-6">Noo soo dir fariin</h3>
 
             <AnimatePresence>
               {formStatus === "success" && (
