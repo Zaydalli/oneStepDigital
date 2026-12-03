@@ -11,7 +11,7 @@ import { MonthStrip, PACKAGES } from "@/components/Packages";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 const WA = `https://wa.me/252615894875?text=${encodeURIComponent("Salaan OneStep, waxaan rabaa inaan wax ka ogaado xirmooyinkiinna.")}`;
-const PROOF = ["Xirmooyin laga bilaabo $150", "Duubis goobta ah", "Warbixin bille ah"];
+const PROOF = ["Xirmooyin ku saleysan baahidaada", "Suuqgeyn casri ah", "Warbixin bille ah"];
 const BARS = [30, 42, 36, 55, 62, 74, 92];
 // What else every package includes, as one-word chips inside the chat reply.
 const EXTRAS = [
