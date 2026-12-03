@@ -49,7 +49,7 @@ export default function Hero() {
           <motion.div {...rise(0.15)} className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
             <a href={WA} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-wa px-6 py-3.5 text-[15px] font-bold text-wa-ink shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
-              <WhatsAppIcon size={19} /> Nala hadal WhatsApp-ka
+              <WhatsAppIcon size={19} /> Nagala hadal WhatsApp-ka
             </a>
             <a href="#pricing"
               className="inline-flex items-center justify-center gap-1.5 rounded-full px-6 py-3.5 text-[15px] font-semibold text-ink ring-1 ring-slate-200 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:text-white dark:ring-slate-700 dark:hover:bg-slate-900">
