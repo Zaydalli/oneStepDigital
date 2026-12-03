@@ -1,103 +1,134 @@
 "use client";
 
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+// Hero: what OneStep does in one line, and a picture of it built from the real offer:
+// a WhatsApp chat that turns into an order, the Duubis month (same tiles as the packages) and the Meta ads report.
+// No stock photos and no invented results.
+import type { ReactNode } from "react";
+import Image from "next/image";
+import { ArrowRight, BarChart3, Check, CheckCheck } from "lucide-react";
 import { motion } from "framer-motion";
+import { MonthStrip, PACKAGES } from "@/components/Packages";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+
+const WA = `https://wa.me/252615894875?text=${encodeURIComponent("Salaan OneStep, waxaan rabaa inaan wax ka ogaado xirmooyinkiinna.")}`;
+const PROOF = ["Xirmooyin laga bilaabo $150", "Duubis goobta ah", "Warbixin bille ah"];
+const BARS = [30, 42, 36, 55, 62, 74, 92];
+const duubis = PACKAGES.find(p => p.key === "duubis") ?? PACKAGES[0];
 
 export default function Hero() {
+  // Same props on server and client (reduced motion is handled by MotionConfig on the page).
+  const rise = (delay: number) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay } });
+
   return (
-    <section id="home" className="relative pt-24 sm:pt-28 pb-16 sm:pb-24 overflow-hidden bg-white dark:bg-slate-950">
-      {/* Dynamic Background Glows */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[420px] bg-gradient-to-b from-primary/15 via-accent/10 to-transparent rounded-full blur-[140px] pointer-events-none -z-10" />
-      <div className="absolute top-1/3 -left-48 w-96 h-96 bg-primary/10 rounded-full blur-[120px] pointer-events-none -z-10" />
-      <div className="absolute top-1/3 -right-48 w-96 h-96 bg-accent/10 rounded-full blur-[120px] pointer-events-none -z-10" />
+    <section id="home" className="relative overflow-hidden bg-white pb-14 pt-24 sm:pb-20 sm:pt-28 lg:pb-24 lg:pt-32 dark:bg-slate-950">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -z-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#2563EB]/10 blur-[120px] dark:bg-[#2563EB]/15" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:px-8">
+        <div>
+          <motion.p {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#0B1530] shadow-sm sm:text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2563EB] opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#2563EB]" />
+            </span>
+            Digital marketing studio · <span className="text-[#2563EB] dark:text-sky-300">Muqdisho</span>
+          </motion.p>
 
-      <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 text-center flex flex-col items-center z-10">
-        
-        {/* Eyebrow / Social Proof Pill */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-sm mb-6 sm:mb-8 backdrop-blur-sm"
-        >
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-          </span>
-          <span className="text-xs sm:text-sm font-semibold text-secondary dark:text-slate-200">
-            Digital Marketing Studio <span className="text-primary font-bold">Muqdisho</span>
-          </span>
-        </motion.div>
+          <motion.h1 {...rise(0.05)} className="mt-5 text-[1.9rem] font-extrabold leading-[1.04] tracking-tight text-[#0B1530] sm:text-5xl lg:text-[2.6rem] xl:text-[2.95rem] dark:text-white">
+            Jooji luminta macaamiisha.{" "}
+            <span className="block bg-gradient-to-r from-[#2563EB] to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Nidaami dalabaadkaaga.</span>
+          </motion.h1>
 
-        {/* Large Editorial Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-3xl sm:text-5xl md:text-6xl lg:text-[4.2rem] font-extrabold text-secondary dark:text-white tracking-tight leading-[1.12] mb-6 max-w-4xl"
-        >
-          Jooji Luminta Macaamiisha. <br className="hidden sm:inline" />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-cyan-500 dark:from-blue-400 dark:to-cyan-300">
-            Nidaami Dalabaadkaaga.
-          </span>
-        </motion.h1>
+          <motion.p {...rise(0.1)} className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+            Naqshado, muuqaallo iyo xayeysiis Meta oo macaamiil toos ugu keena WhatsApp-kaaga.
+          </motion.p>
 
-        {/* Supporting Short Paragraph */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-normal"
-        >
-          Macaamiishu ma sugaan adeeg gaabis ah. OneStep Digital waxay ganacsigaaga u dhisaysaa nidaam dijitaal ah oo dedejiya dalabaadka, yareeya khaladaadka, kana dhiga ganacsigaaga mid fudud oo xirfadaysan.
-        </motion.p>
+          <motion.div {...rise(0.15)} className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+            <a href={WA} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
+              <WhatsAppIcon size={19} /> Nala hadal WhatsApp-ka
+            </a>
+            <a href="#pricing"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full px-6 py-3.5 text-[15px] font-semibold text-[#0B1530] ring-1 ring-slate-200 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] dark:text-white dark:ring-slate-700 dark:hover:bg-slate-900">
+              Eeg xirmooyinka <ArrowRight size={16} />
+            </a>
+          </motion.div>
 
-        {/* CTA Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 mb-10 w-full sm:w-auto"
-        >
-          <a 
-            href="https://wa.me/252615894875" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-blue-700 text-white px-8 py-4 rounded-full font-bold text-base transition-all shadow-xl shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0"
-          >
-            <span>Dalbo Demo Toos Ah</span>
-            <ArrowRight size={18} />
-          </a>
-          <a 
-            href="#services" 
-            className="w-full sm:w-auto flex items-center justify-center bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-secondary dark:text-white px-8 py-4 rounded-full font-semibold text-base border border-slate-200 dark:border-slate-800 transition-all hover:-translate-y-0.5 active:translate-y-0 shadow-sm"
-          >
-            Eeg Adeegyadeena
-          </a>
-        </motion.div>
+          <motion.ul {...rise(0.2)} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
+            {PROOF.map(t => <li key={t} className="flex items-center gap-1.5"><Check size={15} strokeWidth={3} className="text-[#2563EB] dark:text-sky-300" />{t}</li>)}
+          </motion.ul>
+        </div>
 
-        {/* Quick Highlights Band */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400"
-        >
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={16} className="text-primary" />
-            <span>Setup Degdeg Ah</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={16} className="text-primary" />
-            <span>Naqshado & Muuqaallo</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={16} className="text-primary" />
-            <span>Taageero Joogto Ah</span>
-          </div>
-        </motion.div>
-
+        <HeroVisual />
       </div>
     </section>
+  );
+}
+
+/** The navy stage: phone chat, Meta ads card and the Duubis month card. Decorative, so hidden from screen readers. */
+function HeroVisual() {
+  const pop = (delay: number, y = 18) => ({ initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] as const } });
+  const card = "rounded-2xl bg-white p-3 text-[#0B1530] shadow-xl shadow-slate-900/15 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-700";
+  return (
+    <div aria-hidden="true" className="relative mx-auto h-[400px] w-full max-w-[400px] max-[379px]:h-[424px] sm:h-[430px] lg:h-[520px] lg:max-w-[460px]">
+      <div className="absolute inset-x-0 bottom-0 top-7 overflow-hidden rounded-[28px] bg-[#0B1530] ring-1 ring-white/10 lg:left-8 lg:top-10">
+        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#2563EB]/45 blur-3xl" />
+        <div className="absolute -bottom-28 -left-16 h-64 w-64 rounded-full bg-[#38BDF8]/20 blur-3xl" />
+        <div className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]" />
+        <motion.div {...pop(0.15, 40)} className="absolute left-5 top-8 w-[200px] max-[379px]:top-10 max-[379px]:w-[184px] sm:left-8 sm:w-[220px] lg:left-[14%] lg:top-10 lg:w-[248px]">
+          <PhoneChat />
+        </motion.div>
+      </div>
+
+      <motion.div {...pop(0.4)} className={`absolute right-0 top-0 w-[168px] max-[379px]:w-[148px] sm:w-[190px] lg:-right-3 lg:w-[176px] ${card}`}>
+        <p className="flex items-center gap-2 text-[13px] font-bold">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB]/10 text-[#2563EB] dark:text-sky-300"><BarChart3 size={15} /></span>
+          Xayeysiis Meta
+        </p>
+        <div className="mt-3 flex h-11 items-end gap-1">
+          {BARS.map((h, i) => <span key={i} style={{ height: `${h}%` }} className={`flex-1 rounded-[3px] ${i === BARS.length - 1 ? "bg-[#2563EB]" : "bg-[#2563EB]/20 dark:bg-sky-400/25"}`} />)}
+        </div>
+        <p className="mt-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">Warbixin bille ah</p>
+      </motion.div>
+
+      <motion.div {...pop(0.55)} className={`absolute -bottom-4 right-0 w-[196px] sm:-bottom-2 sm:w-[220px] lg:-bottom-3 lg:left-0 lg:right-auto lg:w-[248px] ${card}`}>
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Xirmada {duubis.name}</p>
+          <p className="font-display text-sm font-extrabold">${duubis.price}<span className="text-[10px] font-semibold text-slate-500"> / bishii</span></p>
+        </div>
+        {/* phones: tiles only, so the card stays clear of the chat */}
+        <div className="max-sm:[&>p]:hidden"><MonthStrip p={duubis} /></div>
+      </motion.div>
+    </div>
+  );
+}
+
+function PhoneChat() {
+  return (
+    <div className="rounded-[30px] bg-[#05091A] p-[7px] shadow-2xl shadow-black/40 ring-1 ring-white/15">
+      <div className="overflow-hidden rounded-[24px] bg-[#EEF2F7]">
+        <div className="flex items-center gap-2 bg-white px-3 pb-2 pt-4">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F4F7FD] ring-1 ring-slate-200">
+            <Image src="/logo.webp" alt="" width={18} height={18} />
+          </span>
+          <span className="leading-tight">
+            <b className="block text-[12px] text-[#0B1530]">OneStep Digital</b>
+            <span className="text-[10px] font-medium text-emerald-600">online</span>
+          </span>
+        </div>
+        <div className="space-y-1.5 px-2.5 pb-16 pt-3 text-[11px] leading-snug text-[#0B1530] lg:text-[12px]">
+          <Msg me>Salaan, xirmada Duubis maxaa ku jira?</Msg>
+          <Msg>6 naqshadood, 2 muuqaal la duubay iyo 1 booqasho duubis. <b>$225</b> bishii.</Msg>
+          <Msg me>Aan bilowno!</Msg>
+          <Msg className="hidden lg:block">Waa hagaag. Kooxda ayaa hadda kula soo xiriiraysa.</Msg>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Msg({ me, className = "", children }: { me?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <p className={`w-fit max-w-[86%] rounded-xl px-2.5 py-1.5 shadow-sm ${me ? "ml-auto rounded-br-sm bg-[#D9FDD3]" : "rounded-bl-sm bg-white"} ${className}`}>
+      {children}{me && <CheckCheck size={12} className="ml-1 inline align-[-2px] text-sky-500" />}
+    </p>
   );
 }

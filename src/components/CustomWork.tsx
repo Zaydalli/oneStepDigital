@@ -1,7 +1,7 @@
 "use client";
 
-// Work without a fixed price. "Hel qiimo" opens the assistant, which asks a few questions and
-// sends the brief to the team (Trello); the approved price comes back on WhatsApp.
+// Work without a fixed price, on the navy panel. "Hel qiimo" opens the assistant, which asks a few
+// questions and sends the brief to the team (Trello); the approved price comes back on WhatsApp.
 import { ArrowUpRight, Code2, MapPin, Palette, Clapperboard, Target } from "lucide-react";
 import { askAssistant } from "@/lib/ask";
 
@@ -15,31 +15,37 @@ const JOBS = [
 
 export default function CustomWork() {
   return (
-    <section id="custom" className="scroll-mt-24 bg-white py-20 lg:py-24 dark:bg-slate-950">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16 lg:px-8">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 className="text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-5xl dark:text-white">Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa.</h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-            Riix <b className="text-[#0B1530] dark:text-white">Hel qiimo</b>. Kaaliyaha ayaa ku weydiinaya dhowr su&apos;aalood, kooxduna qiimaha waxay kuu soo diraysaa WhatsApp-ka, inta badan isla maalinta.
-          </p>
+    <section id="custom" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        {/* overflow-clip (not hidden) keeps the sticky heading working on laptops */}
+        <div className="relative overflow-clip rounded-[28px] bg-gradient-to-br from-[#0B1530] via-[#0B1530] to-[#132a5e] p-6 text-white shadow-2xl shadow-slate-900/20 ring-1 ring-white/10 sm:rounded-[32px] sm:p-10 lg:p-14">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#2563EB]/25 blur-[100px]" />
+          <div className="relative grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h2 className="text-[1.85rem] font-extrabold leading-[1.05] tracking-tight sm:text-[2.6rem] lg:text-5xl">Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa.</h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
+                Riix <b className="text-white">Hel qiimo</b>, ka jawaab dhowr su&apos;aalood, qiimahana WhatsApp-ka ayaan kuugu soo diraynaa.
+              </p>
+            </div>
+            <ul className="divide-y divide-white/10 border-y border-white/10">
+              {JOBS.map(({ Icon, title, desc, ask }) => (
+                <li key={title} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:gap-6 sm:py-6">
+                  <div className="flex flex-1 gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#38BDF8]"><Icon size={22} /></span>
+                    <div>
+                      <h3 className="font-display text-lg font-bold sm:text-xl">{title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-300">{desc}</p>
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => askAssistant(ask)}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-[#0B1530] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:self-center">
+                    Hel qiimo <ArrowUpRight size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <ul className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-          {JOBS.map(({ Icon, title, desc, ask }) => (
-            <li key={title} className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:gap-6">
-              <div className="flex flex-1 gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F4F7FD] text-[#2563EB] dark:bg-slate-900 dark:text-sky-300"><Icon size={22} /></span>
-                <div>
-                  <h3 className="font-display text-xl font-bold text-[#0B1530] dark:text-white">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
-                </div>
-              </div>
-              <button type="button" onClick={() => askAssistant(ask)}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-[#0B1530] px-5 py-2.5 text-sm font-semibold text-[#0B1530] transition hover:bg-[#0B1530] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:self-center dark:border-slate-200 dark:text-slate-100 dark:hover:bg-slate-100 dark:hover:text-[#0B1530]">
-                Hel qiimo <ArrowUpRight size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

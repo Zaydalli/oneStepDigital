@@ -1,103 +1,77 @@
 "use client";
 
+// Problem and solution in two short cards: today (scattered chats) and with OneStep (a monthly system).
+// Each card opens with a small drawing of that state instead of a paragraph.
+import { ArrowDown, ArrowRight, Check, CheckCheck, X } from "lucide-react";
 import { motion } from "framer-motion";
-import { AlertTriangle, CheckCircle, ArrowDown, Sparkles } from "lucide-react";
+import { MonthStrip, PACKAGES } from "@/components/Packages";
+
+const BEFORE = ["Dalabaad ku dhex luma fariimaha WhatsApp-ka", "Jawaab gaabis ah, macaamiishuna way tagaan", "Bog aan si joogto ah loo cusboonaysiin"];
+const AFTER = ["Naqshado iyo muuqaallo bil kasta", "Xayeysiis Meta oo la maamulo", "Macaamiil toos u yimaada WhatsApp-kaaga"];
+const duubis = PACKAGES.find(p => p.key === "duubis") ?? PACKAGES[0];
 
 export default function About() {
+  const show = (delay: number) => ({ initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.45, delay } });
+
   return (
-    <section id="about" className="py-20 lg:py-24 bg-white dark:bg-slate-950 relative overflow-hidden">
-      {/* Decorative Glows */}
-      <div className="absolute top-1/2 left-0 w-96 h-96 bg-primary/5 rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-[130px] pointer-events-none" />
+    <section id="about" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-sky-300">Dhibaatada &amp; xalka</p>
+        <h2 className="mt-2 max-w-3xl text-[1.85rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-[2.6rem] lg:text-5xl dark:text-white">
+          Ganacsigu uma baahna mashquul. Wuxuu u baahan yahay <span className="text-[#2563EB] dark:text-sky-300">nidaam</span>.
+        </h2>
 
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 text-sky-600 dark:text-cyan-300 font-semibold text-xs sm:text-sm mb-4 border border-accent/20">
-            <Sparkles size={14} />
-            <span>Dhibaatada & Xalka</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-secondary dark:text-white tracking-tight leading-[1.18]">
-            Ganacsiyada Casriga Ah Uma Baahna Mashquul, Waxay U Baahan Yihiin <span className="text-primary">Nidaam</span>
-          </h2>
-        </div>
-
-        {/* Visual Storytelling: Problem vs Solution Grid */}
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 mb-12 sm:mb-16">
-          
-          {/* 01: The Problem Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="p-8 sm:p-10 rounded-[28px] bg-red-50/50 dark:bg-slate-900/80 border border-red-200/60 dark:border-red-900/30 flex flex-col justify-between"
-          >
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 font-bold text-xs uppercase tracking-wider mb-6">
-                <AlertTriangle size={14} />
-                <span>Dhibaatada Taagan</span>
-              </div>
-              <h3 className="text-2xl font-bold text-secondary dark:text-white mb-4 leading-snug">
-                Ku Tiirsanaanta Fariimo Is Dhex Yaacsan & Gaabis
-              </h3>
-              <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                Muqdisho waa suuq si degdeg ah u kobcaya, halkaas oo xawaaruhu go’aamiyo guusha ganacsiga. Ku tiirsanaanta fariimaha WhatsApp-ka ee gacanta lagu maareeyo ama meelaha aan nidaamsanayn waxay keentaa dalabaad luma, macaamiil ka carara gaabiska, iyo dakhli lumay.
-              </p>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-red-200/50 dark:border-red-900/30 flex items-center gap-3 text-sm font-semibold text-red-600 dark:text-red-400">
-              <span>Khaladaad badan & macaamiil lumin</span>
-            </div>
+        <div className="mt-8 grid items-stretch gap-3 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
+          <motion.div {...show(0)} className="rounded-[22px] bg-slate-50 p-6 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+            <ScatteredChats />
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Hadda</p>
+            <ul className="mt-2 space-y-2">
+              {BEFORE.map(t => <li key={t} className="flex items-start gap-2 text-[15px] font-medium text-[#0B1530] dark:text-slate-200">
+                <X size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-red-500" />{t}</li>)}
+            </ul>
           </motion.div>
 
-          {/* 02: The Solution Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="p-8 sm:p-10 rounded-[28px] bg-blue-50/50 dark:bg-slate-900/80 border border-blue-200/60 dark:border-blue-900/30 flex flex-col justify-between"
-          >
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-primary dark:text-blue-400 font-bold text-xs uppercase tracking-wider mb-6">
-                <CheckCircle size={14} />
-                <span>Xalka OneStep Digital</span>
-              </div>
-              <h3 className="text-2xl font-bold text-secondary dark:text-white mb-4 leading-snug">
-                Nidaam Isku Xiran: Social Media, Xayeysiis & WhatsApp
-              </h3>
-              <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                OneStep waxay kuu samaysaa naqshado iyo muuqaallo xirfad leh, waxayna kuu maamushaa baraha bulshada iyo xayeysiisyada si macaamiishu toos kuugala soo xiriiraan WhatsApp.
-              </p>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-blue-200/50 dark:border-blue-900/30 flex items-center gap-3 text-sm font-semibold text-primary dark:text-blue-400">
-              <span>Adeeg degdeg ah & xirfad sare</span>
-            </div>
-          </motion.div>
-
-        </div>
-
-        {/* Highlighted Mission Quote */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="p-8 sm:p-10 rounded-[28px] bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center relative max-w-4xl mx-auto shadow-sm"
-        >
-          <div className="text-3xl font-serif text-primary/30 dark:text-primary/40 leading-none mb-2">&ldquo;</div>
-          <p className="text-lg sm:text-xl md:text-2xl font-medium text-secondary dark:text-white leading-snug mb-3">
-            Hadafkeenna waa inaan nidaam u beddelno mashquulkaaga, si adiguna aad diiradda u saarto kobcinta ganacsigaaga.
-          </p>
-          <div className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-400">
-            OneStep Digital | Halbeegga Casriyeynta
+          <div aria-hidden="true" className="flex items-center justify-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFD43B] text-[#0B1530] shadow-sm">
+              <ArrowDown size={18} strokeWidth={2.6} className="lg:hidden" /><ArrowRight size={18} strokeWidth={2.6} className="hidden lg:block" />
+            </span>
           </div>
-        </motion.div>
 
+          <motion.div {...show(0.12)} className="rounded-[22px] bg-[#0B1530] p-6 text-white shadow-xl shadow-slate-900/15 dark:ring-1 dark:ring-slate-700">
+            <OrderedMonth />
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-[#38BDF8]">OneStep kadib</p>
+            <ul className="mt-2 space-y-2">
+              {AFTER.map(t => <li key={t} className="flex items-start gap-2 text-[15px] font-medium">
+                <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-[#38BDF8]" />{t}</li>)}
+            </ul>
+          </motion.div>
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Today: chat bubbles piling up, with an unread count. */
+function ScatteredChats() {
+  const lines = (w: string) => <><span className={`block h-1.5 ${w} rounded-full bg-slate-300 dark:bg-slate-600`} /><span className="mt-1 block h-1.5 w-2/3 rounded-full bg-slate-200 dark:bg-slate-700" /></>;
+  return (
+    <div aria-hidden="true" className="relative h-24">
+      <span className="absolute left-1 top-2 w-36 -rotate-6 rounded-2xl rounded-bl-sm bg-white p-2.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">{lines("w-24")}</span>
+      <span className="absolute left-24 top-9 w-32 rotate-3 rounded-2xl rounded-br-sm bg-[#D9FDD3] p-2.5 shadow-sm dark:bg-emerald-900/60">{lines("w-20")}</span>
+      <span className="absolute left-6 top-[3.75rem] w-40 -rotate-2 rounded-2xl rounded-bl-sm bg-white p-2.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">{lines("w-28")}</span>
+      <span className="absolute left-[11.5rem] top-0 flex h-7 min-w-7 items-center justify-center rounded-full bg-red-500 px-2 text-xs font-bold text-white shadow">23</span>
+    </div>
+  );
+}
+
+/** With OneStep: the month laid out, and an order arriving on WhatsApp. */
+function OrderedMonth() {
+  return (
+    <div aria-hidden="true" className="flex h-24 flex-col justify-between">
+      <div className="[&_p]:hidden"><MonthStrip p={duubis} /></div>
+      <span className="inline-flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1530]">
+        Dalab cusub ayaa yimid <CheckCheck size={14} className="text-sky-500" />
+      </span>
+    </div>
   );
 }
