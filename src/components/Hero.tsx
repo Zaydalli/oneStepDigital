@@ -32,7 +32,7 @@ export default function Hero() {
             Digital marketing studio · <span className="text-[#2563EB] dark:text-sky-300">Muqdisho</span>
           </motion.p>
 
-          <motion.h1 {...rise(0.05)} className="mt-5 text-[1.9rem] font-extrabold leading-[1.04] tracking-tight text-[#0B1530] sm:text-5xl lg:text-[2.6rem] xl:text-[2.95rem] dark:text-white">
+          <motion.h1 {...rise(0.05)} className="mt-5 text-[1.75rem] font-bold leading-[1.08] tracking-tight text-[#0B1530] sm:text-[2.6rem] lg:text-[2.4rem] xl:text-[2.75rem] dark:text-white">
             Jooji luminta macaamiisha.{" "}
             <span className="block bg-gradient-to-r from-[#2563EB] to-[#06B6D4] bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-300">Nidaami dalabaadkaaga.</span>
           </motion.h1>
@@ -92,7 +92,7 @@ function HeroVisual() {
       <motion.div {...pop(0.55)} className={`absolute -bottom-4 right-0 w-[196px] sm:-bottom-2 sm:w-[220px] lg:-bottom-3 lg:left-0 lg:right-auto lg:w-[248px] ${card}`}>
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Xirmada {duubis.name}</p>
-          <p className="font-display text-sm font-extrabold">${duubis.price}<span className="text-[10px] font-semibold text-slate-500"> / bishii</span></p>
+          <p className="font-display text-sm font-bold">${duubis.price}<span className="text-[10px] font-semibold text-slate-500"> / bishii</span></p>
         </div>
         {/* phones: tiles only, so the card stays clear of the chat */}
         <div className="max-sm:[&>p]:hidden"><MonthStrip p={duubis} /></div>

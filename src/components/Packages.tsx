@@ -57,10 +57,10 @@ function PackageCard({ p, sticker = true }: { p: Pkg; sticker?: boolean }) {
   return (
     <article className={`relative flex h-full flex-col rounded-[22px] p-6 ${dark ? "bg-[#0B1530] text-white shadow-xl shadow-slate-900/20 dark:ring-1 dark:ring-slate-700" : "bg-white text-[#0B1530] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-white dark:ring-slate-800"}`}>
       {dark && sticker && <span className="absolute -top-3 left-6 -rotate-2 rounded-sm bg-[#FFD43B] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0B1530] shadow-sm">Lagu taliyay</span>}
-      <h3 className="font-display text-2xl font-extrabold">{p.name}</h3>
+      <h3 className="font-display text-xl font-bold">{p.name}</h3>
       <p className={`text-sm ${dark ? "text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>{p.tag}</p>
       <p className="font-display mt-4 flex items-baseline gap-1.5">
-        <span className="text-5xl font-extrabold tabular-nums tracking-tight">${p.price}</span>
+        <span className="text-[2.6rem] font-bold tabular-nums tracking-tight">${p.price}</span>
         <span className={`text-sm font-semibold ${dark ? "text-slate-300" : "text-slate-500"}`}>/ bishii</span>
       </p>
       <div className={`mt-5 rounded-xl p-3 ${dark ? "bg-white/5" : "bg-[#F4F7FD] dark:bg-slate-800/60"}`}>
@@ -100,7 +100,7 @@ export default function Packages() {
     <section id="services" className="scroll-mt-24 bg-[#F4F7FD] py-16 lg:py-24 dark:bg-slate-900/40">
       <div id="pricing" className="mx-auto max-w-6xl scroll-mt-24 px-5 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-[1.85rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-[2.6rem] lg:text-5xl dark:text-white">Xirmooyinka bishii</h2>
+          <h2 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight text-[#0B1530] sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">Xirmooyinka bishii</h2>
           <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">Dooro xirmada ku habboon ganacsigaaga. Mid kasta waxaa ku jira $50 xayeysiis Meta ah iyo warbixin bille ah.</p>
         </div>
 
@@ -118,7 +118,7 @@ export default function Packages() {
                     className="absolute inset-0 rounded-xl bg-[#0B1530] dark:bg-white" />}
                   {p.recommended && <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 -rotate-2 whitespace-nowrap rounded-sm bg-[#FFD43B] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[#0B1530] shadow-sm">Lagu taliyay</span>}
                   <span className={`relative block text-[13px] font-semibold leading-tight ${on ? "" : "text-slate-500 dark:text-slate-400"}`}>{p.name}</span>
-                  <span className="font-display relative mt-1 block text-[1.4rem] font-extrabold leading-none tabular-nums">${p.price}</span>
+                  <span className="font-display relative mt-1 block text-[1.25rem] font-bold leading-none tabular-nums">${p.price}</span>
                 </button>
               );
             })}

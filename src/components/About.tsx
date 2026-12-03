@@ -17,7 +17,7 @@ export default function About() {
     <section id="about" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-sky-300">Dhibaatada &amp; xalka</p>
-        <h2 className="mt-2 max-w-3xl text-[1.85rem] font-extrabold leading-[1.05] tracking-tight text-[#0B1530] sm:text-[2.6rem] lg:text-5xl dark:text-white">
+        <h2 className="mt-2 max-w-3xl text-[1.6rem] font-bold leading-[1.1] tracking-tight text-[#0B1530] sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
           Ganacsigu uma baahna mashquul. Wuxuu u baahan yahay <span className="text-[#2563EB] dark:text-sky-300">nidaam</span>.
         </h2>
 

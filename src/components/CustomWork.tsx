@@ -22,7 +22,7 @@ export default function CustomWork() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#2563EB]/25 blur-[100px]" />
           <div className="relative grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <h2 className="text-[1.85rem] font-extrabold leading-[1.05] tracking-tight sm:text-[2.6rem] lg:text-5xl">Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa.</h2>
+              <h2 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight sm:text-[2.1rem] lg:text-[2.6rem]">Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa.</h2>
               <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
                 Riix <b className="text-white">Hel qiimo</b>, ka jawaab dhowr su&apos;aalood, qiimahana WhatsApp-ka ayaan kuugu soo diraynaa.
               </p>
@@ -33,7 +33,7 @@ export default function CustomWork() {
                   <div className="flex flex-1 gap-4">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#38BDF8]"><Icon size={22} /></span>
                     <div>
-                      <h3 className="font-display text-lg font-bold sm:text-xl">{title}</h3>
+                      <h3 className="text-base font-semibold sm:text-[17px]">{title}</h3>
                       <p className="mt-1 text-sm leading-relaxed text-slate-300">{desc}</p>
                     </div>
                   </div>
