@@ -215,4 +215,28 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.equal(db.prepare("SELECT results FROM ads_daily WHERE campaign_id='pl2'").get().results, 21);
 }
 
-console.log('Ads: 16 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');
+// 17. quick sync: 2 days, POST + API key, at most once per 5 minutes; hourly cron
+{
+  db.exec("DELETE FROM ads_runs");
+  let ranges = [];
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (u.pathname.endsWith('/insights')) { ranges.push(JSON.parse(u.searchParams.get('time_range'))); return Response.json({ data: [] }); }
+    return Response.json({ data: [], name: 'X' }); };
+  const e = { ...env, ADS_API_KEY: 'g'.repeat(24), META_AD_ACCOUNTS: '3033545023656925' };
+  const call = (m, k) => w.fetch(new Request('https://x.test/ads/api/sync', { method: m, headers: { 'X-API-Key': k } }), e, {});
+  assert.equal((await call('POST', 'bad'.repeat(8))).status, 401);
+  assert.equal((await call('GET', 'g'.repeat(24))).status, 405);
+  const r1 = await call('POST', 'g'.repeat(24)); assert.equal(r1.status, 200); assert.equal((await r1.json()).synced, true);
+  assert.equal(ranges.length, 1); assert.equal(ranges[0].until, today); assert.equal(ranges[0].since, yday);
+  const r2 = await call('POST', 'g'.repeat(24)); assert.equal(r2.status, 429); assert.ok((await r2.json()).wait_seconds > 0);
+  assert.equal(ranges.length, 1);
+  // hourly: :00 (not 03:00 UTC) runs quick sync, :05 does not
+  db.exec("DELETE FROM ads_runs"); ranges = []; const waits = [];
+  const ctx = { waitUntil: p => waits.push(p) };
+  await w.scheduled({ cron: '*/5 * * * *', scheduledTime: Date.UTC(2026, 11, 4, 9, 5) }, e, ctx); await Promise.all(waits);
+  assert.equal(ranges.length, 0);
+  await w.scheduled({ cron: '*/5 * * * *', scheduledTime: Date.UTC(2026, 11, 4, 10, 0) }, e, ctx); await Promise.all(waits);
+  assert.equal(ranges.length, 1);
+}
+
+console.log('Ads: 17 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');

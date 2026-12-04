@@ -43,3 +43,27 @@ export async function getAdsReport(q: { from?: string; to?: string; campaign?: s
     return { ok: false, error: "Worker-ka lama gaarin. Dib isku day." };
   }
 }
+
+/** Ask the Worker to re-read today + yesterday from Meta (the Worker allows one sync per 5 minutes). */
+export async function syncAdsNow(): Promise<{ ok: boolean; message: string }> {
+  const key = (process.env.ADS_API_KEY || "").trim();
+  if (key.length < 16) return { ok: false, message: "ADS_API_KEY lama dejin." };
+  let url: URL;
+  try { url = new URL(process.env.ADS_API_URL || DEFAULT_URL); } catch { return { ok: false, message: "ADS_API_URL ma saxna." }; }
+  url.pathname = url.pathname.replace(/\/report$/, "/sync");
+  url.search = "";
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "X-API-Key": key }, cache: "no-store", signal: AbortSignal.timeout(25000) });
+    const j = await r.json().catch(() => ({})) as { synced?: boolean; wait_seconds?: number; results?: { error: string | null }[] };
+    if (r.status === 429 && j.wait_seconds) {
+      const m = Math.ceil(j.wait_seconds / 60);
+      return { ok: false, message: `Hadda ayaa la cusboonaysiiyay. Isku day ${m} daqiiqo kadib.` };
+    }
+    if (r.status === 404) return { ok: false, message: "Worker-ka weli lama deploy gareyn (Cloudflare)." };
+    if (!r.ok) return { ok: false, message: `Worker-ka wuu diiday (${r.status}).` };
+    const bad = (j.results || []).filter(x => x.error).length;
+    return bad ? { ok: false, message: `${bad} account ayaa khalad ka dhacay. Isku day mar kale.` } : { ok: true, message: "La cusboonaysiiyay ✓" };
+  } catch {
+    return { ok: false, message: "Worker-ka lama gaarin. Dib isku day." };
+  }
+}

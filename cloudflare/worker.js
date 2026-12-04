@@ -1,4 +1,4 @@
-import { handleAds, syncAds, dailyReport } from "./ads.js";
+import { handleAds, syncAds, dailyReport, quickSync } from "./ads.js";
 import { handleMcp } from "./mcp.js";
 import { syncTrelloMonth, syncTrelloMonthly } from "./trello-ads.js";
 import { handleWhatsApp, waCleanup, sendApprovedQuotes, parseReply, createQuoteCard, normalizePhone, webInbox, ensureTables } from "./whatsapp.js";
@@ -128,7 +128,12 @@ export default {
   return json({reply:answer,mode,storage,quote});
  },
  async scheduled(event,env,ctx){
-  if(event.cron==="*/5 * * * *"){ctx.waitUntil(sendApprovedQuotes(env).catch(e=>console.warn("quotes_exception",String(e).slice(0,300))));return;}
+  if(event.cron==="*/5 * * * *"){
+   ctx.waitUntil(sendApprovedQuotes(env).catch(e=>console.warn("quotes_exception",String(e).slice(0,300))));
+   // Every hour on the hour: refresh today + yesterday (the 03:00 UTC run already does the full 30 days).
+   const t=new Date(event.scheduledTime||Date.now());
+   if(t.getUTCMinutes()===0&&t.getUTCHours()!==3)ctx.waitUntil(quickSync(env).catch(e=>console.warn("ads_hourly_exception",String(e).slice(0,300))));
+   return;}
   ctx.waitUntil(syncAds(env).then(()=>dailyReport(env)).then(()=>syncTrelloMonthly(env)).catch(e=>console.warn("ads_exception",String(e).slice(0,300))));
   ctx.waitUntil(env.DB.batch([
   env.DB.prepare("DELETE FROM messages WHERE created_at < ?").bind(Date.now()-30*86400000),

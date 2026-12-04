@@ -156,6 +156,16 @@ export async function syncAds(env, days = DAYS) {
   return results;
 }
 
+export const QUICK_SYNC_GAP_MS = 5 * 60 * 1000;
+/** Today + yesterday only (light; used hourly and by the dashboard button). At most once per 5 minutes. */
+export async function quickSync(env, now = Date.now()) {
+  await env.DB.prepare(RUNS).run();
+  const last = (await env.DB.prepare("SELECT MAX(at) AS at FROM ads_runs WHERE ok = 1").first())?.at || 0;
+  if (now - last < QUICK_SYNC_GAP_MS) return { synced: false, wait_seconds: Math.ceil((QUICK_SYNC_GAP_MS - (now - last)) / 1000), last_sync: new Date(last).toISOString() };
+  const results = await syncAds(env, 2);
+  return { synced: true, results, last_sync: new Date(Date.now()).toISOString() };
+}
+
 /** Totals per campaign for a date range (default: last 30 days). */
 export async function adsReport(env, from, to, account = "", campaign = "") {
   await env.DB.batch([env.DB.prepare(TABLE), env.DB.prepare(RUNS), env.DB.prepare(ACCTS)]);
@@ -471,6 +481,15 @@ export async function handleAds(req, env) {
     if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
     try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account"), url.searchParams.get("campaign")), { headers: { "Cache-Control": "no-store" } }); }
     catch (e) { console.warn("ads_api_error", redact(e.message || e)); return Response.json({ error: "Report unavailable" }, { status: 500 }); }
+  }
+  if (url.pathname === "/ads/api/sync") { // admin dashboard "Cusboonaysii hadda": POST, header X-API-Key = ADS_API_KEY
+    const want = String(env.ADS_API_KEY || "").trim(), got = String(req.headers.get("X-API-Key") || "").trim();
+    if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (req.method !== "POST") return Response.json({ error: "Use POST" }, { status: 405 });
+    try {
+      const r = await quickSync(env);
+      return Response.json(r, { status: r.wait_seconds ? 429 : 200, headers: { "Cache-Control": "no-store" } });
+    } catch (e) { console.warn("ads_quick_sync_error", redact(e.message || e)); return Response.json({ error: "Sync failed" }, { status: 500 }); }
   }
   const key = url.searchParams.get("key") || "";
   const want = String(env.ADS_REPORT_KEY || "").trim();
