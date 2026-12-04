@@ -192,4 +192,27 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.deepEqual(rows, [{ date: d2, result_type: 'messages', results: 1 }, { date: yday, result_type: 'messages', results: 0 }]);
 }
 
-console.log('Ads: 15 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');
+// 16. ad set optimization goal decides the result type (PAGE_LIKES campaign with 1 stray message stays page likes)
+{
+  const M = 'onsite_conversion.messaging_conversation_started_7d';
+  const row = (id, obj, acts) => ({ campaign_id: id, campaign_name: id, objective: obj, spend: '1', impressions: '900', reach: '800', clicks: '40', inline_link_clicks: '0', actions: acts, account_currency: 'USD', date_start: yday });
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (u.pathname.endsWith('/adsets')) return Response.json({ data: [{ campaign_id: 'pl1', optimization_goal: 'PAGE_LIKES' }, { campaign_id: 'pe1', optimization_goal: 'POST_ENGAGEMENT' }] });
+    if (!u.pathname.endsWith('/insights')) return Response.json({ name: 'Sayid' });
+    return Response.json({ data: [row('pl1', 'OUTCOME_ENGAGEMENT', [{ action_type: M, value: '1' }, { action_type: 'like', value: '159' }]),
+      row('pe1', 'OUTCOME_ENGAGEMENT', [{ action_type: M, value: '2' }, { action_type: 'post_engagement', value: '700' }]),
+      row('pl2', 'PAGE_LIKES', [{ action_type: M, value: '1' }, { action_type: 'like', value: '20' }])] }); };
+  await syncAds({ ...env, META_AD_ACCOUNTS: '3033545023656925' });
+  const got = Object.fromEntries(db.prepare("SELECT campaign_id, result_type, results FROM ads_daily WHERE campaign_id IN ('pl1','pe1','pl2')").all().map(r => [r.campaign_id, `${r.result_type}:${r.results}`]));
+  assert.deepEqual(got, { pl1: 'page_likes:159', pe1: 'engagement:700', pl2: 'page_likes:20' });
+  // ad sets call fails → still syncs, falls back to the objective
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (u.pathname.endsWith('/adsets')) return Response.json({ error: { message: 'nope' } }, { status: 400 });
+    if (!u.pathname.endsWith('/insights')) return Response.json({ name: 'Sayid' });
+    return Response.json({ data: [row('pl2', 'PAGE_LIKES', [{ action_type: M, value: '1' }, { action_type: 'like', value: '21' }])] }); };
+  const r = await syncAds({ ...env, META_AD_ACCOUNTS: '3033545023656925' });
+  assert.equal(r[0].error, null);
+  assert.equal(db.prepare("SELECT results FROM ads_daily WHERE campaign_id='pl2'").get().results, 21);
+}
+
+console.log('Ads: 16 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');
