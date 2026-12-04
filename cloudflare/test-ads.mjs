@@ -179,4 +179,17 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.match(html, /🎯 Wadahadal \(messages\)/); assert.match(html, /\$1\.58/); assert.match(html, /Soo koobid/);
 }
 
-console.log('Ads: 14 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');
+// 15. one result type per campaign: days without messages must not switch to post engagement
+{
+  const M = 'onsite_conversion.messaging_conversation_started_7d';
+  const day = (date, acts) => ({ campaign_id: 'eng1', campaign_name: 'Post: Agab Caafimaad', objective: 'OUTCOME_ENGAGEMENT', spend: '2', impressions: '9000', reach: '8000', clicks: '80', inline_link_clicks: '20', actions: acts, account_currency: 'USD', date_start: date });
+  const d2 = new Date(Date.parse(yday) - 86400000).toISOString().slice(0, 10);
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (!u.pathname.endsWith('/insights')) return Response.json({ name: 'Abas' });
+    return Response.json({ data: [day(d2, [{ action_type: M, value: '1' }, { action_type: 'post_engagement', value: '5' }]), day(yday, [{ action_type: 'post_engagement', value: '3683' }])] }); };
+  await syncAds({ ...env, META_AD_ACCOUNTS: '3033545023656925' });
+  const rows = db.prepare("SELECT date, result_type, results FROM ads_daily WHERE campaign_id='eng1' ORDER BY date").all().map(r => ({ ...r }));
+  assert.deepEqual(rows, [{ date: d2, result_type: 'messages', results: 1 }, { date: yday, result_type: 'messages', results: 0 }]);
+}
+
+console.log('Ads: 15 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');
