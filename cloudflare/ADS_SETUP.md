@@ -45,3 +45,15 @@ The secret is in the URL: anyone with the full URL can read the report. To revok
 
 ## Monthly Trello cards (for ChatGPT's Trello connector)
 In `TRELLO_REPORT_LIST_ID` the bot keeps: **📘 Qaabka Warbixinta** (report guide), **🗂 <Month> · Dhammaan koontooyinka** (month overview) and **📈 <Month> · <campaign>** (one per campaign, KPIs + daily table + data block). Updated every morning in place; last month is finalised during the first 3 days. Build a month now: `/ads/trello?key=ADS_REPORT_KEY&month=2026-11`.
+
+## Admin dashboard — onestepdigital.co/admin
+Same data as Claude and ChatGPT (Worker `/ads/api/report` → D1), behind a password; no daily link.
+Vercel → Project → Settings → Environment Variables (Production), then **Redeploy**:
+| Name | Value |
+|---|---|
+| `ADMIN_PASSWORD` | Login password, 16+ characters |
+| `ADMIN_SESSION_SECRET` | Random text, 32+ characters (change it to log everyone out) |
+| `ADS_API_KEY` | The same value as the Worker's `ADS_API_KEY` secret (the ChatGPT one) |
+| `ADMIN_CLIENTS` | Optional, client buttons: `Binu Khalifa,Deegan,Tigaadsan` |
+
+Login lasts 14 days. **Koobiyee codsiga Claude** copies a request for the current client and dates to paste into Claude (OneStep Ads connector).
