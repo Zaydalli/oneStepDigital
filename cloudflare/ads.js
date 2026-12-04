@@ -37,8 +37,15 @@ export function pickResult(objective, actions, linkClicks, reach) {
     : /APP/.test(o) ? ["app_installs", "link_clicks"]
     : /VIDEO/.test(o) ? ["video_views", "engagement"]
     : /AWARENESS|REACH|BRAND/.test(o) ? ["reach"] : ["messages", "purchases", "leads", "link_clicks"];
-  for (const t of order) { const n = t === "reach" ? (parseInt(reach) || 0) : t === "link_clicks" ? (get(t) || parseInt(linkClicks) || 0) : get(t); if (n) return { type: t, n }; }
+  for (const t of order) { const n = countResult(t, actions, linkClicks, reach); if (n) return { type: t, n }; }
   return { type: order[0], n: 0 };
+}
+/** How many results of one type a row has (same rules as pickResult). */
+export function countResult(type, actions, linkClicks, reach) {
+  if (type === "reach") return parseInt(reach) || 0;
+  const a = {}; for (const x of actions || []) a[x.action_type] = (a[x.action_type] || 0) + (parseInt(x.value) || 0);
+  let n = 0; for (const k of ACTION[type] || []) if (a[k]) { n = a[k]; break; }
+  return type === "link_clicks" ? (n || parseInt(linkClicks) || 0) : n;
 }
 export const resultLabel = t => RESULT_LABEL[t] || t || "Natiijo";
 const ymd = ms => new Date(ms).toISOString().slice(0, 10);
@@ -84,8 +91,15 @@ export async function syncAccount(env, accountId, now = Date.now(), days = DAYS)
   } catch {}
   const data = await graphAll(env, u.toString());
   const at = Date.now();
-  const stmts = data.filter(d => d.campaign_id && d.date_start).map(d => {
-    const r = pickResult(d.objective, d.actions, d.inline_link_clicks, d.reach);
+  const rowsIn = data.filter(d => d.campaign_id && d.date_start);
+  // One result type per campaign, chosen from all fetched days together. Picking per day mixed types
+  // (e.g. 1 message on one day, 3,000 post engagements the next) and summed them under one label.
+  const typeOf = {};
+  for (const d of rowsIn) { const t = typeOf[d.campaign_id] ||= { objective: d.objective, actions: [], link: 0, reach: 0 };
+    t.actions.push(...(d.actions || [])); t.link += parseInt(d.inline_link_clicks) || 0; t.reach += parseInt(d.reach) || 0; }
+  for (const id in typeOf) { const t = typeOf[id]; typeOf[id] = pickResult(t.objective, t.actions, t.link, t.reach).type; }
+  const stmts = rowsIn.map(d => {
+    const type = typeOf[d.campaign_id], r = { type, n: countResult(type, d.actions, d.inline_link_clicks, d.reach) };
     const keep = {}; for (const x of d.actions || []) if (Object.values(ACTION).flat().includes(x.action_type)) keep[x.action_type] = parseInt(x.value) || 0;
     return env.DB.prepare(
     `INSERT INTO ads_daily (account_id,campaign_id,date,campaign_name,currency,spend_cents,impressions,reach,clicks,partial,fetched_at,objective,link_clicks,result_type,results,actions)
