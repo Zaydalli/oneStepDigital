@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { CalendarDays, DollarSign, Eye, LogOut, MousePointerClick, Percent, RefreshCw, Target, TriangleAlert } from "lucide-react";
+import { CalendarDays, DollarSign, Eye, LogOut, MousePointerClick, Percent, Target, TriangleAlert } from "lucide-react";
 import { isAdmin } from "@/lib/admin-auth";
 import { cleanDate, getAdsReport, type AdsReport } from "@/lib/admin-ads";
 import { logout } from "./actions";
 import CopyPrompt from "./CopyPrompt";
+import RefreshButton from "./RefreshButton";
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +85,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <h1 className="text-2xl font-bold sm:text-3xl">{campaign || "Dhammaan macaamiisha"}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-white/75">
             <span className="flex items-center gap-1"><CalendarDays className="h-4 w-4" />{from === to ? pretty(from) : `${pretty(from)} – ${pretty(to)}`}</span>
-            {sync && <span className="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5"><RefreshCw className="h-3.5 w-3.5" />Sync {sync}</span>}
+            <RefreshButton label={sync ? `Sync ${sync} · Cusboonaysii` : "Cusboonaysii hadda"} />
           </div>
         </div>
       </header>
@@ -124,7 +125,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           </div>
           <CopyPrompt text={prompt} />
         </section>
-        <p className="text-center text-xs text-slate-500">Maanta tirooyinkeedu wali waa la xisaabinayaa. Xogtan waa isla tan Claude iyo ChatGPT ay akhriyaan.</p>
+        <p className="text-center text-xs text-slate-500">Xogta waxaa la cusboonaysiiyaa saacad kasta (Meta wuxuu soo daahiyaa ilaa saacad). Maanta wali waa la xisaabinayaa. Xogtan waa isla tan Claude iyo ChatGPT ay akhriyaan.</p>
       </div>
     </main>
   );

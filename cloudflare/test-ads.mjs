@@ -192,4 +192,51 @@ assert.doesNotMatch(await (await get(`/ads/report?key=${env.ADS_REPORT_KEY}`)).t
   assert.deepEqual(rows, [{ date: d2, result_type: 'messages', results: 1 }, { date: yday, result_type: 'messages', results: 0 }]);
 }
 
-console.log('Ads: 15 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');
+// 16. ad set optimization goal decides the result type (PAGE_LIKES campaign with 1 stray message stays page likes)
+{
+  const M = 'onsite_conversion.messaging_conversation_started_7d';
+  const row = (id, obj, acts) => ({ campaign_id: id, campaign_name: id, objective: obj, spend: '1', impressions: '900', reach: '800', clicks: '40', inline_link_clicks: '0', actions: acts, account_currency: 'USD', date_start: yday });
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (u.pathname.endsWith('/adsets')) return Response.json({ data: [{ campaign_id: 'pl1', optimization_goal: 'PAGE_LIKES' }, { campaign_id: 'pe1', optimization_goal: 'POST_ENGAGEMENT' }] });
+    if (!u.pathname.endsWith('/insights')) return Response.json({ name: 'Sayid' });
+    return Response.json({ data: [row('pl1', 'OUTCOME_ENGAGEMENT', [{ action_type: M, value: '1' }, { action_type: 'like', value: '159' }]),
+      row('pe1', 'OUTCOME_ENGAGEMENT', [{ action_type: M, value: '2' }, { action_type: 'post_engagement', value: '700' }]),
+      row('pl2', 'PAGE_LIKES', [{ action_type: M, value: '1' }, { action_type: 'like', value: '20' }])] }); };
+  await syncAds({ ...env, META_AD_ACCOUNTS: '3033545023656925' });
+  const got = Object.fromEntries(db.prepare("SELECT campaign_id, result_type, results FROM ads_daily WHERE campaign_id IN ('pl1','pe1','pl2')").all().map(r => [r.campaign_id, `${r.result_type}:${r.results}`]));
+  assert.deepEqual(got, { pl1: 'page_likes:159', pe1: 'engagement:700', pl2: 'page_likes:20' });
+  // ad sets call fails → still syncs, falls back to the objective
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (u.pathname.endsWith('/adsets')) return Response.json({ error: { message: 'nope' } }, { status: 400 });
+    if (!u.pathname.endsWith('/insights')) return Response.json({ name: 'Sayid' });
+    return Response.json({ data: [row('pl2', 'PAGE_LIKES', [{ action_type: M, value: '1' }, { action_type: 'like', value: '21' }])] }); };
+  const r = await syncAds({ ...env, META_AD_ACCOUNTS: '3033545023656925' });
+  assert.equal(r[0].error, null);
+  assert.equal(db.prepare("SELECT results FROM ads_daily WHERE campaign_id='pl2'").get().results, 21);
+}
+
+// 17. quick sync: 2 days, POST + API key, at most once per 5 minutes; hourly cron
+{
+  db.exec("DELETE FROM ads_runs");
+  let ranges = [];
+  globalThis.fetch = async u => { u = new URL(String(u));
+    if (u.pathname.endsWith('/insights')) { ranges.push(JSON.parse(u.searchParams.get('time_range'))); return Response.json({ data: [] }); }
+    return Response.json({ data: [], name: 'X' }); };
+  const e = { ...env, ADS_API_KEY: 'g'.repeat(24), META_AD_ACCOUNTS: '3033545023656925' };
+  const call = (m, k) => w.fetch(new Request('https://x.test/ads/api/sync', { method: m, headers: { 'X-API-Key': k } }), e, {});
+  assert.equal((await call('POST', 'bad'.repeat(8))).status, 401);
+  assert.equal((await call('GET', 'g'.repeat(24))).status, 405);
+  const r1 = await call('POST', 'g'.repeat(24)); assert.equal(r1.status, 200); assert.equal((await r1.json()).synced, true);
+  assert.equal(ranges.length, 1); assert.equal(ranges[0].until, today); assert.equal(ranges[0].since, yday);
+  const r2 = await call('POST', 'g'.repeat(24)); assert.equal(r2.status, 429); assert.ok((await r2.json()).wait_seconds > 0);
+  assert.equal(ranges.length, 1);
+  // hourly: :00 (not 03:00 UTC) runs quick sync, :05 does not
+  db.exec("DELETE FROM ads_runs"); ranges = []; const waits = [];
+  const ctx = { waitUntil: p => waits.push(p) };
+  await w.scheduled({ cron: '*/5 * * * *', scheduledTime: Date.UTC(2026, 11, 4, 9, 5) }, e, ctx); await Promise.all(waits);
+  assert.equal(ranges.length, 0);
+  await w.scheduled({ cron: '*/5 * * * *', scheduledTime: Date.UTC(2026, 11, 4, 10, 0) }, e, ctx); await Promise.all(waits);
+  assert.equal(ranges.length, 1);
+}
+
+console.log('Ads: 17 checks passed (helpers, paginated sync + header token + 30-day range, re-read updates without duplicates + partial today, report auth/totals/errors, not configured, token redacted from errors, daily Trello + Telegram report once/day, find Telegram chats, Telegram layout + quiet day, ChatGPT action, copy-for-ChatGPT, per-account names/filter/sections, campaign filter + backfill, objective results + report guide)');

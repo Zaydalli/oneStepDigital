@@ -32,6 +32,7 @@ export function pickResult(objective, actions, linkClicks, reach) {
   const order = /SALES|CONVERSIONS|PRODUCT_CATALOG/.test(o) ? ["purchases", "messages", "leads", "link_clicks"]
     : /LEAD/.test(o) ? ["leads", "messages", "link_clicks"]
     : /MESSAGES/.test(o) ? ["messages", "link_clicks"]
+    : /^PAGE_LIKES$/.test(o) ? ["page_likes", "engagement"]
     : /ENGAGEMENT|PAGE_LIKES|POST_ENGAGEMENT/.test(o) ? ["messages", "page_likes", "engagement"]
     : /TRAFFIC|LINK_CLICKS/.test(o) ? ["landing_page_views", "link_clicks"]
     : /APP/.test(o) ? ["app_installs", "link_clicks"]
@@ -40,6 +41,12 @@ export function pickResult(objective, actions, linkClicks, reach) {
   for (const t of order) { const n = countResult(t, actions, linkClicks, reach); if (n) return { type: t, n }; }
   return { type: order[0], n: 0 };
 }
+// Ad set optimization goal → result type: the same thing Ads Manager's "Results" column counts.
+const GOAL = { CONVERSATIONS: "messages", REPLIES: "messages", MESSAGING_PURCHASE_CONVERSION: "messages", MESSAGING_APPOINTMENT_CONVERSION: "messages",
+  PAGE_LIKES: "page_likes", POST_ENGAGEMENT: "engagement", LINK_CLICKS: "link_clicks", LANDING_PAGE_VIEWS: "landing_page_views",
+  LEAD_GENERATION: "leads", QUALITY_LEAD: "leads", OFFSITE_CONVERSIONS: "purchases", VALUE: "purchases", REACH: "reach",
+  THRUPLAY: "video_views", APP_INSTALLS: "app_installs" };
+export const goalType = g => GOAL[String(g || "").toUpperCase()] || null;
 /** How many results of one type a row has (same rules as pickResult). */
 export function countResult(type, actions, linkClicks, reach) {
   if (type === "reach") return parseInt(reach) || 0;
@@ -97,7 +104,16 @@ export async function syncAccount(env, accountId, now = Date.now(), days = DAYS)
   const typeOf = {};
   for (const d of rowsIn) { const t = typeOf[d.campaign_id] ||= { objective: d.objective, actions: [], link: 0, reach: 0 };
     t.actions.push(...(d.actions || [])); t.link += parseInt(d.inline_link_clicks) || 0; t.reach += parseInt(d.reach) || 0; }
-  for (const id in typeOf) { const t = typeOf[id]; typeOf[id] = pickResult(t.objective, t.actions, t.link, t.reach).type; }
+  // Best source: each campaign's ad set optimization goal (most common one). Fallback: guess from the objective.
+  const goals = {};
+  try {
+    const sets = await graphAll(env, `https://graph.facebook.com/${v}/act_${accountId}/adsets?fields=campaign_id,optimization_goal&limit=500`);
+    for (const a of sets) { const t = goalType(a.optimization_goal); if (t && a.campaign_id) (goals[a.campaign_id] ||= {})[t] = (goals[a.campaign_id][t] || 0) + 1; }
+  } catch (e) { console.warn("ads_adsets_error", accountId, redact(e.message || e).slice(0, 200)); }
+  for (const id in typeOf) {
+    const g = goals[id] && Object.entries(goals[id]).sort((a, b) => b[1] - a[1])[0][0];
+    const t = typeOf[id]; typeOf[id] = g || pickResult(t.objective, t.actions, t.link, t.reach).type;
+  }
   const stmts = rowsIn.map(d => {
     const type = typeOf[d.campaign_id], r = { type, n: countResult(type, d.actions, d.inline_link_clicks, d.reach) };
     const keep = {}; for (const x of d.actions || []) if (Object.values(ACTION).flat().includes(x.action_type)) keep[x.action_type] = parseInt(x.value) || 0;
@@ -138,6 +154,16 @@ export async function syncAds(env, days = DAYS) {
     results.push({ account: id, rows, error });
   }
   return results;
+}
+
+export const QUICK_SYNC_GAP_MS = 5 * 60 * 1000;
+/** Today + yesterday only (light; used hourly and by the dashboard button). At most once per 5 minutes. */
+export async function quickSync(env, now = Date.now()) {
+  await env.DB.prepare(RUNS).run();
+  const last = (await env.DB.prepare("SELECT MAX(at) AS at FROM ads_runs WHERE ok = 1").first())?.at || 0;
+  if (now - last < QUICK_SYNC_GAP_MS) return { synced: false, wait_seconds: Math.ceil((QUICK_SYNC_GAP_MS - (now - last)) / 1000), last_sync: new Date(last).toISOString() };
+  const results = await syncAds(env, 2);
+  return { synced: true, results, last_sync: new Date(Date.now()).toISOString() };
 }
 
 /** Totals per campaign for a date range (default: last 30 days). */
@@ -455,6 +481,15 @@ export async function handleAds(req, env) {
     if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
     try { return Response.json(await apiReport(env, url.searchParams.get("from"), url.searchParams.get("to"), url.searchParams.get("account"), url.searchParams.get("campaign")), { headers: { "Cache-Control": "no-store" } }); }
     catch (e) { console.warn("ads_api_error", redact(e.message || e)); return Response.json({ error: "Report unavailable" }, { status: 500 }); }
+  }
+  if (url.pathname === "/ads/api/sync") { // admin dashboard "Cusboonaysii hadda": POST, header X-API-Key = ADS_API_KEY
+    const want = String(env.ADS_API_KEY || "").trim(), got = String(req.headers.get("X-API-Key") || "").trim();
+    if (want.length < 16 || got !== want) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (req.method !== "POST") return Response.json({ error: "Use POST" }, { status: 405 });
+    try {
+      const r = await quickSync(env);
+      return Response.json(r, { status: r.wait_seconds ? 429 : 200, headers: { "Cache-Control": "no-store" } });
+    } catch (e) { console.warn("ads_quick_sync_error", redact(e.message || e)); return Response.json({ error: "Sync failed" }, { status: 500 }); }
   }
   const key = url.searchParams.get("key") || "";
   const want = String(env.ADS_REPORT_KEY || "").trim();
