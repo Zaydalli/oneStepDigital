@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { useState } from "react";
 import { Mail, MapPin, Send, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
@@ -17,6 +18,7 @@ export default function Contact() {
 
   const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
 
+  const { t } = useLang();
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData._honey) return;
@@ -61,12 +63,12 @@ export default function Contact() {
         
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">Nala soo xiriir</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">{t("Contact Us", "Nala soo xiriir")}</p>
           <h2 className="mt-2 text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
-            Diyaar ma u tahay inaad ganacsigaaga casriyeyso?
+            {t("Ready to modernize your business?", "Diyaar ma u tahay inaad ganacsigaaga casriyeyso?")}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-            Nagala soo xiriir WhatsApp-ka ama buuxi foomkan, annaga ayaa kula soo xiriiri doonno
+            {t("Contact us on WhatsApp or fill out this form, and we\u2019ll get in touch with you", "Nagala soo xiriir WhatsApp-ka ama buuxi foomkan, annaga ayaa kula soo xiriiri doonno")}
           </p>
         </div>
 
@@ -112,9 +114,9 @@ export default function Contact() {
                 <MapPin size={24} />
               </div>
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">Xafiiska</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">{t("Office", "Xafiiska")}</div>
                 <div className="text-base sm:text-base font-semibold text-ink dark:text-white">
-                  Muqdisho, Soomaaliya
+                  {t("Mogadishu, Somalia", "Muqdisho, Soomaaliya")}
                 </div>
               </div>
             </div>
@@ -128,7 +130,7 @@ export default function Contact() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="lg:col-span-7 bg-white dark:bg-slate-900 p-8 sm:p-10 rounded-[28px] shadow-xl shadow-slate-900/5 border border-slate-200/90 dark:border-slate-800/90"
           >
-            <h3 className="text-xl font-semibold text-ink dark:text-white mb-6">Noo soo dir fariin</h3>
+            <h3 className="text-xl font-semibold text-ink dark:text-white mb-6">{t("Send Us a Message", "Noo soo dir fariin")}</h3>
 
             <AnimatePresence>
               {formStatus === "success" && (
@@ -140,7 +142,7 @@ export default function Contact() {
                 >
                   <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
                   <p className="text-sm font-medium leading-relaxed">
-                    Mahadsanid! Fariintaadu si guul leh ayay noogu soo gaartay. Waxaan kula soo xiriiri doonnaa waqti dhow.
+                    {t("Thank you! Your message has reached us. We\u2019ll get in touch with you soon.", "Mahadsanid! Fariintaadu si guul leh ayay noogu soo gaartay. Waxaan kula soo xiriiri doonnaa waqti dhow.")}
                   </p>
                 </motion.div>
               )}
@@ -153,7 +155,7 @@ export default function Contact() {
                 >
                   <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                   <p className="text-sm font-medium leading-relaxed">
-                    Waan ka xunnahay, khalad ayaa dhacay. Fadlan toos noogala soo xiriir WhatsApp: +252 615 894875.
+                    {t("Something went wrong. Please contact us directly on WhatsApp: +252 615 894875.", "Waan ka xunnahay, khalad ayaa dhacay. Fadlan toos noogala soo xiriir WhatsApp: +252 615 894875.")}
                   </p>
                 </motion.div>
               )}
@@ -172,10 +174,10 @@ export default function Contact() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Magacaaga *</label>
+                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Your Name", "Magacaaga")} *</label>
                   <input 
                     type="text" 
-                    placeholder="Tusaale: Axmed Cali"
+                    placeholder={t("e.g. Ahmed Ali", "Tusaale: Axmed Cali")}
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
@@ -184,10 +186,10 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Magaca ganacsiga *</label>
+                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Business Name", "Magaca ganacsiga")} *</label>
                   <input 
                     type="text" 
-                    placeholder="Tusaale: Safari Cafe"
+                    placeholder={t("e.g. Safari Cafe", "Tusaale: Safari Cafe")}
                     value={formData.businessName}
                     onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                     required
@@ -197,7 +199,7 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Number-ka WhatsApp-ka *</label>
+                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("WhatsApp Number", "Number-ka WhatsApp-ka")} *</label>
                 <input 
                   type="tel" 
                   placeholder="+252 61..."
@@ -209,9 +211,9 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">Fariintaada *</label>
+                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Your Message", "Fariintaada")} *</label>
                 <textarea 
-                  placeholder="Noo sheeg adeegga aad u baahan tahay..."
+                  placeholder={t("Tell us which service you need...", "Noo sheeg adeegga aad u baahan tahay...")}
                   rows={3}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -225,7 +227,7 @@ export default function Contact() {
                 disabled={formStatus === "submitting"}
                 className="w-full flex items-center justify-center gap-2 bg-brand hover:bg-blue-700 text-white py-4 rounded-full font-bold text-base transition-all shadow-lg shadow-brand/25 hover:shadow-brand/35 disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                <span>{formStatus === "submitting" ? "Fariinta waa la dirayaa..." : "Dir fariinta"}</span>
+                <span>{formStatus === "submitting" ? t("Sending...", "Fariinta waa la dirayaa...") : t("Send Message", "Dir fariinta")}</span>
                 {formStatus !== "submitting" && <Send size={18} />}
               </button>
             </form>

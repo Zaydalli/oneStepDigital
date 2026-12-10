@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { LangProvider } from "@/lib/i18n";
 import { Inter } from "next/font/google";
 import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
@@ -17,11 +18,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, inte
 export const metadata: Metadata = {
   metadataBase: new URL("https://onestepdigital.co"),
   title: "OneStep Digital | Digital Marketing Agency",
-  description: "Hal tallaabo ku casriyee ganacsigaaga oo soo jiido macaamiil cusub. Waxaan bixinaa adeegyo suuqgeyn dhijitaal ah oo casri ah.",
+  description: "Digital marketing studio in Mogadishu: social media management, filmed and AI videos, graphic design, Meta ads and websites for Somali businesses.",
   keywords: ["OneStep Digital", "Marketing Agency", "Somalia", "Digital Marketing", "Web Development", "Content Creation", "SEO", "Suuqgeyn"],
   openGraph: {
     title: "OneStep Digital | Digital Marketing Agency",
-    description: "Hal tallaabo ku casriyee ganacsigaaga oo soo jiido macaamiil cusub.",
+    description: "Social media, videos, design, Meta ads and websites for Somali businesses.",
     url: "https://onestepdigital.co",
     siteName: "OneStep Digital",
     images: [
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "OneStep Digital | Marketing Agency",
-    description: "Hal tallaabo ku casriyee ganacsigaaga oo soo jiido macaamiil cusub.",
+    description: "Social media, videos, design, Meta ads and websites for Somali businesses.",
     images: ["/logo.webp"],
   },
   robots: {
@@ -69,7 +70,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="so" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
         {/* Meta Pixel Code */}
         <Script id="meta-pixel" strategy="afterInteractive">{`
@@ -97,7 +98,7 @@ fbq('track', 'PageView');
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <LangProvider>{children}</LangProvider>
         </ThemeProvider>
         <Analytics />
         <MetaEvents />

@@ -5,29 +5,31 @@
 import { ArrowDown, ArrowRight, Check, CheckCheck, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { MonthStrip, PACKAGES } from "@/components/Packages";
+import { bi, useLang } from "@/lib/i18n";
 
-const BEFORE = ["Dalabaad ku dhex luma fariimaha badan ee WhatsApp", "Jawaab gaabis ah oo macaamiil badan kugu seegaan", "Pages aan active aheyn & Social Media oo aadan ka dhex muuqan"];
-const AFTER = ["Naqshado iyo Muuqaallo joogto ah", "Xayeysiisyo beegsada macaamiisha saxda ah", "Macaamiil toos u yimaada WhatsApp-kaaga"];
+const BEFORE = [bi("Orders get lost among numerous WhatsApp messages", "Dalabaad ku dhex luma fariimaha badan ee WhatsApp"), bi("Slow responses cause you to miss out on many customers", "Jawaab gaabis ah oo macaamiil badan kugu seegaan"), bi("Inactive pages and a lack of visibility on social media", "Pages aan active aheyn & Social Media oo aadan ka dhex muuqan")];
+const AFTER = [bi("Consistent graphic designs and videos", "Naqshado iyo Muuqaallo joogto ah"), bi("Ads that target the right customers", "Xayeysiisyo beegsada macaamiisha saxda ah"), bi("Customers who contact you directly on WhatsApp", "Macaamiil toos u yimaada WhatsApp-kaaga")];
 const featured = PACKAGES.find(p => p.recommended) ?? PACKAGES[0];
 
 export default function About() {
+  const { t, pick } = useLang();
   const show = (delay: number) => ({ initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.45, delay } });
 
   return (
     <section id="about" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">Dhibaatada &amp; Xalka</p>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">{t("The Problem & the Solution", "Dhibaatada & Xalka")}</p>
         <h2 className="mt-2 max-w-3xl text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
-          Ganacsigu uma baahna mashquul, wuxuu u baahan yahay <span className="text-brand dark:text-sky-300">nidaam</span>
+          {t("Your business doesn\u2019t need more busywork. It needs a ", "Ganacsigu uma baahna mashquul, wuxuu u baahan yahay ")}<span className="text-brand dark:text-sky-300">{t("system", "nidaam")}</span>
         </h2>
 
         <div className="mt-8 grid items-stretch gap-3 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
           <motion.div {...show(0)} className="rounded-[22px] bg-slate-50 p-6 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
             <ScatteredChats />
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Hadda</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("Now", "Hadda")}</p>
             <ul className="mt-2 space-y-2">
-              {BEFORE.map(t => <li key={t} className="flex items-start gap-2 text-[15px] font-medium text-ink dark:text-slate-200">
-                <X size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-red-500" />{t}</li>)}
+              {BEFORE.map(b => <li key={b.en} className="flex items-start gap-2 text-[15px] font-medium text-ink dark:text-slate-200">
+                <X size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-red-500" />{pick(b)}</li>)}
             </ul>
           </motion.div>
 
@@ -39,10 +41,10 @@ export default function About() {
 
           <motion.div {...show(0.12)} className="rounded-[22px] bg-ink p-6 text-white shadow-xl shadow-slate-900/15 dark:bg-gradient-to-b dark:from-ink-soft dark:to-ink dark:ring-1 dark:ring-sky-400/30">
             <OrderedMonth />
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-glow">OneStep kadib</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-glow">{t("After OneStep", "OneStep kadib")}</p>
             <ul className="mt-2 space-y-2">
-              {AFTER.map(t => <li key={t} className="flex items-start gap-2 text-[15px] font-medium">
-                <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-glow" />{t}</li>)}
+              {AFTER.map(b => <li key={b.en} className="flex items-start gap-2 text-[15px] font-medium">
+                <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-glow" />{pick(b)}</li>)}
             </ul>
           </motion.div>
         </div>
@@ -66,11 +68,12 @@ function ScatteredChats() {
 
 /** With OneStep: the month laid out, and an order arriving on WhatsApp. */
 function OrderedMonth() {
+  const { t } = useLang();
   return (
     <div aria-hidden="true" className="flex h-24 flex-col justify-between">
       <div className="[&_p]:hidden"><MonthStrip p={featured} /></div>
       <span className="inline-flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-semibold text-ink">
-        Dalab cusub ayaa yimid <CheckCheck size={14} className="text-sky-500" />
+        {t("A new order has arrived", "Dalab cusub ayaa yimid")} <CheckCheck size={14} className="text-sky-500" />
       </span>
     </div>
   );

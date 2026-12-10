@@ -1,5 +1,6 @@
 export const handoffUrl = "https://wa.me/252615894875";
 export const welcome = "Salaan! Waxaan ahay kaaliyaha OneStep Digital. Maxaan kaa caawiyaa? Ha soo dirin password, xog lacag-bixin ama xog gaar ah.";
+export const welcomeEn = "Hi! I\u2019m the OneStep Digital assistant. How can I help? Please don\u2019t send passwords, payment details or private information.";
 
 // FAQ answers are only a fallback for when the Gemini assistant is unavailable.
 // Keep in sync with the rate card, Pricing.tsx, Services.tsx and cloudflare/worker.js (KNOWLEDGE).
