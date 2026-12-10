@@ -6,9 +6,9 @@ import { ArrowDown, ArrowRight, Check, CheckCheck, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { MonthStrip, PACKAGES } from "@/components/Packages";
 
-const BEFORE = ["Dalabaad ku dhex luma fariimaha WhatsApp-ka", "Jawaab gaabis ah, macaamiishuna way tagaan", "Bog aan si joogto ah loo cusboonaysiin"];
-const AFTER = ["Naqshado iyo muuqaallo bil kasta", "Xayeysiis Meta oo la maamulo", "Macaamiil toos u yimaada WhatsApp-kaaga"];
-const duubis = PACKAGES.find(p => p.key === "duubis") ?? PACKAGES[0];
+const BEFORE = ["Dalabaad ku dhex luma fariimaha badan ee WhatsApp", "Jawaab gaabis ah oo macaamiil badan kugu seegaan", "Pages aan active aheyn & Social Media oo aadan ka dhex muuqan"];
+const AFTER = ["Naqshado iyo Muuqaallo joogto ah", "Xayeysiisyo beegsada macaamiisha saxda ah", "Macaamiil toos u yimaada WhatsApp-kaaga"];
+const featured = PACKAGES.find(p => p.recommended) ?? PACKAGES[0];
 
 export default function About() {
   const show = (delay: number) => ({ initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.45, delay } });
@@ -16,7 +16,7 @@ export default function About() {
   return (
     <section id="about" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">Dhibaatada &amp; xalka</p>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">Dhibaatada &amp; Xalka</p>
         <h2 className="mt-2 max-w-3xl text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
           Ganacsigu uma baahna mashquul, wuxuu u baahan yahay <span className="text-brand dark:text-sky-300">nidaam</span>
         </h2>
@@ -68,7 +68,7 @@ function ScatteredChats() {
 function OrderedMonth() {
   return (
     <div aria-hidden="true" className="flex h-24 flex-col justify-between">
-      <div className="[&_p]:hidden"><MonthStrip p={duubis} /></div>
+      <div className="[&_p]:hidden"><MonthStrip p={featured} /></div>
       <span className="inline-flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm bg-white px-3 py-1.5 text-xs font-semibold text-ink">
         Dalab cusub ayaa yimid <CheckCheck size={14} className="text-sky-500" />
       </span>

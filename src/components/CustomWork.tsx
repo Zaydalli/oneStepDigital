@@ -6,11 +6,11 @@ import { ArrowUpRight, Code2, MapPin, Palette, Clapperboard, Target } from "luci
 import { askAssistant } from "@/lib/ask";
 
 const JOBS = [
-  { Icon: Code2, title: "Website & apps", desc: "Website ganacsi, online shop, booking ama app u gaar ah ganacsigaaga", ask: "Website ayaan rabaa" },
-  { Icon: Palette, title: "Logo & branding", desc: "Logo, midabada iyo aqoonsiga ganacsiga oo dhan", ask: "Logo iyo branding ayaan rabaa" },
-  { Icon: Target, title: "Olole xayeysiis Meta", desc: "Olole Facebook iyo Instagram oo ka weyn $50-ka xirmada: qorshe, maamul iyo warbixin", ask: "Olole xayeysiis Meta ayaan rabaa" },
-  { Icon: Clapperboard, title: "Duubis munaasabad & muuqaallo dheeri", desc: "Furitaan, shir ama xaflad; naqshado, muuqaallo ama muuqaallo AI dheeri ah", ask: "Duubis munaasabad ayaan rabaa" },
-  { Icon: MapPin, title: "QR menu, WhatsApp Business & Google Maps", desc: "Menu QR ah, WhatsApp Business oo la habeeyay, iyo ganacsigaaga oo Google Maps laga helo", ask: "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa" },
+  { Icon: Code2, title: "Website & Apps", desc: "Website ganacsi, online shop, booking ama app u gaar ah ganacsigaaga", ask: "Website ayaan rabaa" },
+  { Icon: Palette, title: "Logo & Branding", desc: "Logo, midabada iyo aqoonsiga ganacsiga oo dhan", ask: "Logo iyo branding ayaan rabaa" },
+  { Icon: Target, title: "Olole xayeysiis Meta", desc: "Olole Facebook iyo Instagram target sax ah leh: qorshe, maamul iyo warbixin", ask: "Olole xayeysiis Meta ayaan rabaa" },
+  { Icon: Clapperboard, title: "Duubis munaasabad & Muuqaallo dheeri ah", desc: "Furitaan, shir ama xaflad; naqshado, muuqaallo ama muuqaallo AI dheeri ah", ask: "Duubis munaasabad ayaan rabaa" },
+  { Icon: MapPin, title: "QR menu, WhatsApp Business & Google Maps", desc: "Menu QR ah, WhatsApp Business habeysan, iyo ganacsigaaga oo Google Maps laga helo", ask: "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa" },
 ];
 
 export default function CustomWork() {
