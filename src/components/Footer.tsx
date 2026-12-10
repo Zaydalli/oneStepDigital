@@ -6,16 +6,16 @@ import { Facebook, Instagram } from "lucide-react";
 
 export default function Footer() {
   const services = [
-    { name: "Naqshado & muuqaallo AI", href: "#pricing" },
-    { name: "Duubis & video", href: "#pricing" },
-    { name: "Social media & Meta ads", href: "#pricing" },
-    { name: "Website & apps", href: "#custom" },
+    { name: "Naqshado & Muuqaallo AI", href: "#pricing" },
+    { name: "Duubis", href: "#pricing" },
+    { name: "Social Media Management & Meta ads", href: "#pricing" },
+    { name: "Website & Apps", href: "#custom" },
   ];
 
   const company = [
-    { name: "Ku saabsan", href: "#about" },
-    { name: "Nidaamka shaqada", href: "#process" },
-    { name: "Xirmooyinka & qiimaha", href: "#pricing" },
+    { name: "Xogta Shirkadda", href: "#about" },
+    { name: "Nidaamka Shaqada", href: "#process" },
+    { name: "Xirmooyinka & Qiimaha", href: "#pricing" },
     { name: "Nala soo xiriir", href: "#contact" },
   ];
 
@@ -53,7 +53,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
-              Naqshado, muuqaallo, xayeysiis Meta iyo WhatsApp ganacsiyada Soomaaliyeed.
+              Naqshado, Muuqaallo, Xayeysiis Meta iyo WhatsApp ganacsiyada Soomaaliyeed
             </p>
 
             {/* Social Icons */}

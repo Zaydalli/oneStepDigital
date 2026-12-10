@@ -10,20 +10,20 @@ import { Camera, Check, ChevronDown, Image as ImageIcon, Play, Sparkles } from "
 import { askAssistant } from "@/lib/ask";
 
 type Item = "post" | "video" | "ai" | "shoot";
-export type Pkg = { key: string; name: string; price: number; tag: string; recommended?: boolean; lines: string[]; note: string; month: Partial<Record<Item, number>> };
+export type Pkg = { key: string; name: string; price: number; tag: string; recommended?: boolean; lines: string[]; note?: string; month: Partial<Record<Item, number>> };
 
 // Contents follow the OneStep rate card.
 export const PACKAGES: Pkg[] = [
-  { key: "digital", name: "Digital", price: 150, tag: "Naqshado & muuqaallo AI ah",
-    lines: ["6 naqshadood", "2 muuqaal oo AI ah"], note: "Waxaan adeegsannaa sawirrada alaabtaada iyo goobtaada", month: { post: 6, ai: 2 } },
-  { key: "duubis", name: "Duubis", price: 225, tag: "Duubis goobta ah & naqshado", recommended: true,
-    lines: ["6 naqshadood", "2 muuqaal oo goobta lagu duubo", "1 booqasho duubis"], note: "Hal booqasho duubis bishii, hal goob oo magaalada ah", month: { post: 6, video: 2, shoot: 1 } },
-  { key: "plus", name: "Duubis Plus", price: 300, tag: "Duubis, AI & naqshado",
-    lines: ["10 naqshadood", "2 muuqaal oo goobta lagu duubo", "2 muuqaal oo AI ah", "1 booqasho duubis"], note: "4 muuqaal bishii: 2 duubis ah iyo 2 AI ah", month: { post: 10, video: 2, ai: 2, shoot: 1 } },
+  { key: "basic", name: "Basic", price: 69, tag: "Naqshado & Muuqaallo Duubis ah",
+    lines: ["6 Naqshadood", "2 Muuqaal oo duubis ah"], month: { post: 6, video: 2 } },
+  { key: "standard", name: "Standard", price: 99, tag: "Naqshado & Muuqaallo Duubis & AI-ba leh", recommended: true,
+    lines: ["8 Naqshadood", "2 Muuqaal oo duubis ah", "2 Muuqaal oo AI ah"], note: "Muuqaallada AI waxaan u adeegsannaa sawirrada alaabtaada iyo goobtaada", month: { post: 8, video: 2, ai: 2 } },
+  { key: "premium", name: "Premium", price: 149, tag: "Duubis, AI & naqshado",
+    lines: ["10 Naqshadood", "3 Muuqaal oo duubis ah", "3 Muuqaal oo AI ah"], note: "6 muuqaal bishii: 3 duubis ah iyo 3 AI ah", month: { post: 10, video: 3, ai: 3 } },
 ];
 
 const INCLUDED = ["Qorshaha nuxurka bisha", "Fikradaha iyo qoraalka muuqaallada", "Tafatir iyo cod-sharraxaad haddii loo baahdo",
-  "Qorista qoraallada baraha bulshada", "Daabacaadda Facebook, Instagram iyo TikTok", "Maamulka xayeysiisyada Facebook iyo Instagram", "Warbixinta waxqabadka bisha"];
+  "Qorista qoraallada baraha bulshada", "Maamulidda Facebook, Instagram iyo TikTok", "Maamulidda xayeysiisyada Facebook iyo Instagram", "Warbixinta waxqabadka bisha"];
 
 const TILE: Record<Item, { label: string; cls: string; Icon: typeof Play }> = {
   post: { label: "naqshad", cls: "bg-brand text-white", Icon: ImageIcon },
@@ -69,10 +69,10 @@ function PackageCard({ p, sticker = true }: { p: Pkg; sticker?: boolean }) {
         <MonthStrip p={p} />
       </div>
       <ul className="mt-5 space-y-2">
-        {[...p.lines, "$50 xayeysiis Meta ah"].map(l => <li key={l} className="flex items-start gap-2 text-[15px] font-medium">
+        {p.lines.map(l => <li key={l} className="flex items-start gap-2 text-[15px] font-medium">
           <Check size={17} strokeWidth={3} className={`mt-0.5 shrink-0 ${dark ? "text-glow" : "text-brand"}`} />{l}</li>)}
       </ul>
-      <p className={`mt-4 border-l-[3px] border-sun pl-3 text-xs leading-relaxed ${dark ? "text-slate-300" : "text-slate-600 dark:text-slate-400"}`}>{p.note}</p>
+      {p.note && <p className={`mt-4 border-l-[3px] border-sun pl-3 text-xs leading-relaxed ${dark ? "text-slate-300" : "text-slate-600 dark:text-slate-400"}`}>{p.note}</p>}
       <a href={waLink(p)} target="_blank" rel="noopener noreferrer"
         className={`mt-6 flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 ${dark ? "bg-wa text-wa-ink hover:brightness-95" : "bg-white text-ink ring-1 ring-slate-300 hover:ring-2 hover:ring-wa dark:bg-transparent dark:text-white dark:ring-slate-600"}`}>
         <span className={dark ? "" : "text-wa"}><WhatsAppIcon size={18} /></span> Ka dalbo WhatsApp-ka
@@ -102,7 +102,7 @@ export default function Packages() {
       <div id="pricing" className="mx-auto max-w-6xl scroll-mt-24 px-5 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <h2 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">Xirmooyinka bishii</h2>
-          <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">Dooro xirmada ku habboon ganacsigaaga. Mid kasta waxaa ku jira $50 xayeysiis Meta ah iyo warbixin bille ah</p>
+          <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">Dooro xirmada ku habboon ganacsigaaga</p>
         </div>
 
         {/* Phones and tablets: pick a package, see its card */}
@@ -146,7 +146,7 @@ export default function Packages() {
             <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm text-slate-600 sm:grid-cols-2 dark:text-slate-300">
               {INCLUDED.map(x => <li key={x} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-brand" />{x}</li>)}
             </ul>
-            <p className="mt-3 text-xs text-slate-500">Muuqaal kasta: ugu badnaan 60 ilbiriqsi</p>
+            <p className="mt-3 text-xs text-slate-500">Muuqaal kasta: Ugu badnaan 60 ilbiriqsi</p>
           </details>
           <button type="button" onClick={() => askAssistant("Xirmadee igu habboon ganacsigayga?")}
             className="rounded-full px-5 py-3 text-sm font-semibold text-brand ring-1 ring-blue-200 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:text-sky-300 dark:ring-slate-700 dark:hover:bg-slate-900">

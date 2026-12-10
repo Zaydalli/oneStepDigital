@@ -43,7 +43,7 @@ export default function RefundPolicy() {
 
             <h2 className="text-xl font-semibold mt-8 mb-3 text-ink dark:text-white">4. Monthly Packages</h2>
             <p className="mb-6">
-              Monthly packages (Digital, Duubis and Duubis Plus) can be cancelled for the next
+              Monthly packages (Basic, Standard and Premium) can be cancelled for the next
               billing cycle. Fees for the current month are non-refundable once the work for that month has
               begun.
             </p>

@@ -18,7 +18,7 @@ const EXTRAS = [
   { Icon: CalendarDays, label: "Qorshe" }, { Icon: PenLine, label: "Qoraal" }, { Icon: Scissors, label: "Tafatir" },
   { Icon: Send, label: "Daabacaad" }, { Icon: Megaphone, label: "Xayeysiis" }, { Icon: BarChart3, label: "Warbixin" },
 ];
-const duubis = PACKAGES.find(p => p.key === "duubis") ?? PACKAGES[0];
+const featured = PACKAGES.find(p => p.recommended) ?? PACKAGES[0];
 
 export default function Hero() {
   // Same props on server and client (reduced motion is handled by MotionConfig on the page).
@@ -43,7 +43,7 @@ export default function Hero() {
           </motion.h1>
 
           <motion.p {...rise(0.1)} className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-            Waxaan kuu maamuleynaa baraha bulshada, kuu duubeynaa muuqaallo qurux badan, kuu naqshadeeneynaa posters, kuu qorsheeneynaa olole xayeysiis oo guuleysta, kuuna dhiseynaa website ama app ugaar ah ganacsigaaga
+            Waxaan kuu maamuleynaa barahaaga bulshada, kuu duubeynaa muuqaallo qurux badan, kuu naqshadeeneynaa posters, kuu qorsheeneynaa olole xayeysiis oo guuleysta, kuuna dhiseynaa Website ama App ugaar ah ganacsigaaga
           </motion.p>
 
           <motion.div {...rise(0.15)} className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
@@ -96,11 +96,11 @@ function HeroVisual() {
 
       <motion.div {...pop(0.55)} className={`absolute -bottom-4 right-0 w-[196px] sm:-bottom-2 sm:w-[220px] lg:-bottom-3 lg:left-0 lg:right-auto lg:w-[248px] ${card}`}>
         <div className="mb-2 flex items-baseline justify-between gap-2">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Xirmada {duubis.name}</p>
-          <p className="font-display text-sm font-bold">${duubis.price}<span className="text-[10px] font-semibold text-slate-500"> / bishii</span></p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Xirmada {featured.name}</p>
+          <p className="font-display text-sm font-bold">${featured.price}<span className="text-[10px] font-semibold text-slate-500"> / bishii</span></p>
         </div>
         {/* phones: tiles only, so the card stays clear of the chat */}
-        <div className="max-sm:[&>p]:hidden"><MonthStrip p={duubis} /></div>
+        <div className="max-sm:[&>p]:hidden"><MonthStrip p={featured} /></div>
       </motion.div>
     </div>
   );
@@ -120,9 +120,9 @@ function PhoneChat() {
           </span>
         </div>
         <div className="space-y-1.5 px-2.5 pb-16 pt-3 text-[11px] leading-snug text-ink lg:text-[12px]">
-          <Msg me>Salaan, xirmada Duubis maxaa ku jira?</Msg>
+          <Msg me>Salaan, xirmada Standard maxaa ku jira?</Msg>
           <Msg>
-            6 naqshadood, 2 muuqaal iyo 1 booqasho duubis. <b>$225</b> bishii
+            8 naqshadood, 2 muuqaal duubis iyo 2 muuqaal AI. <b>$99</b> bishii
             <span className="mt-1.5 grid grid-cols-2 gap-1 border-t border-slate-100 pt-1.5">
               {EXTRAS.map(({ Icon, label }) => (
                 <span key={label} className="flex items-center gap-1 rounded-md bg-mist px-1.5 py-0.5 text-[10px] font-medium text-ink lg:text-[10.5px]">

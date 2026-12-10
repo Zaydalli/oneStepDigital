@@ -3,13 +3,13 @@ export const welcome = "Salaan! Waxaan ahay kaaliyaha OneStep Digital. Maxaan ka
 
 // FAQ answers are only a fallback for when the Gemini assistant is unavailable.
 // Keep in sync with the rate card, Pricing.tsx, Services.tsx and cloudflare/worker.js (KNOWLEDGE).
-const packages = "• Digital: $150 bishii (6 naqshadood + 2 muuqaal AI)\n• Duubis: $225 bishii (6 naqshadood + 2 muuqaal goobta lagu duubo)\n• Duubis Plus: $300 bishii (10 naqshadood + 2 duubis + 2 AI)\nXirmo kasta waxaa ku jira $50 xayeysiis Meta ah, qorshaha nuxurka, daabacaadda Facebook/Instagram/TikTok iyo warbixin bille ah.";
+const packages = "• Basic: $69 bishii (6 naqshadood + 2 muuqaal duubis)\n• Standard: $99 bishii (8 naqshadood + 2 muuqaal duubis + 2 muuqaal AI)\n• Premium: $149 bishii (10 naqshadood + 3 muuqaal duubis + 3 muuqaal AI)\nXirmo kasta waxaa ku jira qorshaha nuxurka, maamulidda Facebook/Instagram/TikTok iyo warbixin bille ah.";
 
 export const answers = {
   handoff: "Arrintan kooxda OneStep ayaa hubinaysa. Fadlan WhatsApp noogala xiriir; ha soo dirin password ama xogta kaarka. Farriin weli looma dirin kooxda.",
   prices: "Xirmooyinkayaga:\n" + packages + "\nAdeegyada dheeriga ah (website, apps, logo, munaasabado, ololayaasha Meta) qiimahoodu wuxuu ku xiran yahay shaqada.",
-  digital: "Digital ($150 bishii): 6 naqshadood iyo 2 muuqaal oo AI ah. Waxaan adeegsannaa sawirrada alaabtaada iyo goobtaada. Waxaa ku jira $50 xayeysiis Meta ah iyo maamulka baraha bulshada.",
-  duubis: "Duubis ($225 bishii): 6 naqshadood iyo 2 muuqaal oo goobta lagu duubo (hal booqasho bishii, hal goob oo magaalada ah). Duubis Plus ($300 bishii): 10 naqshadood, 2 duubis iyo 2 muuqaal AI ah. Labaduba waxay leeyihiin $50 xayeysiis Meta ah.",
+  digital: "Basic ($69 bishii): 6 naqshadood iyo 2 muuqaal oo duubis ah. Standard ($99 bishii): 8 naqshadood, 2 muuqaal duubis iyo 2 muuqaal AI. Dhammaan waxaa ku jira maamulka baraha bulshada iyo warbixin bille ah.",
+  duubis: "Standard ($99 bishii): 8 naqshadood, 2 muuqaal duubis iyo 2 muuqaal AI. Premium ($149 bishii): 10 naqshadood, 3 muuqaal duubis iyo 3 muuqaal AI.",
   custom: "Adeegyada dheeriga ah: website-yada iyo apps, logo iyo aqoonsiga ganacsiga, duubista munaasabadaha, muuqaallo AI ah, ololayaasha Meta, QR menu, WhatsApp Business iyo Google Maps. Qiimaha waxaa lagu saleeyaa shaqada; WhatsApp nooga codso.",
   services: "OneStep waxay kuu samaysaa naqshado iyo muuqaallo xirfad leh, waxayna kuu maamushaa baraha bulshada iyo xayeysiisyada.\n" + packages,
   contact: "OneStep kala xiriir WhatsApp +252615894875 ama info@onestepdigital.co. Xaruntu waa Muqdisho.",

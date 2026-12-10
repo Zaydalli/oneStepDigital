@@ -6,12 +6,12 @@ const KNOWLEDGE=`OneStep Digital — Digital Marketing Studio, Muqdisho, Soomaal
 Habka shaqada: 3 tallaabo — Baaris, Hirgelin, Daahfur.
 
 XIRMOOYINKA BISHII (USD):
-1) DIGITAL — $150 bishii (naqshado & muuqaallo AI ah): 6 naqshadood, 2 muuqaal oo AI ah. Waxaan adeegsannaa sawirrada alaabta iyo goobta macmiilka.
-2) DUUBIS — $225 bishii (duubis goobta ah & naqshado): 6 naqshadood, 2 muuqaal oo goobta lagu duubo. Hal booqasho duubis bishii, hal goob oo magaalada ah.
-   (DUUBIS waa xirmada lagu taliyo / recommended.)
-3) DUUBIS PLUS — $300 bishii (duubis, AI & naqshado): 10 naqshadood, 2 muuqaal oo goobta lagu duubo, 2 muuqaal oo AI ah (4 muuqaal bishii).
-Xirmo kasta waxaa ku jira $50 oo xayeysiiska Meta ah. Muuqaal kasta: ugu badnaan 60 ilbiriqsi.
-XIRMO KASTA WAXAA KALE OO KU JIRA: qorshaha nuxurka bisha; fikradaha iyo qoraalka muuqaallada; tafatir iyo cod-sharraxaad haddii loo baahdo; qorista qoraallada baraha bulshada; jadwalaynta iyo daabacaadda qoraallada Facebook, Instagram iyo TikTok; maamulka xayeysiisyada Facebook iyo Instagram; warbixinta waxqabadka bisha.
+1) BASIC — $69 bishii (naqshado & muuqaallo duubis ah): 6 naqshadood, 2 muuqaal oo duubis ah.
+2) STANDARD — $99 bishii (naqshado, muuqaallo duubis & AI): 8 naqshadood, 2 muuqaal oo duubis ah, 2 muuqaal oo AI ah. Muuqaallada AI waxaan u adeegsannaa sawirrada alaabta iyo goobta macmiilka.
+   (STANDARD waa xirmada lagu taliyo / recommended.)
+3) PREMIUM — $149 bishii (duubis, AI & naqshado): 10 naqshadood, 3 muuqaal oo duubis ah, 3 muuqaal oo AI ah (6 muuqaal bishii).
+Muuqaal kasta: ugu badnaan 60 ilbiriqsi.
+XIRMO KASTA WAXAA KALE OO KU JIRA: qorshaha nuxurka bisha; fikradaha iyo qoraalka muuqaallada; tafatir iyo cod-sharraxaad haddii loo baahdo; qorista qoraallada baraha bulshada; maamulidda Facebook, Instagram iyo TikTok; maamulka xayeysiisyada Facebook iyo Instagram; warbixinta waxqabadka bisha.
 ADEEGYO DHEERI AH (si gooni ah u dalbo ama ku dar xirmada; qiimaha waxaa lagu saleeyaa shaqada iyo tirada): naqshadaynta iyo dhisidda website-yada; dhisidda apps u gaar ah ganacsiga; logo iyo aqoonsiga ganacsiga; duubista munaasabadaha; naqshado iyo muuqaallo dheeraad ah; samaynta muuqaallada AI; maamulka iyo qorshaynta ololayaasha Meta; QR menu; habaynta WhatsApp Business; ku darista iyo habaynta ganacsiga Google Maps.
 Xirmo gaar ah: macmiilku ha sheego adeegyada iyo tirada uu u baahan yahay.
 XIRIIR: WhatsApp +252615894875 · Email info@onestepdigital.co · Website onestepdigital.co`;
