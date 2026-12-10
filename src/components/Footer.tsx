@@ -3,20 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram } from "lucide-react";
+import { useLang } from "@/lib/i18n";
 
 export default function Footer() {
+  const { t } = useLang();
   const services = [
-    { name: "Naqshado & Muuqaallo AI", href: "#pricing" },
-    { name: "Duubis", href: "#pricing" },
-    { name: "Social Media Management & Meta ads", href: "#pricing" },
-    { name: "Website & Apps", href: "#custom" },
+    { name: t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), href: "#pricing" },
+    { name: t("Video Filming", "Duubis"), href: "#pricing" },
+    { name: t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), href: "#pricing" },
+    { name: t("Websites & Apps", "Website & Apps"), href: "#custom" },
   ];
 
   const company = [
-    { name: "Xogta Shirkadda", href: "#about" },
-    { name: "Nidaamka Shaqada", href: "#process" },
-    { name: "Xirmooyinka & Qiimaha", href: "#pricing" },
-    { name: "Nala soo xiriir", href: "#contact" },
+    { name: t("About the Company", "Xogta Shirkadda"), href: "#about" },
+    { name: t("How We Work", "Nidaamka Shaqada"), href: "#process" },
+    { name: t("Packages & Pricing", "Xirmooyinka & Qiimaha"), href: "#pricing" },
+    { name: t("Contact Us", "Nala soo xiriir"), href: "#contact" },
   ];
 
   const policies = [
@@ -53,7 +55,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed">
-              Naqshado, Muuqaallo, Xayeysiis Meta iyo WhatsApp ganacsiyada Soomaaliyeed
+              {t("Graphic designs, videos, Meta advertising and WhatsApp for Somali businesses", "Naqshado, Muuqaallo, Xayeysiis Meta iyo WhatsApp ganacsiyada Soomaaliyeed")}
             </p>
 
             {/* Social Icons */}
@@ -103,7 +105,7 @@ export default function Footer() {
 
           {/* Services Links (4 cols) */}
           <div className="lg:col-span-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink dark:text-white mb-4">Adeegyada</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-ink dark:text-white mb-4">{t("Services", "Adeegyada")}</h3>
             <ul className="space-y-2.5">
               {services.map((item) => (
                 <li key={item.name}>
@@ -117,7 +119,7 @@ export default function Footer() {
 
           {/* Company Links (3 cols) */}
           <div className="lg:col-span-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink dark:text-white mb-4">Shirkadda</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-ink dark:text-white mb-4">{t("Company", "Shirkadda")}</h3>
             <ul className="space-y-2.5">
               {company.map((item) => (
                 <li key={item.name}>
@@ -133,7 +135,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} OneStep Digital. Dhammaan xuquuqda way dhowran yihiin.</p>
+          <p>© {new Date().getFullYear()} OneStep Digital. {t("All rights reserved.", "Dhammaan xuquuqda way dhowran yihiin.")}</p>
           
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {policies.map((p) => (

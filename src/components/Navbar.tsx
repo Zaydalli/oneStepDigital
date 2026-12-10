@@ -6,8 +6,10 @@ import Image from "next/image";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "./ThemeToggle";
+import { LangToggle, useLang } from "@/lib/i18n";
 
 export default function Navbar() {
+  const { t } = useLang();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -32,11 +34,11 @@ export default function Navbar() {
   }, [isMobileMenuOpen]);
 
   const navLinks = [
-    { name: "Adeegyada", href: "#services" },
-    { name: "Nidaamka", href: "#process" },
-    { name: "Qiimaha", href: "#pricing" },
-    { name: "Xalalka", href: "#about" },
-    { name: "Xiriirka", href: "#contact" },
+    { name: t("Services", "Adeegyada"), href: "#services" },
+    { name: t("Process", "Nidaamka"), href: "#process" },
+    { name: t("Pricing", "Qiimaha"), href: "#pricing" },
+    { name: t("Solutions", "Xalalka"), href: "#about" },
+    { name: t("Contact", "Xiriirka"), href: "#contact" },
   ];
 
   return (
@@ -84,23 +86,25 @@ export default function Navbar() {
 
           {/* Desktop Action & Theme Toggle */}
           <div className="hidden md:flex items-center gap-3">
+            <LangToggle />
             <ThemeToggle />
             <a
               href="#pricing"
               className="bg-brand hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-semibold text-sm transition-all shadow-md shadow-brand/20 hover:shadow-brand/30 hover:scale-105 active:scale-95 flex items-center gap-1.5"
             >
-              <span>Dalbo xirmo</span>
+              <span>{t("Order a package", "Dalbo xirmo")}</span>
               <ArrowRight size={14} />
             </a>
           </div>
 
           {/* Mobile Right Controls */}
-          <div className="flex items-center gap-2.5 md:hidden">
+          <div className="flex items-center gap-2 md:hidden">
+            <LangToggle />
             <ThemeToggle />
             <button
               className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:text-brand transition-colors border border-slate-200/70 dark:border-slate-700/70"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label={isMobileMenuOpen ? "Xir menu-ka" : "Fur menu-ka"}
+              aria-label={isMobileMenuOpen ? t("Close menu", "Xir menu-ka") : t("Open menu", "Fur menu-ka")}
             >
               {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -128,7 +132,7 @@ export default function Navbar() {
             >
               {/* Header inside drawer */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Menu-ga Bogga</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("Menu", "Menu-ga Bogga")}</div>
                 <button 
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500"
@@ -159,7 +163,7 @@ export default function Navbar() {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="w-full bg-brand hover:bg-blue-700 text-white text-center py-3.5 rounded-full font-bold text-base shadow-lg shadow-brand/25 flex items-center justify-center gap-2"
                 >
-                  <span>Dalbo xirmo</span>
+                  <span>{t("Order a package", "Dalbo xirmo")}</span>
                   <ArrowRight size={16} />
                 </a>
 
@@ -170,7 +174,7 @@ export default function Navbar() {
                   className="w-full bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 text-center py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <span className="text-wa"><WhatsAppIcon size={17} /></span>
-                  <span>Nagala hadal WhatsApp-ka</span>
+                  <span>{t("Chat with Us on WhatsApp", "Nagala hadal WhatsApp-ka")}</span>
                 </a>
               </div>
             </motion.div>
