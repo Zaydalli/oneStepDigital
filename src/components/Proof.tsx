@@ -38,6 +38,7 @@ export function BehindTheWork() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className={H2}>{t("Behind the work", "Shaqada gadaasheeda")}</h2>
+          <p className="max-w-sm text-slate-600 dark:text-slate-400">{t("Every video, poster and post is made by our own team in Mogadishu: we film at your business, edit in our studio and present your products on camera", "Muuqaal kasta, poster kasta iyo qoraal kasta waxaa sameeya kooxdayada Muqdisho: waxaan ku duubnaa goobtaada, ku tafatirnaa xafiiskayaga, alaabtaadana kamaradda ayaan ku soo bandhignaa")}</p>
         </div>
         <div className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0">
           {SHOTS.map(s => (
@@ -62,6 +63,7 @@ export function TrustedBy() {
         <h2 className="mt-3 max-w-3xl text-[clamp(32px,5vw,64px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">
           {t("100+ businesses grow with OneStep", "100+ ganacsi ayaa la koraya OneStep")}
         </h2>
+        <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t("Shops, clinics and companies in Mogadishu and Dar es Salaam trust us with their social media every month", "Dukaamo, xarumo caafimaad iyo shirkado ku yaal Muqdisho iyo Dar es Salaam ayaa bil kasta noogu aaminay barahooda bulshada")}</p>
       </div>
       {/* Laptops: the three logos once, still. Phones: they slide (two copies, so the loop has no gap). */}
       <ul className="mx-auto mt-12 hidden max-w-6xl items-center justify-center gap-24 px-8 md:flex" aria-label={t("Clients", "Macaamiisha")}>
@@ -86,6 +88,7 @@ export function Testimonials() {
     <section className="bg-white py-16 lg:py-28 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <h2 className={H2}>{t("What clients say", "Waxay macaamiishu yiraahdeen")}</h2>
+        <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t("In their own words: businesses we work with every month", "Erayadooda: ganacsiyada aan bil kasta la shaqeyno")}</p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {QUOTES.map(q => (
             <figure key={q.client} className="flex flex-col gap-6 rounded-[20px] bg-slate-100 p-8 dark:bg-slate-900">
