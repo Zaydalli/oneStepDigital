@@ -11,7 +11,7 @@ export default function Footer() {
     { name: t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), href: "#pricing" },
     { name: t("Video Filming", "Duubis"), href: "#pricing" },
     { name: t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), href: "#pricing" },
-    { name: t("Websites & Apps", "Website & Apps"), href: "#custom" },
+    { name: t("Websites & Apps", "Website & Apps"), href: "#services" },
   ];
 
   const company = [

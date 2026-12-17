@@ -1,53 +1,48 @@
 "use client";
 
-// Work without a fixed price, on the navy panel. "Hel qiimo" opens the assistant, which asks a few
-// questions and sends the brief to the team (Trello); the approved price comes back on WhatsApp.
-import { ArrowUpRight, Code2, MapPin, Palette, Clapperboard, Target } from "lucide-react";
+// "What we do": every service as one row. Monthly work points to the packages; work without a fixed
+// price has "Get a Quote", which opens the assistant (it asks a few questions, the team prices it on WhatsApp).
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { askAssistant } from "@/lib/ask";
-import { bi, useLang } from "@/lib/i18n";
+import { bi, useLang, type Bi } from "@/lib/i18n";
 
-const JOBS = [
-  { Icon: Code2, title: bi("Websites & Apps", "Website & Apps"), desc: bi("A business website, online store, booking system or custom app for your business", "Website ganacsi, online shop, booking ama app u gaar ah ganacsigaaga"), ask: bi("I need a website", "Website ayaan rabaa") },
-  { Icon: Palette, title: bi("Logo & Branding", "Logo & Branding"), desc: bi("Logo, brand colors and a complete business identity", "Logo, midabada iyo aqoonsiga ganacsiga oo dhan"), ask: bi("I need a logo and branding", "Logo iyo branding ayaan rabaa") },
-  { Icon: Target, title: bi("Meta Advertising Campaigns", "Olole xayeysiis Meta"), desc: bi("Precisely targeted Facebook and Instagram campaigns: planning, management and reporting", "Olole Facebook iyo Instagram target sax ah leh: qorshe, maamul iyo warbixin"), ask: bi("I need a Meta advertising campaign", "Olole xayeysiis Meta ayaan rabaa") },
-  { Icon: Clapperboard, title: bi("Event Filming & Additional Videos", "Duubis munaasabad & Muuqaallo dheeri ah"), desc: bi("Grand openings, conferences or celebrations; additional designs, videos or AI-generated videos", "Furitaan, shir ama xaflad; naqshado, muuqaallo ama muuqaallo AI dheeri ah"), ask: bi("I need event filming", "Duubis munaasabad ayaan rabaa") },
-  { Icon: MapPin, title: bi("QR Menus, WhatsApp Business & Google Maps", "QR menu, WhatsApp Business & Google Maps"), desc: bi("A QR code menu, a professionally configured WhatsApp Business account, and a Google Maps listing for your business", "Menu QR ah, WhatsApp Business habeysan, iyo ganacsigaaga oo Google Maps laga helo"), ask: bi("I need a QR menu, WhatsApp Business and Google Maps", "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa") },
+type Row = { title: Bi; desc: Bi; ask?: Bi };
+const ROWS: Row[] = [
+  { title: bi("Social media management", "Maamulka baraha bulshada"), desc: bi("Facebook, Instagram and TikTok: posting, captions and replies, every week", "Facebook, Instagram iyo TikTok: daabacaad, qoraallo iyo jawaabo, toddobaad kasta") },
+  { title: bi("Video filming & AI video", "Duubis & muuqaal AI"), desc: bi("On-location shoots at your business, plus AI videos made from your product photos", "Duubis goobtaada ah, iyo muuqaallo AI ah oo laga sameeyo sawirrada alaabtaada") },
+  { title: bi("Posters & graphic design", "Posters & naqshad"), desc: bi("Offers, new stock and announcements, designed to look like your brand", "Dalabyo, alaab cusub iyo ogeysiisyo, oo u eg astaanta ganacsigaaga") },
+  { title: bi("Meta advertising campaigns", "Olole xayeysiis Meta"), desc: bi("Precisely targeted Facebook and Instagram campaigns: planning, management and reporting", "Olole Facebook iyo Instagram target sax ah leh: qorshe, maamul iyo warbixin"), ask: bi("I need a Meta advertising campaign", "Olole xayeysiis Meta ayaan rabaa") },
+  { title: bi("Websites & apps", "Website & Apps"), desc: bi("A business website, online store, booking system or custom app for your business", "Website ganacsi, online shop, booking ama app u gaar ah ganacsigaaga"), ask: bi("I need a website", "Website ayaan rabaa") },
+  { title: bi("Logo & branding", "Logo & Branding"), desc: bi("Logo, brand colors and a complete business identity", "Logo, midabada iyo aqoonsiga ganacsiga oo dhan"), ask: bi("I need a logo and branding", "Logo iyo branding ayaan rabaa") },
+  { title: bi("Event filming & extra videos", "Duubis munaasabad & muuqaallo dheeri ah"), desc: bi("Grand openings, conferences or celebrations; extra designs, videos or AI videos", "Furitaan, shir ama xaflad; naqshado, muuqaallo ama muuqaallo AI dheeri ah"), ask: bi("I need event filming", "Duubis munaasabad ayaan rabaa") },
+  { title: bi("QR menu, WhatsApp Business & Google Maps", "QR menu, WhatsApp Business & Google Maps"), desc: bi("A QR code menu, a configured WhatsApp Business account and a Google Maps listing", "Menu QR ah, WhatsApp Business habeysan, iyo ganacsigaaga oo Google Maps laga helo"), ask: bi("I need a QR menu, WhatsApp Business and Google Maps", "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa") },
 ];
 
 export default function CustomWork() {
   const { t, pick } = useLang();
   return (
-    <section id="custom" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
+    <section id="services" className="scroll-mt-24 bg-white pb-16 lg:pb-28 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        {/* overflow-clip (not hidden) keeps the sticky heading working on laptops */}
-        <div className="relative overflow-clip rounded-[28px] bg-gradient-to-br from-ink via-ink to-ink-soft p-6 text-white shadow-2xl shadow-slate-900/20 ring-1 ring-white/10 sm:rounded-[32px] sm:p-10 lg:p-14">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-brand/25 blur-[100px]" />
-          <div className="relative grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <h2 className="text-[1.6rem] font-bold leading-[1.1] tracking-tight sm:text-[2.1rem] lg:text-[2.6rem]">{t("Need a Custom Service? We\u2019ll Prepare a Quote", "Shaqo gaar ah? Qiimo ayaan kuu diyaarinaynaa")}</h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-                {t("Click", "Riix")} <b className="text-white">{t("Get a Quote", "Hel qiimo")}</b>{t(", answer a few questions, and we\u2019ll send you a quote via WhatsApp", ", ka jawaab dhowr su\u2019aalood, qiimahana WhatsApp-ka ayaan kuugu soo diraynaa")}
-              </p>
-            </div>
-            <ul className="divide-y divide-white/10 border-y border-white/10">
-              {JOBS.map(({ Icon, title, desc, ask }) => (
-                <li key={title.en} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:gap-6 sm:py-6">
-                  <div className="flex flex-1 gap-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-glow"><Icon size={22} /></span>
-                    <div>
-                      <h3 className="text-base font-semibold sm:text-[17px]">{pick(title)}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-300">{pick(desc)}</p>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => askAssistant(pick(ask))}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-glow sm:self-center">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-[clamp(36px,6vw,80px)] font-extrabold leading-[0.95] tracking-tight text-ink dark:text-white">{t("What we do", "Waxa aan qabanno")}</h2>
+          <p className="max-w-sm text-slate-600 dark:text-slate-400">{t("Monthly work comes in the packages below. Everything else gets its own quote on WhatsApp.", "Shaqada bille ah waxay ku jirtaa xirmooyinka hoose. Wixii kale qiimo gaar ah ayaan WhatsApp-ka kuugu soo diraynaa.")}</p>
+        </div>
+        <ul className="mt-10 border-t-[1.5px] border-ink dark:border-slate-600">
+          {ROWS.map(r => (
+            <li key={r.title.en} className="flex flex-col gap-3 border-b border-slate-300 py-6 sm:flex-row sm:items-center sm:gap-8 dark:border-slate-800">
+              <h3 className="font-display text-[clamp(24px,3vw,38px)] font-bold leading-tight text-ink sm:w-[44%] dark:text-white">{pick(r.title)}</h3>
+              <p className="flex-1 text-slate-600 dark:text-slate-400">{pick(r.desc)}</p>
+              {r.ask
+                ? <button type="button" onClick={() => askAssistant(pick(r.ask!))}
+                    className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border-[1.5px] border-ink px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-glow sm:self-center dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-ink">
                     {t("Get a Quote", "Hel qiimo")} <ArrowUpRight size={16} />
                   </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+                : <a href="#pricing" className="inline-flex shrink-0 items-center gap-1.5 self-start px-1 py-2.5 text-sm font-semibold text-brand hover:underline sm:self-center dark:text-sky-300">
+                    {t("In the packages", "Xirmooyinka")} <ArrowRight size={16} />
+                  </a>}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

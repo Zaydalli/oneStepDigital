@@ -16,17 +16,17 @@ export default function About() {
   const show = (delay: number) => ({ initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.45, delay } });
 
   return (
-    <section id="about" className="scroll-mt-24 bg-white py-16 lg:py-24 dark:bg-slate-950">
+    <section id="about" className="scroll-mt-24 bg-white py-16 lg:py-28 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">{t("The Problem & the Solution", "Dhibaatada & Xalka")}</p>
-        <h2 className="mt-2 max-w-3xl text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
+        <p className="text-sm font-bold uppercase tracking-[0.06em] text-brand dark:text-sky-300">{t("The problem & the solution", "Dhibaatada & Xalka")}</p>
+        <h2 className="mt-3 max-w-4xl text-[clamp(32px,5vw,64px)] font-extrabold leading-[1] tracking-tight text-ink dark:text-white">
           {t("Your business doesn\u2019t need more busywork. It needs a ", "Ganacsigu uma baahna mashquul, wuxuu u baahan yahay ")}<span className="text-brand dark:text-sky-300">{t("system", "nidaam")}</span>
         </h2>
 
         <div className="mt-8 grid items-stretch gap-3 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
           <motion.div {...show(0)} className="rounded-[22px] bg-slate-50 p-6 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
             <ScatteredChats />
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("Now", "Hadda")}</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("Without a system", "Nidaam la\u2019aan")}</p>
             <ul className="mt-2 space-y-2">
               {BEFORE.map(b => <li key={b.en} className="flex items-start gap-2 text-[15px] font-medium text-ink dark:text-slate-200">
                 <X size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-red-500" />{pick(b)}</li>)}
@@ -41,7 +41,7 @@ export default function About() {
 
           <motion.div {...show(0.12)} className="rounded-[22px] bg-ink p-6 text-white shadow-xl shadow-slate-900/15 dark:bg-gradient-to-b dark:from-ink-soft dark:to-ink dark:ring-1 dark:ring-sky-400/30">
             <OrderedMonth />
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-glow">{t("After OneStep", "OneStep kadib")}</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-glow">{t("With OneStep", "OneStep la jir")}</p>
             <ul className="mt-2 space-y-2">
               {AFTER.map(b => <li key={b.en} className="flex items-start gap-2 text-[15px] font-medium">
                 <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-glow" />{pick(b)}</li>)}
