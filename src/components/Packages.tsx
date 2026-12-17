@@ -1,7 +1,7 @@
 "use client";
 
 // Monthly packages in the style of the OneStep flyer. PACKAGES and MonthStrip are shared with other sections.
-import { Camera, Check, ChevronRight, Image as ImageIcon, Play, Sparkles } from "lucide-react";
+import { Camera, Check, ChevronRight, Image as ImageIcon, MapPin, Megaphone, MessageCircle, Monitor, PenTool, Play, QrCode, Sparkles } from "lucide-react";
 import { bi, useLang, type Bi, type Lang } from "@/lib/i18n";
 import { askAssistant } from "@/lib/ask";
 
@@ -52,77 +52,88 @@ export function MonthStrip({ p }: { p: Pkg }) {
   );
 }
 
-// The lines every package shares (from the OneStep flyer).
+// Wording and layout follow the OneStep packages flyer (Social_Post_3_4).
+const FLYER: Record<string, Bi[]> = {
+  basic: [bi("6 Posters", "6 Poster"), bi("2 Filmed Videos", "2 Muuqaal Duubis")],
+  standard: [bi("8 Posters", "8 Poster"), bi("2 Filmed Videos", "2 Muuqaal Duubis"), bi("2 AI Videos", "2 Muuqaal AI")],
+  premium: [bi("10 Posters", "10 Poster"), bi("3 Filmed Videos", "3 Muuqaal Duubis"), bi("3 AI Videos", "3 Muuqaal AI")],
+};
 const COMMON = [
-  bi("Script, edit, voice-over & captions", "Script, Edit, Voice Over & Captions"),
-  bi("FB/IG & TikTok page management", "Maamulka Bogagga FB/IG & TikTok"),
-  bi("Meta ads management", "Maamulka Xayeysiisyada Meta"),
-  bi("Support, advice & a monthly report", "Taageero, La-talin & Warbixin Bille ah"),
+  bi("Script, Edit, Voice Over & Captions", "Script, Edit, Voice Over & Captions"),
+  bi("FB/IG & TikTok Page Management", "Maamulka Bogagga FB/IG & TikTok"),
+  bi("Meta Ads Management", "Maamulka Xayeysiisyada Meta"),
+  bi("Support, Advice & Monthly Report", "Taageero, La-talin & Warbixin Bille ah"),
+];
+const EXTRAS: { Icon: typeof Check; label: Bi }[] = [
+  { Icon: Monitor, label: bi("A Website or App for your service", "Website ama App ku habboon adeeggaaga") },
+  { Icon: PenTool, label: bi("Logo Design", "Sameynta Logo") },
+  { Icon: ImageIcon, label: bi("Extra Designs & Videos", "Naqshado & Muuqaallo dheeri ah") },
+  { Icon: QrCode, label: bi("QR Menu", "QR Menu") },
+  { Icon: Megaphone, label: bi("Meta Campaign Management & Planning", "Maamulka & Qorsheynta Ololayaasha Meta") },
+  { Icon: MessageCircle, label: bi("WhatsApp Business Setup", "Habeynta WhatsApp Business") },
+  { Icon: MapPin, label: bi("Google Maps Listing & Setup", "Ku darista & Habeynta Google Maps") },
 ];
 
-const EXTRAS = [
-  bi("A website or app for your service", "Website ama App ku habboon adeeggaaga"), bi("Logo design", "Sameynta Logo"),
-  bi("Extra designs & videos", "Naqshado & Muuqaallo dheeri ah"), bi("QR menu", "QR Menu"),
-  bi("Meta campaign planning & management", "Maamulka & Qorsheynta Ololayaasha Meta"), bi("WhatsApp Business setup", "Habeynta WhatsApp Business"),
-  bi("Google Maps listing & setup", "Ku darista & Habeynta Google Maps"),
-];
-
-/** Flyer-style packages: white cards, big price, navy arched panel with what's included, "Buy now" to WhatsApp. */
+/** The packages flyer as a section: navy-to-blue background, white cards with the price on top,
+ *  a navy arched panel with the list, and a "Buy now" button sitting on the card's bottom edge. */
 export default function Packages() {
   const { t, pick, lang } = useLang();
   return (
-    <section id="pricing" className="scroll-mt-20 bg-[linear-gradient(180deg,#0B4FD8_0%,#1D6BF0_55%,#2F86F6_100%)] py-16 text-white lg:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+    <section id="pricing" className="scroll-mt-20 bg-[linear-gradient(160deg,#0B2A8F_0%,#0B4FD8_45%,#0A1E66_100%)] py-16 text-white lg:py-24">
+      <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h2 className="font-extrabold uppercase leading-[0.95] tracking-tight">
-            <span className="block text-[clamp(26px,4.4vw,54px)]">Social Media Management</span>
-            <span className="mt-2 block text-[clamp(18px,2.6vw,30px)] text-sun">{t("Monthly Packages", "Xirmooyinka Bishii")}</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-blue-100">{t("Choose the package that suits your business", "Dooro xirmada ku habboon ganacsigaaga")}</p>
+          <h2 className="text-[clamp(26px,4.4vw,52px)] font-extrabold uppercase leading-none tracking-tight">{t("Social Media Management", "Maamulka Baraha Bulshada")}</h2>
+          <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-40 rounded-full bg-gradient-to-r from-transparent via-glow to-transparent" />
+          <p className="mt-4 text-[clamp(13px,1.6vw,18px)] font-semibold uppercase tracking-[0.3em] text-sky-300">{t("Monthly Packages", "Xirmooyinka Billaha ah")}</p>
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-md gap-6 lg:mt-14 lg:max-w-none lg:grid-cols-3 lg:items-center lg:gap-7">
-          {PACKAGES.map(p => (
-            <article key={p.key} aria-labelledby={`pkg-${p.key}`}
-              className={`flex flex-col overflow-hidden rounded-3xl bg-white text-ink shadow-[0_24px_50px_-20px_rgba(4,20,70,0.55)] ${p.recommended ? "ring-4 ring-glow lg:-my-4 lg:py-2" : ""}`}>
-              <div className="px-7 pb-6 pt-7 text-center">
-                <h3 id={`pkg-${p.key}`} className="font-display text-xl font-extrabold uppercase tracking-wide">{p.name}</h3>
-                {p.recommended && <p className="mt-1 text-xs font-bold uppercase tracking-wider text-brand">{t("Most popular", "Kan ugu caansan")}</p>}
-                <p className="font-display mt-3 text-[64px] font-extrabold leading-none tabular-nums text-brand">
-                  <span className="align-top text-[30px]">$</span>{p.price}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-slate-500">{t("per month", "bishii")}</p>
-              </div>
-              <div className="flex flex-1 flex-col rounded-t-[50%_36px] bg-ink px-7 pb-7 pt-9 text-white sm:rounded-t-[50%_44px]">
-                <ul className="space-y-2.5 text-[15px]">
-                  {[...p.lines, ...COMMON].map((l, i) => (
-                    <li key={l.en} className={`flex gap-2.5 ${i < p.lines.length ? "font-bold" : "text-slate-200"}`}>
-                      <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-glow" />{pick(l)}
-                    </li>
-                  ))}
-                </ul>
+        <div className="mx-auto mt-12 grid max-w-sm gap-12 lg:mt-14 lg:max-w-none lg:grid-cols-3 lg:items-start lg:gap-6">
+          {PACKAGES.map(p => {
+            const hi = p.recommended;
+            return (
+              <article key={p.key} aria-labelledby={`pkg-${p.key}`}
+                className={`relative rounded-[26px] bg-gradient-to-b from-white to-blue-50 p-3 pb-9 text-ink shadow-[0_24px_50px_-20px_rgba(2,10,50,0.7)] ${hi ? "ring-2 ring-sky-300 shadow-[0_0_40px_rgba(56,189,248,0.45)] lg:-mt-5" : "lg:mt-4"}`}>
+                <p className="font-display py-4 text-center text-[clamp(52px,6vw,68px)] font-extrabold leading-none tabular-nums">${p.price}</p>
+                <div className="rounded-b-[18px] rounded-t-[999px_90px] bg-gradient-to-b from-[#123A9C] to-ink px-5 pb-8 pt-7 text-white">
+                  <h3 id={`pkg-${p.key}`} className="font-display text-center text-2xl font-extrabold uppercase tracking-wide">{p.name}</h3>
+                  <p className="mt-0.5 text-center text-xs font-bold uppercase tracking-wider text-sky-300">{t("Monthly package", "Xirmo bille ah")}</p>
+                  <ul className="mt-5 divide-y divide-white/10 text-[14px]">
+                    {[...(FLYER[p.key] ?? p.lines), ...COMMON].map((l, i) => (
+                      <li key={l.en} className={`flex items-center gap-3 py-2.5 ${i < (FLYER[p.key]?.length ?? 0) ? "font-bold" : ""}`}>
+                        <span aria-hidden="true" className="flex h-6 w-6 flex-none items-center justify-center rounded-full border-[1.5px] border-sky-300"><Check size={13} strokeWidth={3} className="text-sky-300" /></span>
+                        {pick(l)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <a href={waLink(p, lang)} target="_blank" rel="noopener noreferrer"
-                  className="mt-7 inline-flex items-center justify-center gap-1 rounded-full bg-sun px-6 py-3.5 text-[15px] font-extrabold uppercase tracking-wide text-ink transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
+                  className="absolute -bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl border-2 border-sky-300/70 bg-gradient-to-b from-[#2F7BFF] to-brand px-8 py-3 text-[15px] font-extrabold uppercase tracking-wider text-white shadow-lg shadow-blue-950/40 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   {t("Buy now", "Iibso hadda")} <ChevronRight size={18} strokeWidth={3} />
                   <span className="sr-only"> — {p.name}, WhatsApp</span>
                 </a>
-              </div>
-            </article>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="mt-16 flex items-center gap-4">
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-white/50" />
+          <h3 className="font-display text-center text-lg font-bold uppercase tracking-[0.2em] sm:text-xl">{t("Extra Services", "Adeegyo Dheeri ah")}</h3>
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-white/50" />
+        </div>
+        <ul className="mt-6 flex flex-wrap justify-center gap-2.5">
+          {EXTRAS.map(({ Icon, label }) => (
+            <li key={label.en} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-[13px] font-medium">
+              <Icon size={15} className="text-sky-300" aria-hidden="true" />{pick(label)}
+            </li>
           ))}
-        </div>
-
-        <p className="mt-6 text-center text-sm text-blue-100">{t("Each video: up to 60 seconds", "Muuqaal kasta: Ugu badnaan 60 ilbiriqsi")}</p>
-
-        <div className="mt-12 rounded-3xl bg-white/10 p-6 ring-1 ring-white/20 sm:p-8">
-          <h3 className="font-display text-lg font-bold">{t("Extra services", "Adeegyo dheeri ah")}</h3>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {EXTRAS.map(x => <li key={x.en} className="rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium">{pick(x)}</li>)}
-          </ul>
+        </ul>
+        <p className="mt-8 text-center">
           <button type="button" onClick={() => askAssistant(t("Which package is right for my business?", "Xirmadee igu habboon ganacsigayga?"))}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sun">
-            {t("Not sure? Ask which package fits you", "Ma hubtid? Weydii xirmada kugu habboon")}
+            className="text-sm font-semibold text-sky-200 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            {t("Not sure? Ask the assistant which package is right for you", "Ma hubtid? Weydii kaaliyaha xirmada kugu habboon")}
           </button>
-        </div>
+        </p>
       </div>
     </section>
   );

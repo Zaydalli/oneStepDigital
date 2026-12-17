@@ -38,7 +38,7 @@ export default function Navbar() {
     { name: t("Services", "Adeegyada"), href: "#services" },
     { name: t("Process", "Nidaamka"), href: "#process" },
     { name: t("Pricing", "Qiimaha"), href: "#pricing" },
-    { name: t("About", "Annaga"), href: "#about" },
+    { name: t("Solutions", "Xalalka"), href: "#about" },
     { name: t("Contact", "Xiriirka"), href: "#contact" },
   ];
 

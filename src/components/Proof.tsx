@@ -6,9 +6,9 @@ import Image from "next/image";
 import { bi, useLang } from "@/lib/i18n";
 
 const SHOTS = [
-  { src: "/media/team-filming.webp", alt: bi("OneStep crew member filming outdoors with a camera on a tripod", "Shaqaale OneStep ah oo bannaanka ku duubaya kamarad"), title: bi("On-location filming", "Duubis goobta ah"), tag: bi("Shoots & reels", "Duubis & reels") },
-  { src: "/media/team-editing.webp", alt: bi("OneStep editor cutting a video on a laptop", "Tifaftire OneStep ah oo laptop ku tafatiraya muuqaal"), title: bi("Editing & design", "Tafatir & naqshad"), tag: bi("Posts · AI video", "Posts · Muuqaal AI") },
-  { src: "/media/team-presenting.webp", alt: bi("Presenter speaking to camera with a microphone", "Soo-bandhige makarafoon haysta oo kamaradda la hadlaya"), title: bi("Presenting", "Soo bandhigid"), tag: bi("Brand videos", "Muuqaallo brand") },
+  { src: "/media/team-filming.webp", alt: bi("OneStep crew member filming outdoors with a camera on a tripod", "Shaqaale OneStep ah oo bannaanka ku duubaya kamarad"), title: bi("Video Filming", "Duubis") },
+  { src: "/media/team-editing.webp", alt: bi("OneStep editor cutting a video on a laptop", "Tifaftire OneStep ah oo laptop ku tafatiraya muuqaal"), title: bi("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI") },
+  { src: "/media/team-presenting.webp", alt: bi("Presenter speaking to camera with a microphone", "Soo-bandhige makarafoon haysta oo kamaradda la hadlaya"), title: bi("Social Media Management & Meta Ads", "Social Media Management & Meta ads") },
 ];
 
 const CLIENTS = [
@@ -38,16 +38,13 @@ export function BehindTheWork() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className={H2}>{t("Behind the work", "Shaqada gadaasheeda")}</h2>
-          <p className="max-w-sm text-slate-600 dark:text-slate-400">{t("Our own team films, edits and presents every project, on location in Mogadishu.", "Kooxdayada ayaa duubta, tafatirta oo soo bandhigta mashruuc kasta, goobta laftigeeda, Muqdisho.")}</p>
         </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-3">
+        <div className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0">
           {SHOTS.map(s => (
-            <figure key={s.src}>
-              <Image src={s.src} alt={pick(s.alt)} width={800} height={1000} sizes="(max-width: 640px) 100vw, 33vw" loading="lazy"
+            <figure key={s.src} className="w-[72%] flex-none snap-start sm:w-auto">
+              <Image src={s.src} alt={pick(s.alt)} width={800} height={1000} sizes="(max-width: 640px) 72vw, 33vw" loading="lazy"
                 className="aspect-[4/5] w-full rounded-2xl bg-slate-200 object-cover dark:bg-slate-800" />
-              <figcaption className="mt-3.5 flex justify-between gap-3 text-[15px]">
-                <b className="text-ink dark:text-white">{pick(s.title)}</b><span className="text-slate-500">{pick(s.tag)}</span>
-              </figcaption>
+              <figcaption className="mt-3.5 text-[15px] font-bold text-ink dark:text-white">{pick(s.title)}</figcaption>
             </figure>
           ))}
         </div>
@@ -58,8 +55,7 @@ export function BehindTheWork() {
 
 export function TrustedBy() {
   const { t } = useLang();
-  const row = [...CLIENTS, ...CLIENTS];
-  return (
+    return (
     <section className="bg-[#F5F4F0] py-14 lg:py-24 dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <p className="text-sm font-bold uppercase tracking-[0.06em] text-brand dark:text-sky-300">Trusted by</p>
@@ -67,19 +63,18 @@ export function TrustedBy() {
           {t("100+ businesses grow with OneStep", "100+ ganacsi ayaa la koraya OneStep")}
         </h2>
       </div>
-      {/* Two identical halves slide left forever; reduced-motion visitors see them still. */}
-      <div className="mt-12 overflow-hidden" role="list" aria-label={t("Clients", "Macaamiisha")}>
-        <div className="logo-strip flex w-max">
-          {[0, 1].map(half => (
-            <div key={half} aria-hidden={half === 1} className="flex flex-none items-center gap-16 pr-16 sm:gap-28 sm:pr-28">
-              {row.map((c, i) => (
-                <Image key={`${half}-${i}`} role={half === 0 && i < CLIENTS.length ? "listitem" : undefined}
-                  src={c.src} alt={half === 0 && i < CLIENTS.length ? c.name : ""} width={c.w} height={c.h}
-                  className="h-16 w-auto flex-none sm:h-24 dark:rounded-xl dark:bg-white dark:p-2" />
-              ))}
-            </div>
+      {/* Laptops: the three logos once, still. Phones: they slide (two copies, so the loop has no gap). */}
+      <ul className="mx-auto mt-12 hidden max-w-6xl items-center justify-center gap-24 px-8 md:flex" aria-label={t("Clients", "Macaamiisha")}>
+        {CLIENTS.map(c => <li key={c.name}><Image src={c.src} alt={c.name} width={c.w} height={c.h} className="h-24 w-auto dark:rounded-xl dark:bg-white dark:p-2" /></li>)}
+      </ul>
+      <div className="mt-10 overflow-hidden md:hidden">
+        <ul className="logo-strip flex w-max" aria-label={t("Clients", "Macaamiisha")}>
+          {[...CLIENTS, ...CLIENTS].map((c, i) => (
+            <li key={i} aria-hidden={i >= CLIENTS.length} className="flex-none pr-16">
+              <Image src={c.src} alt={i < CLIENTS.length ? c.name : ""} width={c.w} height={c.h} className="h-16 w-auto dark:rounded-xl dark:bg-white dark:p-2" />
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

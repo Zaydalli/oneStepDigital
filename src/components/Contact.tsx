@@ -64,8 +64,8 @@ export default function Contact() {
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">
           <p className="text-sm font-bold uppercase tracking-[0.06em] text-glow">{t("Contact Us", "Nala soo xiriir")}</p>
-          <h2 className="mt-3 text-[clamp(38px,6.4vw,88px)] font-extrabold leading-[0.95] tracking-tight text-white">
-            {t("Ready to grow? Let\u2019s talk.", "Diyaar ma u tahay inaad korto? Aan wada hadallo.")}
+          <h2 className="mt-3 text-[clamp(34px,5.2vw,72px)] max-w-4xl font-extrabold leading-[0.95] tracking-tight text-white">
+            {t("Ready to modernize your business?", "Diyaar ma u tahay inaad ganacsigaaga casriyeyso?")}
           </h2>
           <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">
             {t("Contact us on WhatsApp or fill out this form, and we\u2019ll get in touch with you", "Nagala soo xiriir WhatsApp-ka ama buuxi foomkan, annaga ayaa kula soo xiriiri doonno")}

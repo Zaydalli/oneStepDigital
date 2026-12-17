@@ -4,16 +4,17 @@
 // Speed: the poster (a 15-30 KB still) is painted by CSS straight away; the video (1.2-1.5 MB, no audio)
 // is attached only after the page has loaded, and never on Data Saver, 2G or for reduced-motion visitors.
 import { useEffect, useRef } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { useLang } from "@/lib/i18n";
+import { bi, useLang } from "@/lib/i18n";
 
 const waLink = (text: string) => `https://wa.me/252615894875?text=${encodeURIComponent(text)}`;
 
 type Conn = { saveData?: boolean; effectiveType?: string };
+const PROOF = [bi("Packages tailored to your needs", "Xirmooyin ku saleysan baahidaada"), bi("Modern marketing", "Suuqgeyn casri ah"), bi("Monthly reporting", "Warbixin bille ah")];
 
 export default function Hero() {
-  const { t, lang } = useLang();
+  const { t, lang, pick } = useLang();
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -67,6 +68,9 @@ export default function Hero() {
             </a>
           </div>
         </div>
+        <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-200">
+          {PROOF.map(p => <li key={p.en} className="flex items-center gap-1.5"><Check size={15} strokeWidth={3} className="text-glow" />{pick(p)}</li>)}
+        </ul>
       </div>
     </section>
   );
@@ -75,11 +79,11 @@ export default function Hero() {
 /** The black strip under the hero: what we do, in a few words. */
 export function ServiceStrip() {
   const { t } = useLang();
-  const words = [t("Social media", "Baraha bulshada"), t("Filming", "Duubis"), t("AI video", "Muuqaal AI"), t("Posters", "Posters"), t("Meta ads", "Xayeysiis Meta"), t("Websites", "Websites")];
+  const words = [t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), t("Video Filming", "Duubis"), t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), t("Websites & Apps", "Website & Apps")];
   return (
     <div className="overflow-hidden border-t border-white/10 bg-ink py-5 text-white" aria-label={t("Our services", "Adeegyadeena")}>
-      <p className="font-display whitespace-nowrap px-5 text-[clamp(22px,3vw,38px)] font-bold">
-        {[...words, ...words.slice(0, 2)].map((w, i) => (
+      <p className="font-display whitespace-nowrap px-5 text-[clamp(20px,2.4vw,32px)] font-bold">
+        {[...words, ...words].map((w, i) => (
           <span key={i}>{i > 0 && <span aria-hidden="true" className="px-3 text-sun">·</span>}{w}</span>
         ))}
       </p>
