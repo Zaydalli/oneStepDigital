@@ -10,25 +10,9 @@ import { LangToggle, useLang } from "@/lib/i18n";
 
 export default function Navbar() {
   const { t } = useLang();
-  const [isScrolled, setIsScrolled] = useState(false);
+  // The header sits at the top of the page and scrolls away with it; it does not follow the visitor down or up.
+  const isScrolled = false;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const [isHidden, setIsHidden] = useState(false);
-
-  // Scrolling down hides the header; scrolling up (or reaching the top) brings it back.
-  useEffect(() => {
-    let lastY = window.scrollY;
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setIsScrolled(y > 40);
-      if (Math.abs(y - lastY) < 6) return;
-      setIsHidden(y > lastY && y > 120);
-      lastY = y;
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -52,7 +36,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`fixed top-0 sm:top-4 inset-x-0 z-50 max-w-6xl mx-auto px-4 sm:px-6 transition-transform duration-300 focus-within:translate-y-0 motion-reduce:transition-none ${isHidden && !isMobileMenuOpen ? "-translate-y-[140%]" : "translate-y-0"}`}>
+      <header className="absolute top-0 sm:top-4 inset-x-0 z-50 max-w-6xl mx-auto px-4 sm:px-6">
         <div 
           className={`transition-all duration-300 ${
             isScrolled
