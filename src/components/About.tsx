@@ -41,10 +41,10 @@ export default function About() {
 
           <motion.div {...show(0.12)} className="rounded-[22px] bg-ink p-6 text-white shadow-xl shadow-slate-900/15 dark:bg-gradient-to-b dark:from-ink-soft dark:to-ink dark:ring-1 dark:ring-sky-400/30">
             <OrderedMonth />
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-glow">{t("After OneStep", "OneStep kadib")}</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-flame-soft">{t("After OneStep", "OneStep kadib")}</p>
             <ul className="mt-2 space-y-2">
               {AFTER.map(b => <li key={b.en} className="flex items-start gap-2 text-[15px] font-medium">
-                <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-glow" />{pick(b)}</li>)}
+                <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-flame-soft" />{pick(b)}</li>)}
             </ul>
           </motion.div>
         </div>
