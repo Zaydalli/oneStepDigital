@@ -34,3 +34,8 @@ h1, h2, .font-display {
 @keyframes logo-strip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .logo-strip { animation: logo-strip 15s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .logo-strip { animation: none; } }
+
+/* Service strip under the hero: scrolls right to left, pauses on hover */
+.service-strip-track { animation: logo-strip 30s linear infinite; }
+.service-strip:hover .service-strip-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .service-strip-track { animation: none; } }

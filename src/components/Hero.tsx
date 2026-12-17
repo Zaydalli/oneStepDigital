@@ -47,7 +47,7 @@ export default function Hero() {
           Digital marketing studio · <span className="text-glow">{t("Mogadishu", "Muqdisho")}</span>
         </p>
 
-        <h1 className={`whitespace-nowrap font-extrabold leading-[0.95] tracking-[-0.025em] ${lang === "so" ? "text-[clamp(30px,7.8vw,94px)]" : "text-[clamp(34px,9.2vw,112px)]"}`}>
+        <h1 className={`whitespace-nowrap font-extrabold leading-[0.95] tracking-[-0.025em] ${lang === "so" ? "text-[clamp(27px,6.6vw,80px)]" : "text-[clamp(29px,7.8vw,95px)]"}`}>
           <span className="block">{line1}</span>
           <span className={`block text-glow ${lang === "so" ? "text-[0.899em]" : "text-[0.589em]"}`}>{line2}</span>
         </h1>
@@ -76,17 +76,24 @@ export default function Hero() {
   );
 }
 
-/** The black strip under the hero: what we do, in a few words. */
+/** The black strip under the hero: what we do, in a few words, scrolling right to left. */
 export function ServiceStrip() {
   const { t } = useLang();
   const words = [t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), t("Video Filming", "Duubis"), t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), t("Websites & Apps", "Website & Apps")];
+  // Two identical copies side by side; the track moves by half its width, so the loop is seamless.
+  const copy = (hidden: boolean) => (
+    <p aria-hidden={hidden || undefined} className="font-display flex shrink-0 items-center whitespace-nowrap text-[clamp(20px,2.4vw,32px)] font-bold">
+      {words.map(w => (
+        <span key={w} className="flex items-center">{w}<span aria-hidden="true" className="px-6 text-sun">·</span></span>
+      ))}
+    </p>
+  );
   return (
-    <div className="overflow-hidden border-t border-white/10 bg-ink py-5 text-white" aria-label={t("Our services", "Adeegyadeena")}>
-      <p className="font-display whitespace-nowrap px-5 text-[clamp(20px,2.4vw,32px)] font-bold">
-        {[...words, ...words].map((w, i) => (
-          <span key={i}>{i > 0 && <span aria-hidden="true" className="px-3 text-sun">·</span>}{w}</span>
-        ))}
-      </p>
+    <div className="service-strip overflow-hidden border-t border-white/10 bg-ink py-5 text-white" aria-label={t("Our services", "Adeegyadeena")}>
+      <div className="service-strip-track flex w-max">
+        {copy(false)}
+        {copy(true)}
+      </div>
     </div>
   );
 }
