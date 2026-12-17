@@ -15,9 +15,10 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 15);
+      setIsScrolled(window.scrollY > 40);
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -48,7 +49,7 @@ export default function Navbar() {
           className={`transition-all duration-300 ${
             isScrolled
               ? "bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-lg shadow-slate-900/5 rounded-2xl sm:rounded-full py-2 sm:py-2.5 px-4 sm:px-6"
-              : "bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/60 dark:border-slate-800/60 rounded-2xl sm:rounded-full py-2.5 sm:py-3 px-4 sm:px-6 shadow-sm"
+              : "border border-transparent py-3 px-1 sm:px-2"
           } flex items-center justify-between`}
         >
           {/* Logo */}
@@ -58,7 +59,7 @@ export default function Navbar() {
               alt="OneStep Digital Logo" 
               width={900}
               height={280} 
-              className="h-8 sm:h-9 w-auto dark:hidden transition-transform duration-300 group-hover:scale-105"
+              className={`h-8 sm:h-9 w-auto transition-transform duration-300 group-hover:scale-105 ${isScrolled ? "dark:hidden" : "hidden"}`}
               priority
             />
             <Image 
@@ -66,7 +67,7 @@ export default function Navbar() {
               alt="OneStep Digital Logo Dark" 
               width={900}
               height={280} 
-              className="h-8 sm:h-9 w-auto hidden dark:block transition-transform duration-300 group-hover:scale-105"
+              className={`h-8 sm:h-9 w-auto transition-transform duration-300 group-hover:scale-105 ${isScrolled ? "hidden dark:block" : "block"}`}
               priority
             />
           </a>
@@ -77,7 +78,7 @@ export default function Navbar() {
               <a
                 key={link.name}
                 href={link.href}
-                className="text-slate-600 dark:text-slate-300 hover:text-brand dark:hover:text-brand transition-colors font-medium text-sm"
+                className={`transition-colors font-medium text-sm ${isScrolled ? "text-slate-600 dark:text-slate-300 hover:text-brand dark:hover:text-brand" : "text-white/90 hover:text-white"}`}
               >
                 {link.name}
               </a>
@@ -86,11 +87,11 @@ export default function Navbar() {
 
           {/* Desktop Action & Theme Toggle */}
           <div className="hidden md:flex items-center gap-3">
-            <LangToggle />
-            <ThemeToggle />
+            <LangToggle onDark={!isScrolled} />
+            <ThemeToggle onDark={!isScrolled} />
             <a
               href="#pricing"
-              className="bg-brand hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-semibold text-sm transition-all shadow-md shadow-brand/20 hover:shadow-brand/30 hover:scale-105 active:scale-95 flex items-center gap-1.5"
+              className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 ${isScrolled ? "bg-brand hover:bg-blue-700 text-white shadow-md shadow-brand/20" : "bg-white text-ink hover:bg-slate-100"}`}
             >
               <span>{t("Order a package", "Dalbo xirmo")}</span>
               <ArrowRight size={14} />
@@ -99,10 +100,10 @@ export default function Navbar() {
 
           {/* Mobile Right Controls */}
           <div className="flex items-center gap-2 md:hidden">
-            <LangToggle />
-            <ThemeToggle />
+            <LangToggle onDark={!isScrolled} />
+            <ThemeToggle onDark={!isScrolled} />
             <button
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:text-brand transition-colors border border-slate-200/70 dark:border-slate-700/70"
+              className={`p-2 rounded-xl transition-colors border ${isScrolled ? "bg-slate-100 dark:bg-slate-800 text-ink dark:text-white hover:text-brand border-slate-200/70 dark:border-slate-700/70" : "border-white/35 text-white hover:bg-white/10"}`}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? t("Close menu", "Xir menu-ka") : t("Open menu", "Fur menu-ka")}
             >

@@ -33,13 +33,13 @@ export function LangProvider({ children }: { children: ReactNode }) {
 export const useLang = () => useContext(LangContext);
 
 /** EN | SO switch used in the navbar. */
-export function LangToggle({ className = "" }: { className?: string }) {
+export function LangToggle({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
   const { lang, setLang } = useLang();
   return (
-    <div role="group" aria-label="Language / Luqadda" className={`inline-flex items-center rounded-full bg-slate-100 p-0.5 text-xs font-bold dark:bg-slate-800 ${className}`}>
+    <div role="group" aria-label="Language / Luqadda" className={`inline-flex items-center rounded-full p-0.5 text-xs font-bold ${onDark ? "border border-white/35" : "bg-slate-100 dark:bg-slate-800"} ${className}`}>
       {(["en", "so"] as const).map(l => (
         <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
-          className={`rounded-full px-2.5 py-1 uppercase transition focus:outline-none focus-visible:ring-2 focus-visible:ring-glow ${lang === l ? "bg-white text-ink shadow-sm dark:bg-slate-600 dark:text-white" : "text-slate-500 hover:text-ink dark:text-slate-400 dark:hover:text-white"}`}>
+          className={`rounded-full px-2.5 py-1 uppercase transition focus:outline-none focus-visible:ring-2 focus-visible:ring-glow ${lang === l ? (onDark ? "bg-white text-ink" : "bg-white text-ink shadow-sm dark:bg-slate-600 dark:text-white") : (onDark ? "text-white/80 hover:text-white" : "text-slate-500 hover:text-ink dark:text-slate-400 dark:hover:text-white")}`}>
           {l}
         </button>
       ))}

@@ -54,20 +54,20 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="scroll-mt-24 py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/40 border-t border-slate-200/70 dark:border-slate-800/70 relative overflow-hidden">
+    <section id="contact" className="scroll-mt-24 py-16 lg:py-28 bg-ink relative overflow-hidden">
       {/* Background Glows */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/25 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-glow/5 rounded-full blur-[130px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand dark:text-sky-300">{t("Contact Us", "Nala soo xiriir")}</p>
-          <h2 className="mt-2 text-[1.6rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.1rem] lg:text-[2.6rem] dark:text-white">
+          <p className="text-sm font-bold uppercase tracking-[0.06em] text-glow">{t("Contact Us", "Nala soo xiriir")}</p>
+          <h2 className="mt-3 text-[clamp(34px,5.2vw,72px)] max-w-4xl font-extrabold leading-[0.95] tracking-tight text-white">
             {t("Ready to modernize your business?", "Diyaar ma u tahay inaad ganacsigaaga casriyeyso?")}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+          <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">
             {t("Contact us on WhatsApp or fill out this form, and we\u2019ll get in touch with you", "Nagala soo xiriir WhatsApp-ka ama buuxi foomkan, annaga ayaa kula soo xiriiri doonno")}
           </p>
         </div>

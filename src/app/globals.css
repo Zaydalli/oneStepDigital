@@ -25,3 +25,12 @@ h1, h2, .font-display {
 @media (prefers-reduced-motion: reduce) {
   #onestep-contact { animation: none !important; }
 }
+
+/* Hero: still frame shown at once; the video fades in over it once it plays */
+.hero-poster { background: #0B1530 url(/media/hero-wide.webp) center / cover no-repeat; }
+@media (max-width: 767px) { .hero-poster { background-image: url(/media/hero-tall.webp); } }
+
+/* Client logo strip: one loop every 15 seconds */
+@keyframes logo-strip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.logo-strip { animation: logo-strip 15s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .logo-strip { animation: none; } }
