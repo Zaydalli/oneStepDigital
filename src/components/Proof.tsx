@@ -56,13 +56,13 @@ export function TrustedBy() {
 export function Testimonials() {
   const { t, lang } = useLang();
   return (
-    <section className="bg-white py-16 lg:py-28 dark:bg-slate-950">
+    <section className="bg-flame-mist py-16 lg:py-28 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <h2 className={H2}>{t("What clients say", "Waxay macaamiishu yiraahdeen")}</h2>
         <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t("In their own words: businesses we work with every month", "Erayadooda: ganacsiyada aan bil kasta la shaqeyno")}</p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {QUOTES.map(q => (
-            <figure key={q.client} className="flex flex-col gap-6 rounded-[20px] bg-slate-100 p-8 dark:bg-slate-900">
+            <figure key={q.client} className="flex flex-col gap-6 rounded-[20px] bg-white p-8 ring-1 ring-flame/15 dark:bg-slate-900 dark:ring-0">
               <div role="img" aria-label={t("5 out of 5 stars", "5 xiddigood oo 5 ka mid ah")} className="flex gap-1">
                 {[0, 1, 2, 3, 4].map(i => (
                   <svg key={i} aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F5B301"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg>
