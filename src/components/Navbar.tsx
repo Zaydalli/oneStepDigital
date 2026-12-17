@@ -13,9 +13,17 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  const [isHidden, setIsHidden] = useState(false);
+
+  // Scrolling down hides the header; scrolling up (or reaching the top) brings it back.
   useEffect(() => {
+    let lastY = window.scrollY;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      const y = window.scrollY;
+      setIsScrolled(y > 40);
+      if (Math.abs(y - lastY) < 6) return;
+      setIsHidden(y > lastY && y > 120);
+      lastY = y;
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -44,7 +52,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 sm:top-4 inset-x-0 z-50 max-w-6xl mx-auto px-4 sm:px-6">
+      <header className={`fixed top-0 sm:top-4 inset-x-0 z-50 max-w-6xl mx-auto px-4 sm:px-6 transition-transform duration-300 focus-within:translate-y-0 motion-reduce:transition-none ${isHidden && !isMobileMenuOpen ? "-translate-y-[140%]" : "translate-y-0"}`}>
         <div 
           className={`transition-all duration-300 ${
             isScrolled
