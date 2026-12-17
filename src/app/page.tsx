@@ -2,7 +2,7 @@
 
 import Navbar from "@/components/Navbar";
 import Hero, { ServiceStrip } from "@/components/Hero";
-import { BehindTheWork, Testimonials, TrustedBy } from "@/components/Proof";
+import { Testimonials, TrustedBy } from "@/components/Proof";
 import About from "@/components/About";
 import Packages from "@/components/Packages";
 import Process from "@/components/Process";
@@ -20,7 +20,6 @@ export default function Home() {
       <main className="overflow-x-clip">
         <Hero />
         <ServiceStrip />
-        <BehindTheWork />
         <TrustedBy />
         <Testimonials />
         <CustomWork />

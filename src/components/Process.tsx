@@ -15,7 +15,7 @@ export default function Process() {
   return (
     <section id="process" className="scroll-mt-24 bg-mist py-16 lg:py-28 dark:bg-slate-900/40">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <h2 className="text-[clamp(36px,6vw,80px)] font-extrabold leading-[0.95] tracking-tight text-ink dark:text-white">{t("How Do We Work?", "Sidee u shaqaynaa?")}</h2>
+        <h2 className="text-[clamp(30px,4.4vw,52px)] font-extrabold leading-[0.95] tracking-tight text-ink dark:text-white">{t("How Do We Work?", "Sidee u shaqaynaa?")}</h2>
         <p className="mt-3 text-slate-600 dark:text-slate-400">{t("Three simple steps", "Saddex tallaabo oo fudud")}</p>
 
         <ol className="mt-8 grid gap-7 lg:mt-12 lg:grid-cols-3 lg:gap-8">
