@@ -13,14 +13,14 @@ const CLIENTS = [
 
 const QUOTES = [
   { client: "Tigaadsan Diagnostics",
-    so: "OneStep Digital waxay Tigaadsan siisay adeegyo tayo sare leh. Kooxdoodu si hufan ayay u shaqaysaa, hal-abuur bay leedahay, waana lagu kalsoonaan karaa. Si fiican ayay u fahmeen shuruudeheenna, mashruucana waxay u fuliyeen iyagoo si weyn ugu fiirsaday tafaasiisha. Aad baanu ugu qanacsannahay natiijada guud.",
-    en: "OneStep Digital gave Tigaadsan high-quality services. Their team works diligently, is creative, and can be trusted. They understood our requirements well and carried out the project with close attention to detail. We are very satisfied with the overall result." },
+    so: "OneStep Digital waxay Tigaadsan siisay adeegyo tayo sare leh. Kooxdoodu si hufan ayay u shaqaysaa, hal-abuur bay leedahay, waana lagu kalsoonaan karaa.",
+    en: "OneStep Digital gave Tigaadsan high-quality services. Their team works diligently, is creative, and can be trusted." },
   { client: "Deegan Computers",
-    so: "Videos tayo leh iyo xayeysiisyo wax-ku-ool ah ayaa noo keenay macaamiil cusub.",
-    en: "Quality videos and effective ads have brought us new customers." },
+    so: "Si fiican ayay u fahmeen shuruudeheenna, mashruucana waxay u fuliyeen iyagoo si weyn ugu fiirsaday tafaasiisha.",
+    en: "They understood our requirements well and carried out the project with close attention to detail." },
   { client: "Binu Khalif Computers",
-    so: "Waxay noo qorsheeyaan qoraallada bisha, alaabtayaduna online si qurux badan ayay uga muuqataa.",
-    en: "They plan our posts for the month, and our products look great online." },
+    so: "Aad baanu ugu qanacsannahay natiijada guud.",
+    en: "We are very satisfied with the overall result." },
 ];
 
 const H2 = "font-extrabold leading-[0.95] tracking-tight text-[clamp(30px,4.4vw,52px)] text-ink dark:text-white";
