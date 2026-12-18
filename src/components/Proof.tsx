@@ -30,11 +30,18 @@ export function TrustedBy() {
     return (
     <section className="bg-[#F5F4F0] py-14 lg:py-24 dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <p className="text-sm font-bold uppercase tracking-[0.06em] text-brand dark:text-sky-300">Trusted by</p>
+        <p className="text-sm font-bold uppercase tracking-[0.06em] text-brand dark:text-sky-300">
+          {t("Selected Clients", "Macaamiisheena")}
+        </p>
         <h2 className="mt-3 max-w-3xl text-[clamp(28px,4vw,48px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">
-          {t("100+ businesses grow with OneStep", "100+ ganacsi ayaa la koraya OneStep")}
+          {t("Businesses We’ve Worked With", "Ganacsiyo aan la shaqaynay")}
         </h2>
-        <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t("Shops, clinics and companies in Mogadishu and Dar es Salaam trust us with their social media every month", "Dukaamo, xarumo caafimaad iyo shirkado ku yaal Muqdisho iyo Dar es Salaam ayaa bil kasta noogu aaminay barahooda bulshada")}</p>
+        <p className="mt-4 max-w-2xl text-slate-600 dark:text-slate-400">
+          {t(
+            "We’ve provided digital marketing services to businesses in retail, technology, and medical supplies across Somalia and Tanzania.",
+            "Waxaan adeegyo suuqgeyn dijitaal ah u qabanay ganacsiyo ka shaqeeya tafaariiqda, tiknoolajiyada iyo agabka caafimaadka ee Soomaaliya iyo Tanzania.",
+          )}
+        </p>
       </div>
       {/* Laptops: the three logos once, still. Phones: they slide (two copies, so the loop has no gap). */}
       <ul className="mx-auto mt-12 hidden max-w-6xl items-center justify-center gap-24 px-8 md:flex" aria-label={t("Clients", "Macaamiisha")}>
