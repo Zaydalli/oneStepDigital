@@ -13,8 +13,8 @@ const CLIENTS = [
 
 const QUOTES = [
   { client: "Tigaadsan Diagnostics",
-    so: "Boggayaga Facebook ayaa hadda si joogto ah uga muuqda qoraallo iyo muuqaallo cusub, macaamiishuna WhatsApp ayay noogu soo xiriiraan iyagoo dalbanaya alaabtii ay arkeen.",
-    en: "Our Facebook page now shows new posts and videos regularly, and customers contact us on WhatsApp to order the products they saw." },
+    so: "OneStep Digital waxay Tigaadsan siisay adeegyo tayo sare leh. Kooxdoodu si hufan ayay u shaqaysaa, hal-abuur bay leedahay, waana lagu kalsoonaan karaa. Si fiican ayay u fahmeen shuruudeheenna, mashruucana waxay u fuliyeen iyagoo si weyn ugu fiirsaday tafaasiisha. Aad baanu ugu qanacsannahay natiijada guud.",
+    en: "OneStep Digital gave Tigaadsan high-quality services. Their team works diligently, is creative, and can be trusted. They understood our requirements well and carried out the project with close attention to detail. We are very satisfied with the overall result." },
   { client: "Deegan Computers",
     so: "Videos tayo leh iyo xayeysiisyo wax-ku-ool ah ayaa noo keenay macaamiil cusub.",
     en: "Quality videos and effective ads have brought us new customers." },
