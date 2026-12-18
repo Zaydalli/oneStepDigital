@@ -13,14 +13,14 @@ const CLIENTS = [
 
 const QUOTES = [
   { client: "Tigaadsan Diagnostics",
-    so: "OneStep Digital waxay Tigaadsan siisay adeegyo tayo sare leh. Kooxdoodu si hufan ayay u shaqaysaa, hal-abuur bay leedahay, waana lagu kalsoonaan karaa.",
-    en: "OneStep Digital gave Tigaadsan high-quality services. Their team works diligently, is creative, and can be trusted." },
+    so: "OneStep Digital waxay Tigaadsan siisay adeegyo tayo sare leh. Kooxdoodu si hufan ayay u shaqaysaa, hal-abuur bay leedahay, waana lagu kalsoonaan karaa. Si fiican ayay u fahmeen shuruudeheenna, mashruucana waxay u fuliyeen iyagoo si weyn ugu fiirsaday tafaasiisha. Aad baanu ugu qanacsannahay natiijada guud.",
+    en: "OneStep Digital gave Tigaadsan high-quality services. Their team works diligently, is creative, and can be trusted. They understood our requirements well and carried out the project with close attention to detail. We are very satisfied with the overall result." },
   { client: "Deegan Computers",
-    so: "Si fiican ayay u fahmeen shuruudeheenna, mashruucana waxay u fuliyeen iyagoo si weyn ugu fiirsaday tafaasiisha.",
-    en: "They understood our requirements well and carried out the project with close attention to detail." },
-  { client: "Binu Khalif Computers",
-    so: "Aad baanu ugu qanacsannahay natiijada guud.",
-    en: "We are very satisfied with the overall result." },
+    so: "OneStep Digital waxay muddo u ahayd Deegan Campany bah-wadaag lagu kalsoon yahay. Kooxdoodu waxay muujisaa waayo-aragnimo ballaaran, hal-abuur iyo faham qoto dheer oo ay u leedahay baahiyaheenna. Waxay si joogto ah u soo bandhigaan shaqo tayo sare leh iyo xalal cusub. Waanu qadarinaynaa wada-shaqaynteena socota iyo xirfadda ay muujiyaan.",
+    en: "OneStep Digital has been a trusted partner for Deegan Company. Their team shows wide experience, creativity and a deep understanding of our needs. They consistently deliver high-quality work and new solutions. We value our ongoing collaboration and the skills they show." },
+  { client: "Binu Khalifa Computers",
+    so: "OneStep Digital waxay Binu Khalifa Computers siisay adeegyo aad u wanaagsan, bilooyin badan ayaynu wada shaqaynaynay. Kooxdoodu waa xirfadlayaal hal-abuur leh oo lagu kalsoonaan karo. Waxay leeyihiin waayo-aragnimo iyo xirfad sare, mar walbana waxay soo saaraan natiijooyin tayo leh. Waanu qadarinaynaa hal-abuurkooda iyo wada-shaqayntooda.",
+    en: "OneStep Digital gave Binu Khalifa Computers very good services. We have worked together for many months. Their team is creative, professional and can be trusted. They have deep experience and skill, and always produce quality results. We value their creativity and their collaboration." },
 ];
 
 const H2 = "font-extrabold leading-[0.95] tracking-tight text-[clamp(30px,4.4vw,52px)] text-ink dark:text-white";
