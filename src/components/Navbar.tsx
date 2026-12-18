@@ -83,7 +83,7 @@ export default function Navbar() {
             <ThemeToggle onDark={!isScrolled} />
             <a
               href="#pricing"
-              className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 bg-flame text-ink hover:bg-flame-soft ${isScrolled ? "shadow-md shadow-flame/25" : ""}`}
+              className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 bg-wa text-wa-ink hover:brightness-95 ${isScrolled ? "shadow-md shadow-wa/25" : ""}`}
             >
               <span>{t("Order a package", "Dalbo xirmo")}</span>
               <ArrowRight size={14} />
@@ -154,7 +154,7 @@ export default function Navbar() {
                 <a
                   href="#pricing"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full bg-flame hover:bg-flame-soft text-ink text-center py-3.5 rounded-full font-bold text-base shadow-lg shadow-brand/25 flex items-center justify-center gap-2"
+                  className="w-full bg-wa hover:brightness-95 text-wa-ink text-center py-3.5 rounded-full font-bold text-base shadow-lg shadow-brand/25 flex items-center justify-center gap-2"
                 >
                   <span>{t("Order a package", "Dalbo xirmo")}</span>
                   <ArrowRight size={16} />

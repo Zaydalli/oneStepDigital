@@ -92,7 +92,7 @@ export default function Packages() {
             const hi = p.recommended;
             return (
               <article key={p.key} aria-labelledby={`pkg-${p.key}`}
-                className={`relative rounded-[26px] bg-gradient-to-b from-white to-blue-50 p-3 pb-9 text-ink shadow-[0_24px_50px_-20px_rgba(2,10,50,0.7)] ${hi ? "ring-[3px] ring-flame shadow-[0_0_44px_rgba(255,107,44,0.45)] lg:-mt-5" : "lg:mt-4"}`}>
+                className={`relative rounded-[26px] bg-gradient-to-b from-white to-blue-50 p-3 pb-9 text-ink shadow-[0_24px_50px_-20px_rgba(2,10,50,0.7)] ${hi ? "ring-[3px] ring-wa shadow-[0_0_44px_rgba(37,211,102,0.4)] lg:-mt-5" : "lg:mt-4"}`}>
                 <p className="font-display py-4 text-center text-[clamp(52px,6vw,68px)] font-extrabold leading-none tabular-nums">${p.price}</p>
                 <div className="rounded-b-[18px] rounded-t-[999px_90px] bg-gradient-to-b from-[#123A9C] to-ink px-5 pb-8 pt-7 text-white">
                   <h3 id={`pkg-${p.key}`} className="font-display text-center text-2xl font-extrabold uppercase tracking-wide">{p.name}</h3>
@@ -107,7 +107,7 @@ export default function Packages() {
                   </ul>
                 </div>
                 <a href={waLink(p, lang)} target="_blank" rel="noopener noreferrer"
-                  className="absolute -bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-flame px-8 py-3 text-[15px] font-extrabold uppercase tracking-wider text-ink hover:bg-flame-soft shadow-lg shadow-blue-950/40 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                  className="absolute -bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-wa px-8 py-3 text-[15px] font-extrabold uppercase tracking-wider text-wa-ink hover:brightness-95 shadow-lg shadow-blue-950/40 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   {t("Buy now", "Iibso hadda")} <ChevronRight size={18} strokeWidth={3} />
                   <span className="sr-only"> — {p.name}, WhatsApp</span>
                 </a>

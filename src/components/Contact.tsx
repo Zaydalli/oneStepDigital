@@ -56,14 +56,14 @@ export default function Contact() {
   return (
     <section id="contact" className="scroll-mt-24 py-16 lg:py-28 bg-ink relative overflow-hidden">
       {/* Background Glows */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-flame/15 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/25 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-glow/5 rounded-full blur-[130px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">
-          <p className="text-sm font-bold uppercase tracking-[0.06em] text-flame-soft">{t("Contact Us", "Nala soo xiriir")}</p>
+          <p className="text-sm font-bold uppercase tracking-[0.06em] text-glow">{t("Contact Us", "Nala soo xiriir")}</p>
           <h2 className="mt-3 text-[clamp(30px,4.4vw,52px)] max-w-4xl font-extrabold leading-[0.95] tracking-tight text-white">
             {t("Ready to modernize your business?", "Diyaar ma u tahay inaad ganacsigaaga casriyeyso?")}
           </h2>
@@ -225,7 +225,7 @@ export default function Contact() {
               <button 
                 type="submit"
                 disabled={formStatus === "submitting"}
-                className="w-full flex items-center justify-center gap-2 bg-flame hover:bg-flame-soft text-ink py-4 rounded-full font-bold text-base transition-all shadow-lg shadow-flame/25 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 bg-wa hover:brightness-95 text-wa-ink py-4 rounded-full font-bold text-base transition-all shadow-lg shadow-wa/25 disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 <span>{formStatus === "submitting" ? t("Sending...", "Fariinta waa la dirayaa...") : t("Send Message", "Dir fariinta")}</span>
                 {formStatus !== "submitting" && <Send size={18} />}
