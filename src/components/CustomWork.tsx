@@ -43,7 +43,7 @@ export default function CustomWork() {
                   <span className="font-display block text-lg font-bold leading-tight md:mt-5 md:text-xl">{pick(title)}</span>
                 </span>
                 <span className="mt-3 flex-1 text-sm leading-relaxed text-slate-300 md:mt-2">{pick(desc)}</span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-flame-soft md:mt-5">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-glow md:mt-5">
                   {t("View Packages", "Eeg xirmooyinka")} <ArrowRight size={15} className="transition group-hover:translate-x-0.5" />
                 </span>
               </a>
@@ -71,7 +71,7 @@ export default function CustomWork() {
             <p className="font-display text-xl font-bold text-ink dark:text-white">{t("Something else?", "Wax kale?")}</p>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t("Tell us what you need", "Noo sheeg waxaad u baahan tahay")}</p>
             <button type="button" onClick={() => askAssistant(t("I need a custom service", "Adeeg gaar ah ayaan rabaa"))}
-              className="mt-5 inline-flex items-center gap-1.5 self-start rounded-full bg-flame px-4 py-2 text-sm font-semibold text-ink transition hover:bg-flame-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-glow">
+              className="mt-5 inline-flex items-center gap-1.5 self-start rounded-full bg-wa px-4 py-2 text-sm font-semibold text-wa-ink transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow">
               {t("Get a Quote", "Hel qiimo")} <ArrowUpRight size={15} />
             </button>
           </li>

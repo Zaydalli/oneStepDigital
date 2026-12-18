@@ -56,13 +56,13 @@ export function TrustedBy() {
 export function Testimonials() {
   const { t, lang } = useLang();
   return (
-    <section className="bg-flame-mist py-16 lg:py-28 dark:bg-slate-950">
+    <section className="bg-[#F2FBF5] py-16 lg:py-28 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <h2 className={H2}>{t("What clients say", "Waxay macaamiishu yiraahdeen")}</h2>
         <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t("In their own words: businesses we work with every month", "Erayadooda: ganacsiyada aan bil kasta la shaqeyno")}</p>
         <div className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-pl-5 gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 md:mt-10 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
           {QUOTES.map(q => (
-            <figure key={q.client} className="flex w-[80%] flex-none snap-start flex-col gap-3 rounded-[20px] bg-white p-5 ring-1 ring-flame/15 sm:w-[60%] md:w-auto md:flex-auto md:gap-6 md:p-8 dark:bg-slate-900 dark:ring-0">
+            <figure key={q.client} className="flex w-[80%] flex-none snap-start flex-col gap-3 rounded-[20px] bg-white p-5 ring-1 ring-wa/20 sm:w-[60%] md:w-auto md:flex-auto md:gap-6 md:p-8 dark:bg-slate-900 dark:ring-0">
               <div role="img" aria-label={t("5 out of 5 stars", "5 xiddigood oo 5 ka mid ah")} className="flex gap-1">
                 {[0, 1, 2, 3, 4].map(i => (
                   <svg key={i} aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#F5B301"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg>
