@@ -6,7 +6,7 @@ import { useLang } from "@/lib/i18n";
 
 
 const CLIENTS = [
-  { src: "/media/client-binu-khalif.webp", name: "Binu Khalif Computers", w: 400, h: 260 },
+  { src: "/media/client-binu-khalif.webp", name: "Binu Khalifa Computers", w: 400, h: 260 },
   { src: "/media/client-tigaadsan.webp", name: "Tigaadsan Diagnostics", w: 400, h: 298 },
   { src: "/media/client-deegan.webp", name: "Deegan Computers", w: 400, h: 268 },
 ];
