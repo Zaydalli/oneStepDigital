@@ -1,7 +1,7 @@
 "use client";
 
 // Monthly packages in the style of the OneStep flyer. PACKAGES and MonthStrip are shared with other sections.
-import { Camera, Check, ChevronRight, Image as ImageIcon, MapPin, Megaphone, MessageCircle, Monitor, PenTool, Play, QrCode, Sparkles } from "lucide-react";
+import { Bot, Camera, Check, ChevronRight, Image as ImageIcon, MapPin, Megaphone, MessageCircle, Monitor, PenTool, Play, QrCode, Sparkles } from "lucide-react";
 import { bi, useLang, type Bi, type Lang } from "@/lib/i18n";
 import { askAssistant } from "@/lib/ask";
 
@@ -71,6 +71,7 @@ const EXTRAS: { Icon: typeof Check; label: Bi }[] = [
   { Icon: QrCode, label: bi("QR Menu", "QR Menu") },
   { Icon: Megaphone, label: bi("Meta Campaign Management & Planning", "Maamulka & Qorsheynta Ololayaasha Meta") },
   { Icon: MessageCircle, label: bi("WhatsApp Business Setup", "Habeynta WhatsApp Business") },
+  { Icon: Bot, label: bi("AI Chatbot for your business", "AI Chatbot ganacsigaaga u socda") },
   { Icon: MapPin, label: bi("Google Maps Listing & Setup", "Ku darista & Habeynta Google Maps") },
 ];
 
