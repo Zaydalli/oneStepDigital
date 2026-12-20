@@ -17,7 +17,7 @@ export default function About() {
 
   return (
     <section id="about" className="scroll-mt-24 bg-white py-12 lg:py-12 dark:bg-slate-950">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <p className="text-sm font-bold uppercase tracking-[0.06em] text-brand dark:text-sky-300">{t("The Problem & the Solution", "Dhibaatada & Xalka")}</p>
         <h2 className="mt-3 max-w-4xl text-[clamp(24px,2.8vw,36px)] font-extrabold leading-[1] tracking-tight text-ink dark:text-white">
           {t("Your business doesn\u2019t need more busywork. It needs a ", "Ganacsigu uma baahna mashquul, wuxuu u baahan yahay ")}<span className="text-brand dark:text-sky-300">{t("system", "nidaam")}</span>

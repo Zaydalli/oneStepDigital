@@ -30,7 +30,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 pt-12 pb-8 lg:pt-16 lg:pb-10">
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
         
         {/* Main 4-Col Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-9 lg:gap-8 pb-9 lg:pb-12 border-b border-slate-100 dark:border-slate-800/80">

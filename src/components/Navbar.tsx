@@ -36,7 +36,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="absolute top-0 sm:top-4 inset-x-0 z-50 max-w-6xl mx-auto px-4 sm:px-6">
+      <header className="absolute top-0 sm:top-4 inset-x-0 z-50 max-w-5xl mx-auto px-4 sm:px-6">
         <div 
           className={`transition-all duration-300 ${
             isScrolled
