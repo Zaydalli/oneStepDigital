@@ -2,7 +2,7 @@
 
 // Our services as cards. The three monthly services are in the packages (navy cards, link to pricing);
 // custom work has "Get a Quote", which opens the assistant (a few questions; the team sends the price on WhatsApp).
-import { ArrowRight, ArrowUpRight, Clapperboard, Code2, Megaphone, Palette, PenTool, QrCode, Share2, Target, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, Clapperboard, Code2, Megaphone, Palette, PenTool, QrCode, Share2, Target, type LucideIcon } from "lucide-react";
 import { askAssistant } from "@/lib/ask";
 import { bi, useLang, type Bi } from "@/lib/i18n";
 
@@ -20,6 +20,7 @@ const CUSTOM: Service[] = [
   { Icon: Target, title: bi("Social Media Ad Campaigns", "Olole Xayeysiis Baraha Bulshada"), desc: bi("Targeted Facebook, Instagram, and TikTok ads, with reports showing results", "Xayeysiis FB/IG & TikTok oo la beegasanayo macaamiisha saxda ah, lehna warbixin muujineysa natiijada"), ask: bi("I need social media ads", "Xayeysiis baraha bulshada ayaan rabaa") },
   { Icon: Megaphone, title: bi("Event Filming & Extra Videos", "Duubis munaasabad & Muuqaallo dheeri ah"), desc: bi("Openings, conferences and celebrations", "Furitaan, shir iyo xaflado"), ask: bi("I need event filming", "Duubis munaasabad ayaan rabaa") },
   { Icon: QrCode, title: bi("QR Menu, WhatsApp & Maps", "QR Menu, WhatsApp & Maps"), desc: bi("QR menu, WhatsApp Business setup and a Google Maps listing", "QR menu, WhatsApp Business iyo Google Maps"), ask: bi("I need a QR menu, WhatsApp Business and Google Maps", "QR menu, WhatsApp Business iyo Google Maps ayaan rabaa") },
+  { Icon: Bot, title: bi("AI Chatbot", "AI Chatbot"), desc: bi("A chatbot on your website or WhatsApp that answers customers 24/7", "Chatbot website-kaaga ama WhatsApp ka jawaaba macaamiisha 24/7"), ask: bi("I need an AI chatbot for my business", "AI Chatbot ayaan u rabaa ganacsigayga") },
 ];
 
 export default function CustomWork() {
@@ -67,7 +68,7 @@ export default function CustomWork() {
               </button>
             </li>
           ))}
-          <li className="flex flex-col justify-center rounded-2xl border-2 border-dashed border-slate-300 p-6 dark:border-slate-700">
+          <li className="flex flex-col justify-center rounded-2xl border-2 border-dashed sm:col-span-2 lg:col-span-3 border-slate-300 p-6 dark:border-slate-700">
             <p className="font-display text-xl font-bold text-ink dark:text-white">{t("Something else?", "Wax kale?")}</p>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t("Tell us what you need", "Noo sheeg waxaad u baahan tahay")}</p>
             <button type="button" onClick={() => askAssistant(t("I need a custom service", "Adeeg gaar ah ayaan rabaa"))}
