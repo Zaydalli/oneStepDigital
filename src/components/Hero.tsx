@@ -47,13 +47,13 @@ export default function Hero() {
           Digital marketing studio · <span className="text-glow">{t("Mogadishu", "Muqdisho")}</span>
         </p>
 
-        <h1 className={`whitespace-nowrap font-extrabold leading-[0.95] tracking-[-0.025em] ${lang === "so" ? "text-[clamp(27px,6.6vw,80px)]" : "text-[clamp(29px,7.8vw,95px)]"}`}>
+        <h1 className={`whitespace-nowrap font-extrabold leading-[0.95] tracking-[-0.025em] ${lang === "so" ? "text-[clamp(27px,5.4vw,66px)]" : "text-[clamp(29px,6.4vw,78px)]"}`}>
           <span className="block">{line1}</span>
           <span className={`block text-glow ${lang === "so" ? "text-[0.899em]" : "text-[0.589em]"}`}>{line2}</span>
         </h1>
 
         <div className="mt-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-7 sm:mt-10">
-          <p className="max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
+          <p className="max-w-xl text-base leading-relaxed text-slate-200 sm:text-base">
             {t("We manage your social media, film engaging videos, design promotional posters, plan successful advertising campaigns, and build a website or app tailored to your business",
               "Waxaan kuu maamuleynaa barahaaga bulshada, kuu duubeynaa muuqaallo qurux badan, kuu naqshadeeneynaa posters, kuu qorsheeneynaa olole xayeysiis oo guuleysta, kuuna dhiseynaa Website ama App ugaar ah ganacsigaaga")}
           </p>
@@ -82,14 +82,14 @@ export function ServiceStrip() {
   const words = [t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), t("Video Filming", "Duubis"), t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), t("Websites & Apps", "Website & Apps")];
   // Two identical copies side by side; the track moves by half its width, so the loop is seamless.
   const copy = (hidden: boolean) => (
-    <p aria-hidden={hidden || undefined} className="font-display flex shrink-0 items-center whitespace-nowrap text-[clamp(20px,2.4vw,32px)] font-bold">
+    <p aria-hidden={hidden || undefined} className="font-display flex shrink-0 items-center whitespace-nowrap text-[clamp(16px,1.6vw,22px)] font-bold">
       {words.map(w => (
         <span key={w} className="flex items-center">{w}<span aria-hidden="true" className="px-6 text-glow">·</span></span>
       ))}
     </p>
   );
   return (
-    <div className="service-strip overflow-hidden border-t border-white/10 bg-ink py-5 text-white" aria-label={t("Our services", "Adeegyadeena")}>
+    <div className="service-strip overflow-hidden border-t border-white/10 bg-ink py-4 text-white" aria-label={t("Our services", "Adeegyadeena")}>
       <div className="service-strip-track flex w-max">
         {copy(false)}
         {copy(true)}
