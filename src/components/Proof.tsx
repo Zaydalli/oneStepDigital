@@ -6,7 +6,7 @@ import { useLang } from "@/lib/i18n";
 
 
 const CLIENTS = [
-  { src: "/media/client-binu-khalif.webp", name: "Binu Khalif Computers", w: 400, h: 260 },
+  { src: "/media/client-binu-khalif.webp", name: "Binu Khalifa Computers", w: 400, h: 260 },
   { src: "/media/client-tigaadsan.webp", name: "Tigaadsan Diagnostics", w: 400, h: 298 },
   { src: "/media/client-deegan.webp", name: "Deegan Computers", w: 400, h: 268 },
 ];
@@ -18,7 +18,7 @@ const QUOTES = [
   { client: "Deegan Computers",
     so: "OneStep Digital waxay muddo u ahayd Deegan Campany bah-wadaag lagu kalsoon yahay. Kooxdoodu waxay muujisaa waayo-aragnimo ballaaran, hal-abuur iyo faham qoto dheer oo ay u leedahay baahiyaheenna. Waxay si joogto ah u soo bandhigaan shaqo tayo sare leh iyo xalal cusub. Waanu qadarinaynaa wada-shaqaynteena socota iyo xirfadda ay muujiyaan.",
     en: "OneStep Digital has long been a trusted partner of Deegan Company. Their team demonstrates extensive experience, creativity, and a deep understanding of our needs. They consistently deliver high-quality work and innovative solutions. We appreciate our ongoing collaboration and the expertise they demonstrate." },
-  { client: "Binu Khalif Computers",
+  { client: "Binu Khalifa Computers",
     so: "Onestep Digital waxay Binu Khalifa Computers siisay adeegyo aad u wanaagsan, Bilooyin badann ayeynu wada shaqaynaynay. Kooxdoodu waa xirfadlayaal hal-abuur leh oo lagu kalsoonaan karo. Waxay leeyihiin waayo-aragnimo & xirfad sare, mar walbana waxay soo saaraan natiijooyin tayo leh. Waanu qadarinaynaa hal-abuurkooda iyo wada-shaqayntooda.",
     en: "Onestep Digital provided Binu Khalifa Computers with excellent services, and we have worked together for a long time. Their team is creative and trustworthy. They have extensive experience and expertise, and consistently produce high-quality results. We appreciate their innovation and partnership." },
 ];
