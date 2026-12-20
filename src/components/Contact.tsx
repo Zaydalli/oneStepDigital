@@ -59,7 +59,7 @@ export default function Contact() {
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/25 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-glow/5 rounded-full blur-[130px] pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">

@@ -27,7 +27,7 @@ export default function CustomWork() {
   const { t, pick } = useLang();
   return (
     <section id="services" className="scroll-mt-24 bg-mist py-12 lg:py-12 dark:bg-slate-900/40">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <h2 className="text-[clamp(26px,3vw,38px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">{t("Our Services", "Adeegyadeena")}</h2>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
           {t("Monthly work is in the packages. Anything else gets a quote on WhatsApp", "Shaqada bille ah waa xirmooyinka. Wixii kale qiimo ayaan WhatsApp-ka kuugu soo diraynaa")}

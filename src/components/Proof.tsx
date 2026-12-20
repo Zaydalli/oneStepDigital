@@ -29,7 +29,7 @@ export function TrustedBy() {
   const { t } = useLang();
     return (
     <section className="bg-[#F5F4F0] py-10 lg:py-12 dark:bg-slate-900">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <p className="text-sm font-bold uppercase tracking-[0.06em] text-brand dark:text-sky-300">
           {t("Selected Clients", "Macaamiisheena")}
         </p>
@@ -44,7 +44,7 @@ export function TrustedBy() {
         </p>
       </div>
       {/* Laptops: the three logos once, still. Phones: they slide (two copies, so the loop has no gap). */}
-      <ul className="mx-auto mt-12 hidden max-w-6xl items-center justify-center gap-24 px-8 md:flex" aria-label={t("Clients", "Macaamiisha")}>
+      <ul className="mx-auto mt-12 hidden max-w-5xl items-center justify-center gap-24 px-8 md:flex" aria-label={t("Clients", "Macaamiisha")}>
         {CLIENTS.map(c => <li key={c.name}><Image src={c.src} alt={c.name} width={c.w} height={c.h} className="h-24 w-auto dark:rounded-xl dark:bg-white dark:p-2" /></li>)}
       </ul>
       <div className="mt-10 overflow-hidden md:hidden">
@@ -64,7 +64,7 @@ export function Testimonials() {
   const { t, lang } = useLang();
   return (
     <section className="bg-[#F2FBF5] py-12 lg:py-12 dark:bg-slate-950">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <h2 className={H2}>{t("What clients say", "Waxay macaamiishu yiraahdeen")}</h2>
         <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t("In their own words: businesses we work with every month", "Erayadooda: ganacsiyada aan bil kasta la shaqeyno")}</p>
         <div className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-pl-5 gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 md:mt-10 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">

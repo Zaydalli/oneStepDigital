@@ -41,7 +41,7 @@ export default function Hero() {
         className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-ink/60" />
 
-      <div className="relative mx-auto w-full max-w-6xl px-5 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20 lg:pt-36">
+      <div className="relative mx-auto w-full max-w-5xl px-5 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20 lg:pt-36">
         <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/40 py-1.5 pl-2 pr-4 text-sm font-semibold sm:text-[15px]">
           <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full bg-glow/25"><span className="h-2 w-2 rounded-full bg-glow" /></span>
           Digital marketing studio · <span className="text-glow">{t("Mogadishu", "Muqdisho")}</span>
