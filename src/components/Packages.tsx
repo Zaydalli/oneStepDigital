@@ -80,10 +80,10 @@ const EXTRAS: { Icon: typeof Check; label: Bi }[] = [
 export default function Packages() {
   const { t, pick, lang } = useLang();
   return (
-    <section id="pricing" className="scroll-mt-20 bg-[linear-gradient(160deg,#0B2A8F_0%,#0B4FD8_45%,#0A1E66_100%)] py-16 text-white lg:py-24">
+    <section id="pricing" className="scroll-mt-20 bg-[linear-gradient(160deg,#0B2A8F_0%,#0B4FD8_45%,#0A1E66_100%)] py-12 text-white lg:py-16">
       <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h2 className="text-[clamp(26px,4.4vw,52px)] font-extrabold uppercase leading-none tracking-tight">{t("Social Media Management", "Maamulka Baraha Bulshada")}</h2>
+          <h2 className="text-[clamp(24px,3vw,38px)] font-extrabold uppercase leading-none tracking-tight">{t("Social Media Management", "Maamulka Baraha Bulshada")}</h2>
           <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-40 rounded-full bg-gradient-to-r from-transparent via-glow to-transparent" />
           <p className="mt-4 text-[clamp(13px,1.6vw,18px)] font-semibold uppercase tracking-[0.3em] text-sky-300">{t("Monthly Packages", "Xirmooyinka Billaha ah")}</p>
         </div>
@@ -94,9 +94,9 @@ export default function Packages() {
             return (
               <article key={p.key} aria-labelledby={`pkg-${p.key}`}
                 className={`relative rounded-[26px] bg-gradient-to-b from-white to-blue-50 p-3 pb-9 text-ink shadow-[0_24px_50px_-20px_rgba(2,10,50,0.7)] ${hi ? "ring-[3px] ring-wa shadow-[0_0_44px_rgba(37,211,102,0.4)] lg:-mt-5" : "lg:mt-4"}`}>
-                <p className="font-display py-4 text-center text-[clamp(52px,6vw,68px)] font-extrabold leading-none tabular-nums">${p.price}</p>
+                <p className="font-display py-4 text-center text-[clamp(44px,4.6vw,56px)] font-extrabold leading-none tabular-nums">${p.price}</p>
                 <div className="rounded-b-[18px] rounded-t-[999px_90px] bg-gradient-to-b from-[#123A9C] to-ink px-5 pb-8 pt-7 text-white">
-                  <h3 id={`pkg-${p.key}`} className="font-display text-center text-2xl font-extrabold uppercase tracking-wide">{p.name}</h3>
+                  <h3 id={`pkg-${p.key}`} className="font-display text-center text-xl font-extrabold uppercase tracking-wide">{p.name}</h3>
                   <p className="mt-0.5 text-center text-xs font-bold uppercase tracking-wider text-sky-300">{t("Monthly package", "Xirmo bille ah")}</p>
                   <ul className="mt-5 divide-y divide-white/10 text-[14px]">
                     {[...(FLYER[p.key] ?? p.lines), ...COMMON].map((l, i) => (

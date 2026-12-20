@@ -26,9 +26,9 @@ const CUSTOM: Service[] = [
 export default function CustomWork() {
   const { t, pick } = useLang();
   return (
-    <section id="services" className="scroll-mt-24 bg-mist py-16 lg:py-24 dark:bg-slate-900/40">
+    <section id="services" className="scroll-mt-24 bg-mist py-12 lg:py-12 dark:bg-slate-900/40">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <h2 className="text-[clamp(30px,4.4vw,52px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">{t("Our Services", "Adeegyadeena")}</h2>
+        <h2 className="text-[clamp(26px,3vw,38px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">{t("Our Services", "Adeegyadeena")}</h2>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
           {t("Monthly work is in the packages. Anything else gets a quote on WhatsApp", "Shaqada bille ah waa xirmooyinka. Wixii kale qiimo ayaan WhatsApp-ka kuugu soo diraynaa")}
         </p>
@@ -41,7 +41,7 @@ export default function CustomWork() {
               <a href="#pricing" className="group flex h-full flex-col rounded-2xl bg-ink p-5 text-white sm:p-6 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-950/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow motion-reduce:transform-none">
                 <span className="flex items-center gap-3 md:block">
                   <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-glow/15 text-glow md:h-11 md:w-11"><Icon size={21} aria-hidden="true" /></span>
-                  <span className="font-display block text-lg font-bold leading-tight md:mt-5 md:text-xl">{pick(title)}</span>
+                  <span className="font-display block text-lg font-bold leading-tight md:mt-4 md:text-lg">{pick(title)}</span>
                 </span>
                 <span className="mt-3 flex-1 text-sm leading-relaxed text-slate-300 md:mt-2">{pick(desc)}</span>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-glow md:mt-5">
@@ -59,7 +59,7 @@ export default function CustomWork() {
             <li key={title.en} className="flex flex-col rounded-2xl bg-white p-5 ring-1 sm:p-6 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
               <div className="flex items-center gap-3 sm:block">
                 <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-brand/10 text-brand sm:h-11 sm:w-11 dark:bg-sky-400/10 dark:text-sky-300"><Icon size={21} aria-hidden="true" /></span>
-                <h4 className="font-display text-lg font-bold leading-tight text-ink sm:mt-5 sm:text-xl dark:text-white">{pick(title)}</h4>
+                <h4 className="font-display text-lg font-bold leading-tight text-ink sm:mt-4 sm:text-lg dark:text-white">{pick(title)}</h4>
               </div>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600 sm:mt-2 dark:text-slate-400">{pick(desc)}</p>
               <button type="button" onClick={() => askAssistant(pick(ask!))}

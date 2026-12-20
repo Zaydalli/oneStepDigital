@@ -54,7 +54,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="scroll-mt-24 py-16 lg:py-28 bg-ink relative overflow-hidden">
+    <section id="contact" className="scroll-mt-24 py-12 lg:py-12 bg-ink relative overflow-hidden">
       {/* Background Glows */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/25 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-glow/5 rounded-full blur-[130px] pointer-events-none" />
@@ -64,10 +64,10 @@ export default function Contact() {
         {/* Top Dominant CTA Banner */}
         <div className="max-w-3xl mb-10">
           <p className="text-sm font-bold uppercase tracking-[0.06em] text-glow">{t("Contact Us", "Nala soo xiriir")}</p>
-          <h2 className="mt-3 text-[clamp(30px,4.4vw,52px)] max-w-4xl font-extrabold leading-[0.95] tracking-tight text-white">
+          <h2 className="mt-3 text-[clamp(26px,3vw,38px)] max-w-4xl font-extrabold leading-[0.95] tracking-tight text-white">
             {t("Ready to modernize your business?", "Diyaar ma u tahay inaad ganacsigaaga casriyeyso?")}
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-base">
             {t("Contact us on WhatsApp or fill out this form, and we\u2019ll get in touch with you", "Nagala soo xiriir WhatsApp-ka ama buuxi foomkan, annaga ayaa kula soo xiriiri doonno")}
           </p>
         </div>
