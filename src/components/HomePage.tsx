@@ -9,6 +9,7 @@ import Process from "@/components/Process";
 import CustomWork from "@/components/CustomWork";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import HomePortfolio from "@/components/HomePortfolio";
 import OneStepChat from "@/components/OneStepChat";
 import { MotionConfig } from "framer-motion";
 
@@ -22,6 +23,7 @@ export default function Home() {
         <ServiceStrip />
         <TrustedBy />
         <Testimonials />
+        <HomePortfolio />
         <CustomWork />
         <Packages />
         <Process />
