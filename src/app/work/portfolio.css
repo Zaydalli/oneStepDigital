@@ -188,3 +188,28 @@
  .portfolio-shell * { transition:none!important; }
  .portfolio-shell .p-card:hover,.portfolio-shell .p-btn:hover { transform:none; }
 }
+
+/* Work index */
+.work-gallery { padding-block:clamp(36px,5vw,76px) 80px; }
+.work-intro { display:flex; align-items:end; justify-content:space-between; gap:24px; margin-bottom:clamp(28px,4vw,56px); }
+.work-intro h1 { margin:12px 0 0; font-size:clamp(44px,7.6vw,104px); line-height:1; font-weight:850; letter-spacing:-.065em; }
+.work-intro h1 span { color:var(--p-accent); }
+.work-intro sup { position:static; vertical-align:top; display:inline-block; margin:.5em 0 0 .5em; font:600 .22em/1 monospace; letter-spacing:0; color:var(--p-sub); }
+.work-intro > p { max-width:360px; color:var(--p-sub); line-height:1.6; margin:0 0 4px; }
+.portfolio-shell .work-gallery .p-proof-top { display:none; }
+.portfolio-shell .work-gallery .p-proof { padding:7% 6% 0; }
+.work-gallery .p-frame { transition:transform .4s ease; }
+.portfolio-shell .work-gallery .gunaanad .p-frame { border-radius:10px; margin-bottom:27px; }
+.work-caption { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:clamp(18px,2vw,30px); }
+.work-caption p:last-child { color:var(--p-sub); margin:8px 0 0; line-height:1.45; font-size:15px; }
+.work-caption > span { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--p-bg); color:var(--p-accent); border:1px solid var(--p-line); font-size:24px; }
+.work-gallery .p-card:focus-within { outline:3px solid var(--p-accent); outline-offset:4px; }
+.work-gallery .p-card:is(:hover,:focus-within) .work-caption > span { background:#2563eb; color:white; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .work-gallery .p-card:hover .p-frame { transform:translateY(-5px) scale(1.025); }
+}
+@media (max-width:900px) {
+  .work-intro { display:block; }
+  .work-intro > p { margin-top:16px; max-width:52ch; font-size:15px; }
+  .work-intro h1 { font-size:clamp(36px,12vw,80px); }
+}
