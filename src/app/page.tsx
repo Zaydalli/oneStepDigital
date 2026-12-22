@@ -1,35 +1,17 @@
-"use client";
+import type { Metadata } from "next";
+import HomePage from "@/components/HomePage";
+import JsonLd from "@/components/JsonLd";
+import { organization, siteUrl } from "@/lib/portfolio";
 
-import Navbar from "@/components/Navbar";
-import Hero, { ServiceStrip } from "@/components/Hero";
-import { Testimonials, TrustedBy } from "@/components/Proof";
-import About from "@/components/About";
-import Packages from "@/components/Packages";
-import Process from "@/components/Process";
-import CustomWork from "@/components/CustomWork";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import OneStepChat from "@/components/OneStepChat";
-import { MotionConfig } from "framer-motion";
+export const metadata: Metadata = {
+  alternates: { canonical: siteUrl },
+};
 
-export default function Home() {
-  // reducedMotion="user": visitors who turn motion off get fades only, no sliding.
+export default function Page() {
   return (
-    <MotionConfig reducedMotion="user">
-      <Navbar />
-      <main className="overflow-x-clip">
-        <Hero />
-        <ServiceStrip />
-        <TrustedBy />
-        <Testimonials />
-        <CustomWork />
-        <Packages />
-        <Process />
-        <About />
-        <Contact />
-      </main>
-      <Footer />
-      <OneStepChat />
-    </MotionConfig>
+    <>
+      <JsonLd data={organization} />
+      <HomePage />
+    </>
   );
 }

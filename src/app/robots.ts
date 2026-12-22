@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://onestepdigital.co/sitemap.xml',
+    sitemap: 'https://www.onestepdigital.co/sitemap.xml',
   };
 }

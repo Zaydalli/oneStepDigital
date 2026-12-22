@@ -16,6 +16,7 @@ export default function Footer() {
 
   const company = [
     { name: t("About the Company", "Xogta Shirkadda"), href: "#about" },
+    { name: t("Our Work", "Shaqadeenna"), href: "/work" },
     { name: t("How We Work", "Nidaamka Shaqada"), href: "#process" },
     { name: t("Packages & Pricing", "Xirmooyinka & Qiimaha"), href: "#pricing" },
     { name: t("Contact Us", "Nala soo xiriir"), href: "#contact" },

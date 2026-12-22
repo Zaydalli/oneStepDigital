@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata = {
+  alternates: { canonical: "https://www.onestepdigital.co/refund-policy" },
   title: "Refund Policy | OneStep Digital",
   description: "OneStep Digital's policy on deposits, refunds, and cancellations.",
 };

@@ -28,6 +28,7 @@ export default function Navbar() {
 
   const navLinks = [
     { name: t("Services", "Adeegyada"), href: "#services" },
+    { name: t("Our Work", "Shaqadeenna"), href: "/work" },
     { name: t("Process", "Nidaamka"), href: "#process" },
     { name: t("Pricing", "Qiimaha"), href: "#pricing" },
     { name: t("Solutions", "Xalalka"), href: "#about" },
@@ -65,7 +66,7 @@ export default function Navbar() {
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -78,7 +79,7 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop Action & Theme Toggle */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <LangToggle onDark={!isScrolled} />
             <ThemeToggle onDark={!isScrolled} />
             <a
@@ -91,7 +92,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Right Controls */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <LangToggle onDark={!isScrolled} />
             <ThemeToggle onDark={!isScrolled} />
             <button
@@ -112,7 +113,7 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md md:hidden flex flex-col justify-end"
+            className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-md lg:hidden flex flex-col justify-end"
             onClick={() => setIsMobileMenuOpen(false)}
           >
             <motion.div

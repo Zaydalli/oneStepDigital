@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata = {
+  alternates: { canonical: "https://www.onestepdigital.co/terms-of-service" },
   title: "Terms of Service | OneStep Digital",
   description: "The terms and conditions governing the use of OneStep Digital's website and services.",
 };

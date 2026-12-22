@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata = {
+  alternates: { canonical: "https://www.onestepdigital.co/privacy-policy" },
   title: "Privacy Policy | OneStep Digital",
   description: "How OneStep Digital collects, uses, and protects your personal information.",
 };

@@ -1,27 +1,19 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+import { projects, siteUrl } from "@/lib/portfolio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://onestepdigital.co';
-  const lastModified = new Date();
-
-  const policyPaths = [
-    'privacy-policy',
-    'terms-of-service',
-    'refund-policy',
-    'cookie-policy',
-  ];
-
+  const policyPaths = ["privacy-policy", "terms-of-service", "refund-policy", "cookie-policy"];
   return [
-    {
-      url: baseUrl,
-      lastModified,
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    ...policyPaths.map((path) => ({
-      url: `${baseUrl}/${path}`,
-      lastModified,
-      changeFrequency: 'yearly' as const,
+    { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteUrl}/work`, changeFrequency: "weekly", priority: 0.9 },
+    ...projects.map(project => ({
+      url: `${siteUrl}/work/${project.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+    ...policyPaths.map(path => ({
+      url: `${siteUrl}/${path}`,
+      changeFrequency: "yearly" as const,
       priority: 0.3,
     })),
   ];

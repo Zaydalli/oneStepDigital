@@ -16,14 +16,14 @@ const inter = Inter({ subsets: ["latin"] });
 export const viewport: Viewport = { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://onestepdigital.co"),
-  title: "OneStep Digital | Digital Marketing Agency",
-  description: "Digital marketing studio in Mogadishu: social media management, filmed and AI videos, graphic design, Meta ads and websites for Somali businesses.",
+  metadataBase: new URL("https://www.onestepdigital.co"),
+  title: "Digital Marketing & Web Development Agency in Mogadishu, Somalia | OneStep Digital",
+  description: "OneStep Digital is a Mogadishu-based digital marketing and technology team offering websites, web applications, AI chat interfaces, creative production and remote digital services.",
   keywords: ["OneStep Digital", "Marketing Agency", "Somalia", "Digital Marketing", "Web Development", "Content Creation", "SEO", "Suuqgeyn"],
   openGraph: {
-    title: "OneStep Digital | Digital Marketing Agency",
+    title: "Digital Marketing & Web Development Agency in Mogadishu, Somalia | OneStep Digital",
     description: "Social media, videos, design, Meta ads and websites for Somali businesses.",
-    url: "https://onestepdigital.co",
+    url: "https://www.onestepdigital.co",
     siteName: "OneStep Digital",
     images: [
       {
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
         alt: "OneStep Digital Logo",
       },
     ],
-    locale: "so_SO",
+    locale: "en_US",
     type: "website",
   },
   twitter: {

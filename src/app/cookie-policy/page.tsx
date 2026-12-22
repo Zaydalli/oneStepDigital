@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata = {
+  alternates: { canonical: "https://www.onestepdigital.co/cookie-policy" },
   title: "Cookie Policy | OneStep Digital",
   description: "How OneStep Digital uses cookies and similar technologies on its website.",
 };
