@@ -22,39 +22,26 @@ export default function WorkPage() {
   return (
     <main>
       <JsonLd data={listing} />
-      <section className="p-hero">
-        <div className="p-wrap p-hero-grid">
+      <section className="p-wrap work-gallery" aria-labelledby="selected-work">
+        <div className="work-intro">
           <div>
-            <p className="p-kicker">OneStep Digital · International portfolio</p>
-            <h1>Digital work, <span>built to be experienced.</span></h1>
-            <p className="p-hero-lede">Web development, creative production and practical digital solutions for businesses and agencies.</p>
+            <p className="p-kicker">01 / Portfolio</p>
+            <h1 id="selected-work">Selected <span>work.</span><sup aria-label={`${projects.length} projects`}>({String(projects.length).padStart(2, "0")})</sup></h1>
           </div>
-          <aside className="p-hero-aside">
-            <small>Selected projects</small>
-            <strong>{String(projects.length).padStart(2, "0")}</strong>
-            <p>Mogadishu, Somalia<br />Remote digital services</p>
-          </aside>
-        </div>
-      </section>
-      <section aria-labelledby="selected-work" className="p-wrap p-section">
-        <div className="p-section-head">
-          <div><p className="p-kicker">01 / Portfolio</p><h2 id="selected-work">Selected work.</h2></div>
-          <p>Explore the actual interfaces, deliverables and published work behind each project.</p>
+          <p>Explore our websites, digital platforms and films. Open a project to see what we made and how it works.</p>
         </div>
         <div className="p-grid">
           {projects.map((p, index) => (
             <article key={p.slug} className="p-card">
               <Link href={`/work/${p.slug}`} className="p-card-link" aria-label={`Read case study: ${p.name}`}>
                 <PortfolioProof project={p} eager={index < 2} />
-                <div className="p-cover-body">
-                  <div className="p-card-meta"><span className="p-card-index">{String(index + 1).padStart(2, "0")} / {p.category}</span><span className="p-card-kind">{p.kind}</span></div>
-                  <h2>{p.name}</h2>
-                  <h3>{p.headline}</h3>
-                  <p className="p-card-desc">{p.intro}</p>
-                  <div className="p-card-bottom">
-                    <div className="p-tags">{p.tags.slice(0,3).map(tag => <span key={tag}>{tag}</span>)}</div>
-                    <span className="p-card-arrow" aria-hidden="true">View case <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
+                <div className="work-caption">
+                  <div>
+                    <p className="p-kicker">{String(index + 1).padStart(2, "0")} / {p.kind}</p>
+                    <h2>{p.name}</h2>
+                    <p>{p.headline}</p>
                   </div>
+                  <span aria-hidden="true">↗</span>
                 </div>
               </Link>
             </article>
