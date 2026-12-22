@@ -213,3 +213,33 @@
   .work-intro > p { margin-top:16px; max-width:52ch; font-size:15px; }
   .work-intro h1 { font-size:clamp(36px,12vw,80px); }
 }
+
+/* Service discovery and mixed-format creative proof. */
+.portfolio-shell .p-explore{margin:0 0 24px;padding:18px 20px 16px;background:var(--p-surface);border:1px solid var(--p-line);border-radius:16px;box-shadow:var(--p-shadow)}
+.portfolio-shell .p-filter-list{display:flex;flex-wrap:wrap;gap:8px}
+.portfolio-shell .p-filter-list button{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:8px 12px;font:inherit;font-size:12px;font-weight:750;line-height:1.25;border:1px solid var(--p-line);border-radius:9px;color:var(--p-text);background:var(--p-bg);cursor:pointer}
+.portfolio-shell .p-filter-list button span{font-size:11px;opacity:.8}
+.portfolio-shell .p-filter-list button[aria-pressed=true]{background:#2563eb;color:white;border-color:#2563eb}
+.portfolio-shell .p-filter-list button:focus-visible{outline:3px solid var(--p-sky);outline-offset:3px}
+.portfolio-shell .p-filter-note{display:flex;justify-content:space-between;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--p-line);font-size:12px;line-height:1.5;color:var(--p-sub)}
+.portfolio-shell .p-filter-note strong{color:var(--p-text);white-space:nowrap}
+.portfolio-shell .p-proof-poster{--proof-tint:#e7edf8;--proof-tint2:#cbd8ed}
+.portfolio-shell .p-proof-poster .p-frame{background:#e9eef7}
+.portfolio-shell .p-card .p-proof-poster .p-frame img,.portfolio-shell .p-card .p-proof-diagram .p-frame img{aspect-ratio:1.65;object-fit:contain;object-position:center}
+.portfolio-shell .p-case-figure .p-proof-poster .p-frame img{max-height:650px;object-fit:contain;background:#e9eef7}
+.portfolio-shell .p-proof-diagram{--proof-tint:#d9e7ff;--proof-tint2:#a9c6ef}
+.portfolio-shell .p-gallery img{max-height:650px;object-fit:contain;background:var(--p-bg);display:block}
+.portfolio-shell .p-video-gallery video{width:100%;height:360px;background:#0b1530;object-fit:contain;border:1px solid var(--p-line);border-radius:13px}
+@media(max-width:680px){.portfolio-shell .p-explore{padding:13px}.portfolio-shell .p-filter-list button{font-size:11px;padding:7px 10px;min-height:40px}.portfolio-shell .p-filter-note{display:block}.portfolio-shell .p-filter-note span{display:block;margin-top:4px}.portfolio-shell .p-video-gallery video{height:300px}}
+
+/* Keep the latest compact live gallery silhouette; fit different source media without cropping the creative. */
+.portfolio-shell .work-gallery .p-proof{padding:5% 5% 0}
+.portfolio-shell .work-gallery .p-proof-top{display:flex}
+.portfolio-shell .work-gallery .p-frame{height:clamp(205px,26vw,330px);display:flex;flex-direction:column}
+.portfolio-shell .work-gallery .p-framebar{flex-shrink:0}
+.portfolio-shell .work-gallery .p-frame img{height:100%;min-height:0;flex:1;aspect-ratio:auto}
+.portfolio-shell .work-gallery .p-proof-poster .p-frame img,.portfolio-shell .work-gallery .p-proof-diagram .p-frame img{aspect-ratio:auto}
+.portfolio-shell .work-gallery .gunaanad .p-frame{margin-bottom:0;border-radius:10px 10px 0 0}
+.portfolio-shell .work-gallery .work-caption{flex:1}
+.portfolio-shell .work-gallery .work-caption h2{margin-top:10px}
+.portfolio-shell .work-gallery .work-caption p:last-child{margin-top:9px}

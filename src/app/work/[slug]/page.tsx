@@ -34,7 +34,7 @@ export default async function CaseStudy({ params }: Props) {
     "@context": "https://schema.org", "@type": "CreativeWork",
     "@id": url, url, name: `${project.name}: ${project.headline}`,
     description: project.intro, image: `${siteUrl}${project.cover}`,
-    creator: { "@id": organization["@id"], "@type": "Organization", name: organization.name, url: siteUrl },
+    ...(project.kind === "Supplied identity sample" || project.kind === "Supplied design sample" ? {} : { creator: { "@id": organization["@id"], "@type": "Organization", name: organization.name, url: siteUrl } }),
     inLanguage: "en", keywords: project.tags.join(", "),
   };
   const breadcrumbs = {
@@ -59,7 +59,7 @@ export default async function CaseStudy({ params }: Props) {
               <h2>{project.headline}</h2>
               <p className="p-case-lede">{project.intro}</p>
               <div className="p-case-actions">
-                <a href={project.url} target="_blank" rel="noopener noreferrer" className="p-btn p-btn-blue">{project.cta} <span aria-hidden="true">↗</span></a>
+                {project.url ? <a href={project.url} target="_blank" rel="noopener noreferrer" className="p-btn p-btn-blue">{project.cta} <span aria-hidden="true">↗</span></a> : <Link href="/#contact" className="p-btn p-btn-blue">Discuss a similar project <span aria-hidden="true">↗</span></Link>}
                 <span className="p-case-kind">{project.kind}</span>
               </div>
             </div>
@@ -91,11 +91,18 @@ export default async function CaseStudy({ params }: Props) {
             {project.gallery.slice(1).map(img => (
               <figure key={img.src}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.src} alt={img.alt} width={project.slug === "gunaanad" ? 1440 : 1348} height={project.slug === "gunaanad" ? 810 : 926} loading="lazy" decoding="async" />
+                <img src={img.src} alt={img.alt} width={1440} height={900} loading="lazy" decoding="async" />
                 <figcaption>{img.caption}</figcaption>
               </figure>
             ))}
           </div>
+        </section>}
+        {!!project.videos?.length && <section className="p-gallery-section">
+          <p className="p-kicker">Actual video excerpts</p><h2 className="p-heading">See the edit.</h2>
+          <div className="p-gallery p-video-gallery">{project.videos.map(clip => <figure key={clip.src}>
+            <video src={clip.src} poster={clip.poster} controls preload="none" playsInline muted aria-label={clip.caption} />
+            <figcaption>{clip.caption}</figcaption>
+          </figure>)}</div>
         </section>}
         <aside className="p-evidence"><h2>What is verified</h2><p>{project.evidence}</p></aside>
         <div className="p-endline">
