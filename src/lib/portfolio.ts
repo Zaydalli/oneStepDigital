@@ -133,7 +133,7 @@ export const projects: Project[] = [
     ],
     "evidence": "Live interface demonstration. Real payment processing, sales, stock and paid client status have not been verified or claimed. Homepage and menu captured on 22 December 2026.",
     "kind": "Live demonstration",
-    "url": "https://baraada-coffe.vercel.app",
+    "url": "https://baraada-coffe.netlify.app/",
     "cta": "View live demo",
     "cover": "/media/work/baraada-home.jpg",
     "alt": "Baraada Coffee demonstration website homepage",
