@@ -1,7 +1,6 @@
 "use client";
 
 // Monthly packages in the style of the OneStep flyer. PACKAGES and MonthStrip are shared with other sections.
-import { useState } from "react";
 import { Bot, Camera, Check, ChevronRight, Image as ImageIcon, MapPin, Megaphone, MessageCircle, Monitor, PenTool, Play, QrCode, Sparkles } from "lucide-react";
 import { bi, useLang, type Bi, type Lang } from "@/lib/i18n";
 import { askAssistant } from "@/lib/ask";
@@ -79,7 +78,6 @@ const EXTRAS: { Icon: typeof Check; label: Bi }[] = [
 /** The packages flyer as a section: navy-to-blue background, white cards with the price on top,
  *  a navy arched panel with the list, and a "Buy now" button sitting on the card's bottom edge. */
 export default function Packages() {
-  const [plan, setPlan] = useState("standard");
   const { t, pick, lang } = useLang();
   return (
     <section id="pricing" className="scroll-mt-20 bg-[linear-gradient(160deg,#0B2A8F_0%,#0B4FD8_45%,#0A1E66_100%)] py-12 text-white lg:py-16">
@@ -90,16 +88,14 @@ export default function Packages() {
           <p className="mt-4 text-[clamp(13px,1.6vw,18px)] font-semibold uppercase tracking-[0.3em] text-sky-300">{t("Monthly Packages", "Xirmooyinka Billaha ah")}</p>
         </div>
 
-        <div className="plan-switch lg:hidden" role="group" aria-label={t("Monthly package","Xirmo bille ah")}>
-          {PACKAGES.map(p => <button key={p.key} type="button" aria-pressed={p.key===plan} aria-controls={`plan-${p.key}`} onClick={()=>setPlan(p.key)}>{p.name}</button>)}
-        </div>
-        <div className="plans mx-auto grid max-w-md gap-5 lg:mt-10 lg:max-w-none lg:grid-cols-3">
+        <div className="mx-auto mt-12 grid max-w-sm gap-12 lg:mt-14 lg:max-w-none lg:grid-cols-3 lg:items-start lg:gap-6">
           {PACKAGES.map(p => {
             const hi = p.recommended;
             return (
-              <article key={p.key} id={`plan-${p.key}`} aria-labelledby={`pkg-${p.key}`} className={`plan ${hi ? "featured" : ""} ${plan===p.key?"flex":"hidden lg:flex"}`}>
-                <p className="price">${p.price}</p>
-                <div className="grow">
+              <article key={p.key} aria-labelledby={`pkg-${p.key}`}
+                className={`relative rounded-[26px] bg-gradient-to-b from-white to-blue-50 p-3 pb-9 text-ink shadow-[0_24px_50px_-20px_rgba(2,10,50,0.7)] ${hi ? "ring-[3px] ring-wa shadow-[0_0_44px_rgba(37,211,102,0.4)] lg:-mt-5" : "lg:mt-4"}`}>
+                <p className="font-display py-4 text-center text-[clamp(44px,4.6vw,56px)] font-extrabold leading-none tabular-nums">${p.price}</p>
+                <div className="rounded-b-[18px] rounded-t-[999px_90px] bg-gradient-to-b from-[#123A9C] to-ink px-5 pb-8 pt-7 text-white">
                   <h3 id={`pkg-${p.key}`} className="font-display text-center text-xl font-extrabold uppercase tracking-wide">{p.name}</h3>
                   <p className="mt-0.5 text-center text-xs font-bold uppercase tracking-wider text-sky-300">{t("Monthly package", "Xirmo bille ah")}</p>
                   <ul className="mt-5 divide-y divide-white/10 text-[14px]">
@@ -112,7 +108,7 @@ export default function Packages() {
                   </ul>
                 </div>
                 <a href={waLink(p, lang)} target="_blank" rel="noopener noreferrer"
-                  className="buy">
+                  className="absolute -bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-wa px-8 py-3 text-[15px] font-extrabold uppercase tracking-wider text-wa-ink hover:brightness-95 shadow-lg shadow-blue-950/40 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   {t("Buy now", "Iibso hadda")} <ChevronRight size={18} strokeWidth={3} />
                   <span className="sr-only"> — {p.name}, WhatsApp</span>
                 </a>
