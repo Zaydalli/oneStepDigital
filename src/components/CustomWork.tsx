@@ -5,6 +5,7 @@
 import { Plus, ArrowRight, ArrowUpRight, Bot, Clapperboard, Code2, Megaphone, Palette, PenTool, QrCode, Share2, Target, type LucideIcon } from "lucide-react";
 import { askAssistant } from "@/lib/ask";
 import { bi, useLang, type Bi } from "@/lib/i18n";
+import { socialMarketingRoutes } from "@/lib/social-marketing-routes";
 
 type Service = { Icon: LucideIcon; title: Bi; desc: Bi; ask?: Bi };
 
@@ -24,7 +25,7 @@ const CUSTOM: Service[] = [
 ];
 
 export default function CustomWork() {
-  const { t, pick } = useLang();
+  const { t, pick, lang } = useLang();
   return (
     <section id="services" className="scroll-mt-24 bg-slate-50 py-12 lg:py-12 dark:bg-slate-900/40">
       <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
@@ -32,6 +33,8 @@ export default function CustomWork() {
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
           {t("Monthly work is in the packages. Anything else gets a quote on WhatsApp", "Shaqada bille ah waa xirmooyinka. Wixii kale qiimo ayaan WhatsApp-ka kuugu soo diraynaa")}
         </p>
+
+        <a href={socialMarketingRoutes[lang]} className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand dark:text-glow">{t("Explore Social Media Marketing", "Eeg Adeegga Suuqgeynta Baraha Bulshada")} <ArrowRight size={15} aria-hidden="true" /></a>
 
         {/* Monthly: navy cards */}
         <h3 className="mt-7 text-xs font-bold uppercase tracking-[0.12em] text-brand dark:text-sky-300">{t("In the monthly packages", "Xirmooyinka bille ah")}</h3>
