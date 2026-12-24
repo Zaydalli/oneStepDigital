@@ -7,11 +7,12 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "./ThemeToggle";
 import { LangToggle, useLang } from "@/lib/i18n";
+import { socialMarketingRoutes } from "@/lib/social-marketing-routes";
 
-export default function Navbar() {
-  const { t } = useLang();
+export default function Navbar({ light = false }: { light?: boolean }) {
+  const { t, lang } = useLang();
   // The header sits at the top of the page and scrolls away with it; it does not follow the visitor down or up.
-  const isScrolled = false;
+  const isScrolled = light;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Lock body scroll when mobile menu is open
@@ -26,7 +27,12 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
-  const navLinks = [
+  const navLinks = light ? [
+    { name: t("Home", "Bogga hore"), href: "/" },
+    { name: t("Social Media", "Baraha Bulshada"), href: socialMarketingRoutes[lang] },
+    { name: t("Our Work", "Shaqadeenna"), href: "/work" },
+    { name: t("Pricing", "Qiimaha"), href: "/#pricing" },
+  ] : [
     { name: t("Services", "Adeegyada"), href: "/#services" },
     { name: t("Our Work", "Shaqadeenna"), href: "/work" },
     { name: t("Process", "Nidaamka"), href: "/#process" },
@@ -38,10 +44,10 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="absolute top-0 sm:top-4 inset-x-0 z-50 max-w-5xl mx-auto px-4 sm:px-6">
+      <header className={light ? "relative z-50 border-b border-slate-100 dark:border-slate-800 px-4 sm:px-8" : "absolute top-0 sm:top-4 inset-x-0 z-50 max-w-5xl mx-auto px-4 sm:px-6"}>
         <div 
           className={`transition-all duration-300 ${
-            isScrolled
+            light ? "mx-auto max-w-[1200px] py-3 sm:py-4" : isScrolled
               ? "bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-lg shadow-slate-900/5 rounded-2xl sm:rounded-full py-2 sm:py-2.5 px-4 sm:px-6"
               : "border border-transparent py-3 px-1 sm:px-2"
           } flex items-center justify-between`}

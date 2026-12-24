@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { socialMarketingRoutes } from "@/lib/social-marketing-routes";
 
 export default function Footer() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const services = [
     { name: t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), href: "/#pricing" },
     { name: t("Video Filming", "Duubis"), href: "/#pricing" },
-    { name: t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), href: "/#pricing" },
+    { name: t("Social Media Marketing", "Suuqgeynta Baraha Bulshada"), href: socialMarketingRoutes[lang] },
     { name: t("Websites & Apps", "Website & Apps"), href: "/#services" },
   ];
 
