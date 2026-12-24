@@ -1,6 +1,7 @@
 "use client";
 
 // Monthly packages in the style of the OneStep flyer. PACKAGES and MonthStrip are shared with other sections.
+import { useState } from "react";
 import { Bot, Camera, Check, ChevronRight, Image as ImageIcon, MapPin, Megaphone, MessageCircle, Monitor, PenTool, Play, QrCode, Sparkles } from "lucide-react";
 import { bi, useLang, type Bi, type Lang } from "@/lib/i18n";
 import { askAssistant } from "@/lib/ask";
@@ -71,13 +72,14 @@ const EXTRAS: { Icon: typeof Check; label: Bi }[] = [
   { Icon: QrCode, label: bi("QR Menu", "QR Menu") },
   { Icon: Megaphone, label: bi("Meta Campaign Management & Planning", "Maamulka & Qorsheynta Ololayaasha Meta") },
   { Icon: MessageCircle, label: bi("WhatsApp Business Setup", "Habeynta WhatsApp Business") },
-  { Icon: Bot, label: bi("AI Chatbot for your business", "AI Chatbot ganacsigaaga u socda") },
+  { Icon: Bot, label: bi("AI Chatbot", "AI Chatbot") },
   { Icon: MapPin, label: bi("Google Maps Listing & Setup", "Ku darista & Habeynta Google Maps") },
 ];
 
 /** The packages flyer as a section: navy-to-blue background, white cards with the price on top,
  *  a navy arched panel with the list, and a "Buy now" button sitting on the card's bottom edge. */
 export default function Packages() {
+  const [selected, setSelected] = useState("standard");
   const { t, pick, lang } = useLang();
   return (
     <section id="pricing" className="scroll-mt-20 bg-[linear-gradient(160deg,#0B2A8F_0%,#0B4FD8_45%,#0A1E66_100%)] py-12 text-white lg:py-16">
@@ -88,12 +90,22 @@ export default function Packages() {
           <p className="mt-4 text-[clamp(13px,1.6vw,18px)] font-semibold uppercase tracking-[0.3em] text-sky-300">{t("Monthly Packages", "Xirmooyinka Billaha ah")}</p>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-sm gap-12 lg:mt-14 lg:max-w-none lg:grid-cols-3 lg:items-start lg:gap-6">
+        <div role="group" aria-label={t("Monthly Packages", "Xirmooyinka Billaha ah")}
+          className="mx-auto mt-7 flex max-w-sm rounded-2xl border border-white/20 bg-ink/35 p-1 lg:hidden">
+          {PACKAGES.map(p => (
+            <button key={p.key} type="button" aria-controls={`plan-${p.key}`}
+              aria-pressed={selected === p.key} onClick={() => setSelected(p.key)}
+              className="min-h-11 flex-1 rounded-xl text-sm font-semibold text-white aria-pressed:bg-white aria-pressed:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-glow">
+              {p.name}
+            </button>
+          ))}
+        </div>
+        <div className="mx-auto mt-6 grid max-w-sm gap-12 lg:mt-14 lg:max-w-none lg:grid-cols-3 lg:items-start lg:gap-6">
           {PACKAGES.map(p => {
             const hi = p.recommended;
             return (
-              <article key={p.key} aria-labelledby={`pkg-${p.key}`}
-                className={`relative rounded-[26px] bg-gradient-to-b from-white to-blue-50 p-3 pb-9 text-ink shadow-[0_24px_50px_-20px_rgba(2,10,50,0.7)] ${hi ? "ring-[3px] ring-wa shadow-[0_0_44px_rgba(37,211,102,0.4)] lg:-mt-5" : "lg:mt-4"}`}>
+              <article key={p.key} id={`plan-${p.key}`} aria-labelledby={`pkg-${p.key}`}
+                className={`${selected === p.key ? "block" : "hidden lg:block"} relative rounded-[26px] bg-gradient-to-b from-white to-blue-50 p-3 pb-9 text-ink shadow-[0_24px_50px_-20px_rgba(2,10,50,0.7)] ${hi ? "ring-[3px] ring-wa shadow-[0_0_44px_rgba(37,211,102,0.4)] lg:-mt-5" : "lg:mt-4"}`}>
                 <p className="font-display py-4 text-center text-[clamp(44px,4.6vw,56px)] font-extrabold leading-none tabular-nums">${p.price}</p>
                 <div className="rounded-b-[18px] rounded-t-[999px_90px] bg-gradient-to-b from-[#123A9C] to-ink px-5 pb-8 pt-7 text-white">
                   <h3 id={`pkg-${p.key}`} className="font-display text-center text-xl font-extrabold uppercase tracking-wide">{p.name}</h3>
