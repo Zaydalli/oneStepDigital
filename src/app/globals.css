@@ -52,20 +52,6 @@ h1, h2, .font-display {
   font-size: .8125rem;
   gap: .5rem;
 }
-.hero-poster h1 {
-  white-space: normal;
-  font-size: clamp(1.75rem, 5.6vw, 3.75rem);
-  line-height: 1.08;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.hero-poster h1 .text-glow {
-  margin-top: .5rem;
-  font-size: clamp(1.125rem, 3.2vw, 2rem);
-  line-height: 1.2;
-  letter-spacing: -.015em;
-  font-weight: 700;
-}
 .hero-poster h1 + div {
   flex-direction: column;
   align-items: flex-start;
