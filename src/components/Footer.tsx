@@ -8,18 +8,18 @@ import { useLang } from "@/lib/i18n";
 export default function Footer() {
   const { t } = useLang();
   const services = [
-    { name: t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), href: "#pricing" },
-    { name: t("Video Filming", "Duubis"), href: "#pricing" },
-    { name: t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), href: "#pricing" },
-    { name: t("Websites & Apps", "Website & Apps"), href: "#services" },
+    { name: t("Professional Designs & AI-Generated Videos", "Naqshado & Muuqaallo AI"), href: "/#pricing" },
+    { name: t("Video Filming", "Duubis"), href: "/#pricing" },
+    { name: t("Social Media Management & Meta Ads", "Social Media Management & Meta ads"), href: "/#pricing" },
+    { name: t("Websites & Apps", "Website & Apps"), href: "/#services" },
   ];
 
   const company = [
-    { name: t("About the Company", "Xogta Shirkadda"), href: "#about" },
+    { name: t("About the Company", "Xogta Shirkadda"), href: "/about" },
     { name: t("Our Work", "Shaqadeenna"), href: "/work" },
-    { name: t("How We Work", "Nidaamka Shaqada"), href: "#process" },
-    { name: t("Packages & Pricing", "Xirmooyinka & Qiimaha"), href: "#pricing" },
-    { name: t("Contact Us", "Nala soo xiriir"), href: "#contact" },
+    { name: t("How We Work", "Nidaamka Shaqada"), href: "/#process" },
+    { name: t("Packages & Pricing", "Xirmooyinka & Qiimaha"), href: "/#pricing" },
+    { name: t("Contact Us", "Nala soo xiriir"), href: "/#contact" },
   ];
 
   const policies = [

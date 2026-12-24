@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { LangProvider } from "@/lib/i18n";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/outfit";
 import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -10,7 +11,7 @@ import MetaEvents from "@/components/MetaEvents";
 
 const META_PIXEL_ID = "29151464267851295";
 
-const inter = Inter({ subsets: ["latin"] });
+
 
 // Phones: when the keyboard opens, the page (and the fixed chat window) shrink above it instead of being covered.
 export const viewport: Viewport = { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
@@ -91,7 +92,7 @@ fbq('track', 'PageView');
         </noscript>
         {/* End Meta Pixel Code */}
       </head>
-      <body className={`${inter.className} bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased`}>
+      <body className={`bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

@@ -3,7 +3,7 @@
 // Problem and solution in two short cards: today (scattered chats) and with OneStep (a monthly system).
 // Each card opens with a small drawing of that state instead of a paragraph.
 import { ArrowDown, ArrowRight, Check, CheckCheck, X } from "lucide-react";
-import { motion } from "framer-motion";
+
 import { MonthStrip, PACKAGES } from "@/components/Packages";
 import { bi, useLang } from "@/lib/i18n";
 
@@ -13,7 +13,6 @@ const featured = PACKAGES.find(p => p.recommended) ?? PACKAGES[0];
 
 export default function About() {
   const { t, pick } = useLang();
-  const show = (delay: number) => ({ initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.45, delay } });
 
   return (
     <section id="about" className="scroll-mt-24 bg-white py-12 lg:py-12 dark:bg-slate-950">
@@ -24,14 +23,14 @@ export default function About() {
         </h2>
 
         <div className="mt-8 grid items-stretch gap-3 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-5">
-          <motion.div {...show(0)} className="rounded-[22px] bg-slate-50 p-6 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+          <div className="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
             <ScatteredChats />
             <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("Now", "Hadda")}</p>
             <ul className="mt-2 space-y-2">
               {BEFORE.map(b => <li key={b.en} className="flex items-start gap-2 text-[15px] font-medium text-ink dark:text-slate-200">
                 <X size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-red-500" />{pick(b)}</li>)}
             </ul>
-          </motion.div>
+          </div>
 
           <div aria-hidden="true" className="flex items-center justify-center">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sun text-ink shadow-sm">
@@ -39,14 +38,14 @@ export default function About() {
             </span>
           </div>
 
-          <motion.div {...show(0.12)} className="rounded-[22px] bg-ink p-6 text-white shadow-xl shadow-slate-900/15 dark:bg-gradient-to-b dark:from-ink-soft dark:to-ink dark:ring-1 dark:ring-sky-400/30">
+          <div className="rounded-2xl bg-ink p-6 text-white shadow-sm shadow-slate-900/15 dark:bg-gradient-to-b dark:from-ink-soft dark:to-ink dark:ring-1 dark:ring-sky-400/30">
             <OrderedMonth />
             <p className="mt-5 text-[11px] font-bold uppercase tracking-wide text-glow">{t("After OneStep", "OneStep kadib")}</p>
             <ul className="mt-2 space-y-2">
               {AFTER.map(b => <li key={b.en} className="flex items-start gap-2 text-[15px] font-medium">
                 <Check size={17} strokeWidth={3} className="mt-0.5 shrink-0 text-glow" />{pick(b)}</li>)}
             </ul>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

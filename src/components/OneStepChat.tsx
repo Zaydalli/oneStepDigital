@@ -87,14 +87,14 @@ export default function OneStepChat() {
     </div>}
     <button ref={toggle} type="button" aria-expanded={open || panel} aria-controls={open ? "onestep-chat" : "onestep-contact"} aria-label={open ? t("Close chat", "Xir chat-ka") : panel ? t("Close", "Xir") : t("Contact us", "Nala hadal")}
       onClick={() => { if (open) close(); else setPanel(p => !p); }}
-      className={`relative h-12 items-center gap-2 rounded-full bg-ink ${open ? "hidden sm:flex" : "flex"}  pl-1.5 pr-4 text-white shadow-xl shadow-slate-900/25 ring-1 ring-white/10 transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:bg-white dark:text-ink`} >
+      className={`relative h-12 items-center gap-2 rounded-full bg-ink ${open ? "hidden sm:flex" : "flex"} max-sm:w-12 justify-center sm:pl-1.5 sm:pr-4 text-white shadow-xl shadow-slate-900/25 ring-1 ring-white/10 transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:bg-white dark:text-ink`} >
       {open || panel
         ? <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 dark:bg-slate-200"><X size={18} /></span>
-        : <span className="flex -space-x-2" aria-hidden="true">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-wa text-wa-ink ring-2 ring-ink dark:ring-white [&_svg]:h-5 [&_svg]:w-5"><WhatsAppIcon /></span>
+        : <span className="flex sm:-space-x-2" aria-hidden="true">
+            <span className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full bg-wa text-wa-ink ring-2 ring-ink dark:ring-white [&_svg]:h-5 [&_svg]:w-5"><WhatsAppIcon /></span>
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white ring-2 ring-ink dark:ring-white"><Bot size={17} /></span>
           </span>}
-      <span className="font-display text-sm font-bold">{open || panel ? t("Close", "Xir") : t("Contact us", "Nala hadal")}</span>
+      <span className="hidden sm:block font-display text-sm font-bold">{open || panel ? t("Close", "Xir") : t("Contact us", "Nala hadal")}</span>
       {!open && pending.length > 0 && <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold text-white dark:border-slate-900" aria-label={t("Your quote is ready", "Qiimahaagii waa diyaar")}>{pending.length}</span>}
     </button>
   </div>;

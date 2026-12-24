@@ -1,9 +1,8 @@
 "use client";
 
 import Navbar from "@/components/Navbar";
-import Hero, { ServiceStrip } from "@/components/Hero";
+import Hero from "@/components/Hero";
 import { Testimonials, TrustedBy } from "@/components/Proof";
-import About from "@/components/About";
 import Packages from "@/components/Packages";
 import Process from "@/components/Process";
 import CustomWork from "@/components/CustomWork";
@@ -17,15 +16,13 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <Navbar />
-      <main className="overflow-x-clip">
+      <main className="studio overflow-x-clip">
         <Hero />
-        <ServiceStrip />
         <TrustedBy />
-        <Testimonials />
         <CustomWork />
         <Packages />
         <Process />
-        <About />
+        <Testimonials />
         <Contact />
       </main>
       <Footer />

@@ -2,7 +2,7 @@
 
 // Our services as cards. The three monthly services are in the packages (navy cards, link to pricing);
 // custom work has "Get a Quote", which opens the assistant (a few questions; the team sends the price on WhatsApp).
-import { ArrowRight, ArrowUpRight, Bot, Clapperboard, Code2, Megaphone, Palette, PenTool, QrCode, Share2, Target, type LucideIcon } from "lucide-react";
+import { Plus, ArrowRight, ArrowUpRight, Bot, Clapperboard, Code2, Megaphone, Palette, PenTool, QrCode, Share2, Target, type LucideIcon } from "lucide-react";
 import { askAssistant } from "@/lib/ask";
 import { bi, useLang, type Bi } from "@/lib/i18n";
 
@@ -26,7 +26,7 @@ const CUSTOM: Service[] = [
 export default function CustomWork() {
   const { t, pick } = useLang();
   return (
-    <section id="services" className="scroll-mt-24 bg-mist py-12 lg:py-12 dark:bg-slate-900/40">
+    <section id="services" className="scroll-mt-24 bg-slate-50 py-12 lg:py-12 dark:bg-slate-900/40">
       <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <h2 className="text-[clamp(26px,3vw,38px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">{t("Our Services", "Adeegyadeena")}</h2>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
@@ -34,41 +34,32 @@ export default function CustomWork() {
         </p>
 
         {/* Monthly: navy cards */}
-        <h3 className="mt-10 text-xs font-bold uppercase tracking-[0.12em] text-brand dark:text-sky-300">{t("In the monthly packages", "Xirmooyinka bille ah")}</h3>
-        <ul className="mt-4 grid gap-4 md:grid-cols-3">
+        <h3 className="mt-7 text-xs font-bold uppercase tracking-[0.12em] text-brand dark:text-sky-300">{t("In the monthly packages", "Xirmooyinka bille ah")}</h3>
+        <ul className="mt-4 grid gap-4 lg:grid-cols-3">
           {MONTHLY.map(({ Icon, title, desc }) => (
             <li key={title.en}>
-              <a href="#pricing" className="group flex h-full flex-col rounded-2xl bg-ink p-5 text-white sm:p-6 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-950/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow motion-reduce:transform-none">
-                <span className="flex items-center gap-3 md:block">
-                  <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-glow/15 text-glow md:h-11 md:w-11"><Icon size={21} aria-hidden="true" /></span>
-                  <span className="font-display block text-lg font-bold leading-tight md:mt-4 md:text-lg">{pick(title)}</span>
-                </span>
-                <span className="mt-3 flex-1 text-sm leading-relaxed text-slate-300 md:mt-2">{pick(desc)}</span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-glow md:mt-5">
-                  {t("View Packages", "Eeg xirmooyinka")} <ArrowRight size={15} className="transition group-hover:translate-x-0.5" />
-                </span>
-              </a>
+              <details className="service-detail">
+                <summary><span><Icon aria-hidden="true" size={20}/></span>{pick(title)}<Plus aria-hidden="true" size={17}/></summary>
+                <p>{pick(desc)}</p>
+                <a href="#pricing" className="service-link">{t("View Packages", "Eeg xirmooyinka")} <ArrowRight size={15} /></a>
+              </details>
             </li>
           ))}
         </ul>
 
         {/* Custom: white cards with Get a Quote */}
-        <h3 className="mt-10 text-xs font-bold uppercase tracking-[0.12em] text-brand dark:text-sky-300">{t("Custom work", "Shaqo gaar ah")}</h3>
+        <h3 className="mt-7 text-xs font-bold uppercase tracking-[0.12em] text-brand dark:text-sky-300">{t("Custom work", "Shaqo gaar ah")}</h3>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CUSTOM.map(({ Icon, title, desc, ask }) => (
-            <li key={title.en} className="flex flex-col rounded-2xl bg-white p-5 ring-1 sm:p-6 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-              <div className="flex items-center gap-3 sm:block">
-                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-brand/10 text-brand sm:h-11 sm:w-11 dark:bg-sky-400/10 dark:text-sky-300"><Icon size={21} aria-hidden="true" /></span>
-                <h4 className="font-display text-lg font-bold leading-tight text-ink sm:mt-4 sm:text-lg dark:text-white">{pick(title)}</h4>
-              </div>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600 sm:mt-2 dark:text-slate-400">{pick(desc)}</p>
-              <button type="button" onClick={() => askAssistant(pick(ask!))}
-                className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full border-[1.5px] border-ink px-4 py-2 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-glow dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-ink">
-                {t("Get a Quote", "Hel qiimo")} <ArrowUpRight size={15} />
-              </button>
+            <li key={title.en}>
+              <details className="service-detail">
+                <summary><span><Icon aria-hidden="true" size={20}/></span>{pick(title)}<Plus aria-hidden="true" size={17}/></summary>
+                <p>{pick(desc)}</p>
+                <button type="button" className="service-link" onClick={()=>askAssistant(pick(ask!))}>{t("Get a Quote", "Hel qiimo")} <ArrowUpRight size={15}/></button>
+              </details>
             </li>
           ))}
-          <li className="flex flex-col justify-center rounded-2xl border-2 border-dashed sm:col-span-2 lg:col-span-3 border-slate-300 p-6 dark:border-slate-700">
+          <li className="other-service rounded-2xl border border-dashed sm:col-span-2 lg:col-span-3 border-slate-300 p-6 dark:border-slate-700">
             <p className="font-display text-xl font-bold text-ink dark:text-white">{t("Something else?", "Wax kale?")}</p>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t("Tell us what you need", "Noo sheeg waxaad u baahan tahay")}</p>
             <button type="button" onClick={() => askAssistant(t("I need a custom service", "Adeeg gaar ah ayaan rabaa"))}

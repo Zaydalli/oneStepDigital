@@ -1,6 +1,7 @@
 "use client";
 
 // Proof sections: the clients who work with us, and what they said. Testimonials are the clients' own words (Somali); English shows a translation.
+import { useState } from "react";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
 
@@ -27,49 +28,45 @@ const H2 = "font-extrabold leading-[0.95] tracking-tight text-[clamp(26px,3vw,38
 
 export function TrustedBy() {
   const { t } = useLang();
-    return (
-    <section className="bg-[#F5F4F0] py-10 lg:py-12 dark:bg-slate-900">
-      <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
+  return (
+    <section className="clients mx-auto max-w-5xl px-5 text-center">
+      <h2 className="mt-3 max-w-3xl text-[clamp(24px,2.8vw,36px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">
+          {t("Businesses We’ve Worked With", "Ganacsiyo aan la shaqaynay")}
+        </h2>
+      <ul className="mt-7 flex items-center justify-evenly gap-5" aria-label={t("Clients", "Macaamiisha")}>
+        {CLIENTS.map(c => <li key={c.name}><Image src={c.src} alt={c.name} width={c.w} height={c.h} className="h-12 w-auto object-contain sm:h-16 dark:rounded-lg dark:bg-white dark:p-1" /></li>)}
+      </ul>
+    </section>
+  );
+}
+
+export function ClientIntro() {
+  const { t } = useLang();
+  return <div className="mx-auto max-w-5xl px-5 pt-12 sm:px-8">
         <p className="text-sm font-bold uppercase tracking-[0.06em] text-brand dark:text-sky-300">
           {t("Selected Clients", "Macaamiisheena")}
         </p>
-        <h2 className="mt-3 max-w-3xl text-[clamp(24px,2.8vw,36px)] font-extrabold leading-none tracking-tight text-ink dark:text-white">
-          {t("Businesses We’ve Worked With", "Ganacsiyo aan la shaqaynay")}
-        </h2>
+
         <p className="mt-4 max-w-2xl text-slate-600 dark:text-slate-400">
           {t(
             "We’ve provided digital marketing services to businesses in retail, technology, and medical supplies across Somalia and Tanzania.",
             "Waxaan adeegyo suuqgeyn dijitaal ah u qabanay ganacsiyo ka shaqeeya tafaariiqda, tiknoolajiyada iyo agabka caafimaadka ee Soomaaliya iyo Tanzania.",
           )}
         </p>
-      </div>
-      {/* Laptops: the three logos once, still. Phones: they slide (two copies, so the loop has no gap). */}
-      <ul className="mx-auto mt-12 hidden max-w-5xl items-center justify-center gap-24 px-8 md:flex" aria-label={t("Clients", "Macaamiisha")}>
-        {CLIENTS.map(c => <li key={c.name}><Image src={c.src} alt={c.name} width={c.w} height={c.h} className="h-24 w-auto dark:rounded-xl dark:bg-white dark:p-2" /></li>)}
-      </ul>
-      <div className="mt-10 overflow-hidden md:hidden">
-        <ul className="logo-strip flex w-max" aria-label={t("Clients", "Macaamiisha")}>
-          {[...CLIENTS, ...CLIENTS].map((c, i) => (
-            <li key={i} aria-hidden={i >= CLIENTS.length} className="flex-none pr-16">
-              <Image src={c.src} alt={i < CLIENTS.length ? c.name : ""} width={c.w} height={c.h} className="h-16 w-auto dark:rounded-xl dark:bg-white dark:p-2" />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
+  </div>;
 }
 
 export function Testimonials() {
+  const [current, setCurrent] = useState(0);
   const { t, lang } = useLang();
   return (
-    <section className="bg-[#F2FBF5] py-12 lg:py-12 dark:bg-slate-950">
+    <section className="reviews bg-slate-50 py-12 lg:py-12 dark:bg-slate-950">
       <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <h2 className={H2}>{t("What clients say", "Waxay macaamiishu yiraahdeen")}</h2>
         <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t("In their own words: businesses we work with every month", "Erayadooda: ganacsiyada aan bil kasta la shaqeyno")}</p>
-        <div className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-pl-5 gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 md:mt-10 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
-          {QUOTES.map(q => (
-            <figure key={q.client} className="flex w-[80%] flex-none snap-start flex-col gap-3 rounded-[20px] bg-white p-5 ring-1 ring-wa/20 sm:w-[60%] md:w-auto md:flex-auto md:gap-6 md:p-8 dark:bg-slate-900 dark:ring-0">
+        <div className="mt-7 grid gap-5 md:grid-cols-3">
+          {QUOTES.map((q,i) => (
+            <figure key={q.client} className={`${current === i ? "flex" : "hidden md:flex"} flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:p-6 dark:border-slate-700 dark:bg-slate-900`}>
               <div role="img" aria-label={t("5 out of 5 stars", "5 xiddigood oo 5 ka mid ah")} className="flex gap-1">
                 {[0, 1, 2, 3, 4].map(i => (
                   <svg key={i} aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#F5B301"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg>
@@ -81,6 +78,9 @@ export function Testimonials() {
               </figcaption>
             </figure>
           ))}
+        </div>
+        <div className="mt-3 flex justify-center md:hidden">
+          {QUOTES.map((q,i) => <button key={q.client} type="button" aria-label={q.client} aria-pressed={i===current} onClick={()=>setCurrent(i)} className="grid size-11 place-items-center"><span className={i===current?"h-2 w-6 rounded-full bg-brand dark:bg-glow":"size-2 rounded-full bg-slate-300"} /></button>)}
         </div>
       </div>
     </section>

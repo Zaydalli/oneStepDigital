@@ -62,18 +62,18 @@ export default function Contact() {
       <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
         {/* Top Dominant CTA Banner */}
-        <div className="max-w-3xl mb-10">
+        <div className="max-w-3xl mb-7">
           <p className="text-sm font-bold uppercase tracking-[0.06em] text-glow">{t("Contact Us", "Nala soo xiriir")}</p>
           <h2 className="mt-3 text-[clamp(26px,3vw,38px)] max-w-4xl font-extrabold leading-[0.95] tracking-tight text-white">
             {t("Ready to modernize your business?", "Diyaar ma u tahay inaad ganacsigaaga casriyeyso?")}
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-base">
+          <p className="mt-3 text-base leading-relaxed text-slate-300 sm:text-base">
             {t("Contact us on WhatsApp or fill out this form, and we\u2019ll get in touch with you", "Nagala soo xiriir WhatsApp-ka ama buuxi foomkan, annaga ayaa kula soo xiriiri doonno")}
           </p>
         </div>
 
         {/* 2-Column Grid: Contact Info & Form */}
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
           {/* Left Column: Direct Info Cards (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
@@ -81,7 +81,7 @@ export default function Contact() {
               href="https://wa.me/252615894875" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="p-5 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-wa/60 transition-all flex items-center gap-4 group"
+              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-wa/60 transition-all flex items-center gap-4 group"
             >
               <div className="w-13 h-13 rounded-2xl bg-wa/10 text-wa flex items-center justify-center shrink-0 border border-wa/25 group-hover:scale-105 transition-transform">
                 <WhatsAppIcon size={24} />
@@ -96,7 +96,7 @@ export default function Contact() {
 
             <a 
               href="mailto:info@onestepdigital.co" 
-              className="p-5 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-brand/50 transition-all flex items-center gap-4 group"
+              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-brand/50 transition-all flex items-center gap-4 group"
             >
               <div className="w-13 h-13 rounded-2xl bg-brand/10 dark:bg-brand/20 text-brand flex items-center justify-center shrink-0 border border-brand/20 group-hover:scale-105 transition-transform">
                 <Mail size={24} />
@@ -109,7 +109,7 @@ export default function Contact() {
               </div>
             </a>
 
-            <div className="p-5 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex items-center gap-4">
+            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex items-center gap-4">
               <div className="w-13 h-13 rounded-2xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-200/60 dark:border-sky-900/50">
                 <MapPin size={24} />
               </div>
@@ -123,12 +123,8 @@ export default function Contact() {
           </div>
 
           {/* Right Column: Contact Form (7 cols) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="lg:col-span-7 bg-white dark:bg-slate-900 p-8 sm:p-10 rounded-[28px] shadow-xl shadow-slate-900/5 border border-slate-200/90 dark:border-slate-800/90"
+          <div
+            className="lg:col-span-7 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm shadow-slate-900/5 border border-slate-200/90 dark:border-slate-800/90"
           >
             <h3 className="text-xl font-semibold text-ink dark:text-white mb-6">{t("Send Us a Message", "Noo soo dir fariin")}</h3>
 
@@ -174,11 +170,12 @@ export default function Contact() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Your Name", "Magacaaga")} *</label>
+                  <label htmlFor="contact-name" className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Your Name", "Magacaaga")} *</label>
                   <input 
                     type="text" 
                     placeholder={t("e.g. Ahmed Ali", "Tusaale: Axmed Cali")}
-                    value={formData.name}
+                    id="contact-name"
+                  value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all dark:text-white text-sm sm:text-base"
@@ -186,11 +183,12 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Business Name", "Magaca ganacsiga")} *</label>
+                  <label htmlFor="contact-businessName" className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Business Name", "Magaca ganacsiga")} *</label>
                   <input 
                     type="text" 
                     placeholder={t("e.g. Safari Cafe", "Tusaale: Safari Cafe")}
-                    value={formData.businessName}
+                    id="contact-businessName"
+                  value={formData.businessName}
                     onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                     required
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-all dark:text-white text-sm sm:text-base"
@@ -199,10 +197,11 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("WhatsApp Number", "Number-ka WhatsApp-ka")} *</label>
+                <label htmlFor="contact-whatsapp" className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("WhatsApp Number", "Number-ka WhatsApp-ka")} *</label>
                 <input 
                   type="tel" 
                   placeholder="+252 61..."
+                  id="contact-whatsapp"
                   value={formData.whatsapp}
                   onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                   required
@@ -211,10 +210,11 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Your Message", "Fariintaada")} *</label>
+                <label htmlFor="contact-message" className="block text-xs sm:text-sm font-bold text-ink dark:text-slate-200 mb-1.5">{t("Your Message", "Fariintaada")} *</label>
                 <textarea 
                   placeholder={t("Tell us which service you need...", "Noo sheeg adeegga aad u baahan tahay...")}
                   rows={3}
+                  id="contact-message"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   required
@@ -231,7 +231,7 @@ export default function Contact() {
                 {formStatus !== "submitting" && <Send size={18} />}
               </button>
             </form>
-          </motion.div>
+          </div>
 
         </div>
 

@@ -27,12 +27,13 @@ export default function Navbar() {
   }, [isMobileMenuOpen]);
 
   const navLinks = [
-    { name: t("Services", "Adeegyada"), href: "#services" },
+    { name: t("Services", "Adeegyada"), href: "/#services" },
     { name: t("Our Work", "Shaqadeenna"), href: "/work" },
-    { name: t("Process", "Nidaamka"), href: "#process" },
-    { name: t("Pricing", "Qiimaha"), href: "#pricing" },
-    { name: t("Solutions", "Xalalka"), href: "#about" },
-    { name: t("Contact", "Xiriirka"), href: "#contact" },
+    { name: t("Process", "Nidaamka"), href: "/#process" },
+    { name: t("Pricing", "Qiimaha"), href: "/#pricing" },
+    { name: t("Solutions", "Xalalka"), href: "/solutions" },
+    { name: t("About", "Nagu saabsan"), href: "/about" },
+    { name: t("Contact", "Xiriirka"), href: "/#contact" },
   ];
 
   return (
@@ -46,7 +47,7 @@ export default function Navbar() {
           } flex items-center justify-between`}
         >
           {/* Logo */}
-          <a href="#" className="flex items-center group">
+          <a href="/" className="flex items-center group">
             <Image 
               src="/logo-wordmark.webp" 
               alt="OneStep Digital Logo" 
@@ -66,7 +67,7 @@ export default function Navbar() {
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-4">
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -83,7 +84,7 @@ export default function Navbar() {
             <LangToggle onDark={!isScrolled} />
             <ThemeToggle onDark={!isScrolled} />
             <a
-              href="#pricing"
+              href="/#pricing"
               className={`px-5 py-2.5 rounded-full font-semibold text-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 bg-wa text-wa-ink hover:brightness-95 ${isScrolled ? "shadow-md shadow-wa/25" : ""}`}
             >
               <span>{t("Order a package", "Dalbo xirmo")}</span>
@@ -153,7 +154,7 @@ export default function Navbar() {
               {/* CTAs inside drawer */}
               <div className="flex flex-col gap-3 pt-2">
                 <a
-                  href="#pricing"
+                  href="/#pricing"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="w-full bg-wa hover:brightness-95 text-wa-ink text-center py-3.5 rounded-full font-bold text-base shadow-lg shadow-brand/25 flex items-center justify-center gap-2"
                 >
