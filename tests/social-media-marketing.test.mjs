@@ -17,8 +17,12 @@ for (const [path, lang, heading] of [[en,'en','Social Media Marketing in Mogadis
     }
     const other = lang === 'en' ? so : en;
     assert.ok(new RegExp(`<a[^>]*href="${other}"`).test(html), 'missing crawlable language switch link');
-    assert.ok(html.includes('href="/work/tigaadsan-diagnostics"'));
-    assert.ok(html.includes('href="/work/binu-khalifa-computers"'));
+    assert.ok(html.includes('href="/work"'),'missing portfolio link');
+    assert.ok(html.includes('href="/#pricing"'),'missing package link');
+    assert.ok(html.includes('marketing-ugbaad'), 'approved Ugbaad poster missing');
+    assert.ok(html.includes('marketing-tigaadsan'), 'user supplied poster missing');
+    assert.ok(!html.includes('id="marketing-work"'), 'duplicate work section remains');
+    assert.ok(html.includes('marketing-hero-visual'), 'visual hero missing');
     assert.ok(html.includes('https://wa.me/252615894875'));
   });
 }
