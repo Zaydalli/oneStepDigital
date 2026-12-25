@@ -3,7 +3,7 @@ import HomePage from "@/components/HomePage";
 import JsonLd from "@/components/JsonLd";
 import { organization, siteUrl } from "@/lib/portfolio";
 
-const title = "Social Media Marketing & AI Video Agency in Mogadishu, Somalia | OneStep Digital";
+const title = "Social Media Marketing Agency in Mogadishu, Somalia | OneStep Digital";
 const description = "OneStep Digital helps Somali businesses grow with social media management, posters, filmed and AI videos, paid advertising and website development.";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: siteUrl },
