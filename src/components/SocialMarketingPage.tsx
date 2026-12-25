@@ -10,6 +10,13 @@ import { socialMarketingRoutes } from "@/lib/social-marketing-routes";
 import { siteUrl } from "@/lib/portfolio";
 import styles from "./SocialMarketingPage.module.css";
 
+const caseLinks = [
+  ["Tigaadsan Diagnostics", "tigaadsan-diagnostics"],
+  ["Ugbaad Mall", "ugbaad-mall"],
+  ["Deegan Computers", "deegan-company"],
+  ["Binu Khalifa Computers", "binu-khalifa-computers"],
+] as const;
+
 const whatsapp = "https://wa.me/252615894875";
 const clients = [
   ["/media/client-tigaadsan.webp", "Tigaadsan Diagnostics"],
@@ -56,6 +63,10 @@ export default function SocialMarketingPage({lang}: {lang: MarketingLanguage}) {
           {clients.map(([src,name])=><Image key={name} src={src} alt={name} width={112} height={44} className={styles.clientLogo}/>)}
         </div><span className={styles.regions}>{c.regions}</span>
       </section>
+      <nav className={styles.wrap + " " + styles.caseLinks} aria-label={lang === "so" ? "Daraasadaha shaqadeenna" : "Client case studies"}>
+        <p>{lang === "so" ? "Eeg mashruucyada" : "Explore case studies"}</p>
+        <div>{caseLinks.map(([name, slug]) => <Link key={slug} href={`/work/${slug}`}>{name}<ArrowUpRight size={13} aria-hidden="true" /></Link>)}</div>
+      </nav>
       <section className={styles.services} aria-labelledby="marketing-services">
         <div className={styles.wrap+" "+styles.servicesGrid}>
           <div><p className={styles.kicker}>{c.servicesLabel}</p><h2 id="marketing-services">{c.servicesTitle}</h2><p className={styles.servicesIntro}>{c.servicesIntro}</p></div>

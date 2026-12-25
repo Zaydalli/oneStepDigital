@@ -75,27 +75,27 @@ export const projects: Project[] = [
   {
     "slug": "tigaadsan-diagnostics",
     "name": "Tigaadsan Diagnostics",
-    "category": "Healthcare product campaigns",
-    "headline": "Medical supply campaign creatives",
-    "intro": "Historical product advertisements for a medical supplies business, bringing branded product photography and clear calls to action together.",
-    "challenge": "Present selected medical products in recognisable, readable promotional formats.",
-    "solution": "Consistent green-and-white layouts for product creatives and short-form video compositions.",
+    "category": "Healthcare social media marketing · Somalia",
+    "headline": "Medical supply campaigns in Mogadishu",
+    "intro": "Product-led social media campaigns presenting medical and laboratory supplies through branded visuals and short-form advertising.",
+    "challenge": "Make medical supply products recognisable and their information easy for healthcare buyers to understand in a busy social feed.",
+    "solution": "A consistent green-and-white creative system, clear product messaging and short-form videos built around the products and brand identity.",
     "deliverables": [
       [
+        "Content planning",
+        "Product and brand content planned for Facebook, Instagram and TikTok."
+      ],
+      [
         "Product posters",
-        "Diabetes care and wound-care product promotions."
+        "Branded advertisements for medical and laboratory supplies, including diabetes and wound care."
       ],
       [
         "Short-form video",
-        "Branded video frame from a historical advertisement."
-      ],
-      [
-        "Paid social creative",
-        "Supplied images are from historical campaign assets."
+        "Product presentations and campaign video creative tailored to online audiences."
       ]
     ],
-    "evidence": "Actual historical creatives; not medical advice, an endorsement, a current product offer or sales result. No spend, patient information or conversion figures are shown.",
-    "kind": "Historical campaign",
+    "evidence": "The posters and video excerpts shown are actual campaign creatives. No sales or patient outcomes are claimed.",
+    "kind": "Campaign creative",
     "url": "",
     "cta": "",
     "cover": "/media/work/tigaadsan-diabetes.jpg",
@@ -125,6 +125,11 @@ export const projects: Project[] = [
         "src": "/media/work/tigaadsan-product-video-2.jpg",
         "alt": "Tigaadsan product presentation showing Foley catheter packaging",
         "caption": "Actual frame from supplied product advertising video"
+      },
+      {
+        "src": "/media/work/marketing-tigaadsan.jpg",
+        "alt": "Tigaadsan blood lancet promotional artwork",
+        "caption": "Product promotional artwork"
       }
     ],
     "tags": [
@@ -201,27 +206,27 @@ export const projects: Project[] = [
   {
     "slug": "deegan-company",
     "name": "Deegan Company",
-    "category": "Retail video advertising",
-    "headline": "Technology product video creatives",
-    "intro": "Actual retail product advertising videos for computers, monitors and printers.",
-    "challenge": "Present technology products in concise promotional video formats.",
-    "solution": "Use a product-led visual sequence, branded details and distinct vertical and horizontal formats.",
+    "category": "Technology retail video advertising · Tanzania",
+    "headline": "Computers and printers, brought to video",
+    "intro": "Product-led advertising videos for laptops, printers and monitors, designed to help retail shoppers recognise products and understand their features.",
+    "challenge": "Present technology product details clearly and quickly in formats that work across social feeds.",
+    "solution": "A concise product-led visual sequence, retailer branding and vertical and horizontal edits suited to different placements.",
     "deliverables": [
       [
-        "Laptop creative",
-        "Vertical video advertisement."
+        "Laptop promotion",
+        "A vertical product-led advertising video."
       ],
       [
-        "Printer and monitor creative",
-        "Horizontal promotional video."
+        "Printer and monitor promotion",
+        "A horizontal promotional video."
       ],
       [
         "Visual proof",
-        "Frames and optional short excerpts taken from the supplied files."
+        "Actual video frames and short excerpts from the supplied advertisements."
       ]
     ],
-    "evidence": "Actual historical promotional videos; neither current prices nor campaign outcomes are claimed. No ad account metrics or private data included.",
-    "kind": "Historical creative",
+    "evidence": "The images and short clips are from actual advertisements. Historical prices and offers are not current; no sales or conversion results are claimed.",
+    "kind": "Campaign creative",
     "url": "",
     "cta": "",
     "cover": "/media/work/deegan-laptops.jpg",
@@ -371,26 +376,26 @@ export const projects: Project[] = [
   {
     "slug": "ugbaad-mall",
     "name": "Ugbaad Mall",
-    "category": "Retail promotional design",
-    "headline": "Multi-category retail advertising poster",
-    "intro": "A supplied promotional poster with a clear headline, customer-focused composition and a range of product categories.",
-    "challenge": "Bring several retail categories into a single legible promotional composition.",
-    "solution": "Use a central hero image, product tiles and an identity-led colour palette.",
+    "category": "Retail social media creative · Somalia",
+    "headline": "One shopping destination, many everyday needs",
+    "intro": "Retail campaign artwork introducing Ugbaad Mall’s range of fashion, accessories and household essentials to shoppers in Mogadishu.",
+    "challenge": "Communicate a wide range of products without overwhelming shoppers with a long list of categories.",
+    "solution": "A clear Somali-language shopping message, product-focused visual hierarchy and consistent blue-and-green branding that invites shoppers to visit.",
     "deliverables": [
       [
-        "Retail poster",
-        "Multi-category promotional composition."
+        "Retail promotional artwork",
+        "A multi-category poster and lifestyle product showcase."
       ],
       [
-        "Visual hierarchy",
-        "Headline, product categories and contact details."
+        "Visual direction",
+        "A clear focal point, recognisable identity and customer-focused messaging."
       ],
       [
-        "Design sample",
-        "Original artwork supplied for portfolio consideration."
+        "Campaign concept",
+        "A one-stop shopping story for future short-form creative."
       ]
     ],
-    "evidence": "User-supplied creative sample. Publication, campaign results, authorship beyond the supplied work and current commercial terms are not independently verified.",
+    "evidence": "The portfolio displays supplied promotional artwork. Campaign publication and performance are not independently verified.",
     "kind": "Supplied design sample",
     "url": "",
     "cta": "",
@@ -401,14 +406,20 @@ export const projects: Project[] = [
         "src": "/media/work/ugbaad-mall.jpg",
         "alt": "Ugbaad Mall retail promotional poster",
         "caption": "Supplied promotional artwork"
+      },
+      {
+        "src": "/media/work/marketing-ugbaad.png",
+        "alt": "Ugbaad Mall lifestyle promotional artwork",
+        "caption": "Supplied multi-category lifestyle artwork"
       }
     ],
     "tags": [
-      "Graphic design",
+      "Social media creative",
       "Retail creative",
       "Poster design"
     ],
     "groups": [
+      "social",
       "design"
     ],
     "visual": "poster",
@@ -417,27 +428,27 @@ export const projects: Project[] = [
   {
     "slug": "binu-khalifa-computers",
     "name": "Binu Khalifa Computers",
-    "category": "Retail technology advertising",
-    "headline": "Computer retail campaign creatives",
-    "intro": "Product-focused retail advertising with clear laptop specifications and a distinct promotional layout.",
-    "challenge": "Make product features and offers understandable in a busy social feed.",
-    "solution": "Combine a product-led poster with video creative using the retailer’s branding.",
+    "category": "Technology retail social media creative · Tanzania",
+    "headline": "Product-focused campaigns for computer shoppers",
+    "intro": "Computer retail campaign artwork that makes product features easier to compare and encourages enquiries or a shop visit.",
+    "challenge": "Help shoppers understand laptop specifications and promotional messages at a glance.",
+    "solution": "Branded product posters and video creative, with clear models, visual hierarchy and concise calls to action.",
     "deliverables": [
       [
-        "Product promotion",
-        "Laptop retail poster with original historical offer copy."
+        "Content planning",
+        "A product-focused approach to the retailer’s social channels."
+      ],
+      [
+        "Retail poster",
+        "Actual laptop promotional artwork with the original offers."
       ],
       [
         "Short-form creative",
-        "Vertical video frame for laptop promotion."
-      ],
-      [
-        "Paid media assets",
-        "Actual historical campaign artwork."
+        "An actual video frame from a product advertisement."
       ]
     ],
-    "evidence": "Historical campaign artwork only. Prices and discounts belong to the original creative and should not be treated as current. No sales, orders or conversion performance claimed.",
-    "kind": "Historical campaign",
+    "evidence": "The displayed artwork and video frame are historical campaign assets. Previous offers are not current and no sales or campaign results are claimed.",
+    "kind": "Campaign creative",
     "url": "",
     "cta": "",
     "cover": "/media/work/binu-laptop.jpg",
