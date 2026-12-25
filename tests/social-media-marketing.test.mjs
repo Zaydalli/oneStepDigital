@@ -19,7 +19,8 @@ for (const [path, lang, heading] of [[en,'en','Social Media Marketing in Mogadis
     assert.ok(new RegExp(`<a[^>]*href="${other}"`).test(html), 'missing crawlable language switch link');
     assert.ok(html.includes('href="/work"'),'missing portfolio link');
     assert.ok(html.includes('href="/#pricing"'),'missing package link');
-    assert.ok(html.includes('marketing-ugbaad'), 'approved Ugbaad poster missing');
+    assert.ok(html.includes('binu-hp15.jpg'), 'new Binu Khalifa poster missing');
+    assert.ok(!/ugbaad/i.test(html), 'unapproved client material remains');
     assert.ok(html.includes('marketing-tigaadsan'), 'user supplied poster missing');
     assert.ok(!html.includes('id="marketing-work"'), 'duplicate work section remains');
     assert.ok(html.includes('marketing-hero-visual'), 'visual hero missing');
@@ -34,4 +35,21 @@ test('both public language equivalents are discoverable in sitemap',async()=>{
 test('homepage links directly to service and retains original hero',async()=>{
   const {status,html}=await get('/'); assert.equal(status,200);
   assert.ok(html.includes(`href="${en}"`)); assert.match(html,/Stop Losing Customers/);
+});
+
+test('withdrawn client has no public portfolio page, asset, sitemap entry or link', async()=>{
+  for (const path of ['/work/ugbaad-mall','/media/work/ugbaad-mall.jpg','/media/work/marketing-ugbaad.png']) {
+    const {status}=await get(path); assert.equal(status,404,path);
+  }
+  for (const path of ['/','/work','/sitemap.xml','/social-media-marketing','/so/social-media-marketing']) {
+    const {status,html}=await get(path); assert.equal(status,200,path); assert.ok(!/ugbaad/i.test(html),path);
+  }
+});
+test('Binu uses supplied HP 15 artwork and identifies historical offer', async()=>{
+  const {status,html}=await get('/work/binu-khalifa-computers');
+  assert.equal(status,200);
+  assert.ok(html.includes('/media/work/binu-hp15.jpg'));
+  assert.ok(html.includes('Historical promotional artwork'));
+  assert.ok(html.includes('not a current offer'));
+  assert.equal((await fetch(base+'/media/work/binu-hp15.jpg')).status,200);
 });
