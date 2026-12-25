@@ -374,58 +374,6 @@ export const projects: Project[] = [
     "videos": []
   },
   {
-    "slug": "ugbaad-mall",
-    "name": "Ugbaad Mall",
-    "category": "Retail social media creative · Somalia",
-    "headline": "One shopping destination, many everyday needs",
-    "intro": "Retail campaign artwork introducing Ugbaad Mall’s range of fashion, accessories and household essentials to shoppers in Mogadishu.",
-    "challenge": "Communicate a wide range of products without overwhelming shoppers with a long list of categories.",
-    "solution": "A clear Somali-language shopping message, product-focused visual hierarchy and consistent blue-and-green branding that invites shoppers to visit.",
-    "deliverables": [
-      [
-        "Retail promotional artwork",
-        "A multi-category poster and lifestyle product showcase."
-      ],
-      [
-        "Visual direction",
-        "A clear focal point, recognisable identity and customer-focused messaging."
-      ],
-      [
-        "Campaign concept",
-        "A one-stop shopping story for future short-form creative."
-      ]
-    ],
-    "evidence": "The portfolio displays supplied promotional artwork. Campaign publication and performance are not independently verified.",
-    "kind": "Supplied design sample",
-    "url": "",
-    "cta": "",
-    "cover": "/media/work/ugbaad-mall.jpg",
-    "alt": "Ugbaad Mall retail promotional poster",
-    "gallery": [
-      {
-        "src": "/media/work/ugbaad-mall.jpg",
-        "alt": "Ugbaad Mall retail promotional poster",
-        "caption": "Supplied promotional artwork"
-      },
-      {
-        "src": "/media/work/marketing-ugbaad.png",
-        "alt": "Ugbaad Mall lifestyle promotional artwork",
-        "caption": "Supplied multi-category lifestyle artwork"
-      }
-    ],
-    "tags": [
-      "Social media creative",
-      "Retail creative",
-      "Poster design"
-    ],
-    "groups": [
-      "social",
-      "design"
-    ],
-    "visual": "poster",
-    "videos": []
-  },
-  {
     "slug": "binu-khalifa-computers",
     "name": "Binu Khalifa Computers",
     "category": "Technology retail social media creative · Tanzania",
@@ -451,12 +399,12 @@ export const projects: Project[] = [
     "kind": "Campaign creative",
     "url": "",
     "cta": "",
-    "cover": "/media/work/binu-laptop.jpg",
-    "alt": "Binu Khalifa HP ZBook advertisement",
+    "cover": "/media/work/binu-hp15.jpg",
+    "alt": "Binu Khalifa HP 15 laptop promotional artwork",
     "gallery": [
       {
-        "src": "/media/work/binu-laptop.jpg",
-        "alt": "Binu Khalifa HP ZBook advertisement",
+        "src": "/media/work/binu-hp15.jpg",
+        "alt": "Binu Khalifa HP 15 laptop promotional artwork",
         "caption": "Historical promotional artwork • not a current offer"
       },
       {

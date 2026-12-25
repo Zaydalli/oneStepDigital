@@ -12,7 +12,6 @@ import styles from "./SocialMarketingPage.module.css";
 
 const caseLinks = [
   ["Tigaadsan Diagnostics", "tigaadsan-diagnostics"],
-  ["Ugbaad Mall", "ugbaad-mall"],
   ["Deegan Computers", "deegan-company"],
   ["Binu Khalifa Computers", "binu-khalifa-computers"],
 ] as const;
@@ -48,7 +47,7 @@ export default function SocialMarketingPage({lang}: {lang: MarketingLanguage}) {
           </div>
           <div id="marketing-hero-visual" className={styles.visual}>
             <p className={styles.visualCaption}>{c.visualLabel}<small>{c.visualDesc}</small></p>
-            <Image src="/media/work/marketing-ugbaad.png" width={1080} height={1080} alt="Ugbaad Mall promotional artwork" className={styles.paper + " " + styles.paperLeft} sizes="(max-width: 800px) 46vw, 320px" priority/>
+            <Image src="/media/work/binu-hp15.jpg" width={1068} height={1066} alt="Binu Khalifa HP 15 historical promotional artwork" className={styles.paper + " " + styles.paperLeft} sizes="(max-width: 800px) 46vw, 320px" priority/>
             <Image src="/media/work/marketing-tigaadsan.jpg" width={1078} height={1060} alt="Tigaadsan Diagnostics product campaign poster" className={styles.paper + " " + styles.paperRight} sizes="(max-width: 800px) 46vw, 320px" priority/>
             <Link href="/work/deegan-company" aria-label={c.reelLabel} className={styles.reel}>
               <Image src="/media/work/marketing-deegan.jpg" fill sizes="(max-width: 800px) 30vw, 190px" className="object-cover" alt="Deegan Computers commercial video frame" priority/>
