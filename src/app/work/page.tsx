@@ -24,8 +24,8 @@ export default function WorkPage() {
       <section className="p-wrap work-gallery" aria-labelledby="selected-work">
         <div className="work-intro">
           <div>
-            <p className="p-kicker">01 / Portfolio</p>
-            <h1 id="selected-work">Selected <span>work.</span><sup aria-label={`${projects.length} projects`}>({String(projects.length).padStart(2, "0")})</sup></h1>
+            <p className="p-kicker">Portfolio</p>
+            <h1 id="selected-work">Selected work<sup aria-label={`${projects.length} projects`}>({String(projects.length).padStart(2, "0")})</sup></h1>
           </div>
           <p>Explore our websites, campaigns, design, video and automation. Choose a service to see actual project examples.</p>
         </div>
@@ -33,7 +33,7 @@ export default function WorkPage() {
       </section>
       <section className="p-offer">
         <div className="p-wrap p-offer-inner">
-          <div><p className="p-kicker">02 / Capabilities</p><h2 className="p-heading">What we can build together.</h2><p className="p-lede">We agree the scope, review milestones and handover before starting.</p></div>
+          <div><h2 className="p-heading">Our capabilities</h2><p className="p-lede">We agree the scope, review milestones and handover before starting.</p></div>
           <div className="p-capabilities">
             {["Landing pages & websites", "Web applications & digital platforms", "AI chatbots & automation", "Video editing & AI-assisted production", "Branding & digital marketing", "QR menus & interactive catalogues"].map((label,i) => <div className="p-capability" key={label}><span>{String(i+1).padStart(2,"0")}</span><strong>{label}</strong></div>)}
           </div>
