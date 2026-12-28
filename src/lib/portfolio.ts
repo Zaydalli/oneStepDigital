@@ -11,6 +11,7 @@ export const organization = {
   email: "info@onestepdigital.co",
   telephone: "+252615894875",
   sameAs: [
+    "https://www.linkedin.com/company/onestepdigital-co/",
     "https://www.instagram.com/onestepdigital.co",
     "https://www.tiktok.com/@onestepdigital.co",
     "https://www.threads.com/@onestepdigital.co",

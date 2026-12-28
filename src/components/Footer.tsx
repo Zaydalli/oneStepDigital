@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Facebook, Instagram } from "lucide-react";
+import { Facebook, Instagram, Linkedin } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { socialMarketingRoutes } from "@/lib/social-marketing-routes";
 
@@ -79,6 +79,15 @@ export default function Footer() {
                 aria-label="Instagram"
               >
                 <Instagram size={17} />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/onestepdigital-co/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:bg-[#0A66C2] hover:text-white dark:hover:bg-[#0A66C2] dark:hover:text-white transition-all shadow-sm"
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={17} />
               </a>
               <a 
                 href="https://www.tiktok.com/@onestepdigital.co?_r=1&_t=ZS-98CGZNbD8sP" 
