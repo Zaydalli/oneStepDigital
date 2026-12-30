@@ -73,11 +73,11 @@ export default async function CaseStudy({ params }: Props) {
       <div className="p-wrap p-case-content">
         <div className="p-case-details">
           <div className="p-case-story">
-            <section className="p-story-section"><p className="p-kicker">01 / Context</p><h2>Challenge</h2><p>{project.challenge}</p></section>
-            <section className="p-story-section"><p className="p-kicker">02 / Approach</p><h2>Solution</h2><p>{project.solution}</p></section>
+            <section className="p-story-section"><h2>Challenge</h2><p>{project.challenge}</p></section>
+            <section className="p-story-section"><h2>Solution</h2><p>{project.solution}</p></section>
           </div>
           <section className="p-deliver-box">
-            <p className="p-kicker">03 / Scope</p><h2>Deliverables</h2>
+            <h2>Deliverables</h2>
             <ol className="p-deliver-list">
               {project.deliverables.map(([label, body], i) => (
                 <li key={label} className="p-deliver-item"><span className="p-deliver-number" aria-hidden="true">{String(i + 1).padStart(2,"0")}</span><div><h3>{label}</h3><p>{body}</p></div></li>
@@ -86,7 +86,7 @@ export default async function CaseStudy({ params }: Props) {
           </section>
         </div>
         {project.gallery.length > 1 && <section className="p-gallery-section">
-          <p className="p-kicker">04 / Visual proof</p><h2 className="p-heading">A closer look.</h2>
+          <h2 className="p-heading">Project visuals</h2>
           <div className="p-gallery">
             {project.gallery.slice(1).map(img => (
               <figure key={img.src}>
@@ -98,7 +98,7 @@ export default async function CaseStudy({ params }: Props) {
           </div>
         </section>}
         {!!project.videos?.length && <section className="p-gallery-section">
-          <p className="p-kicker">Actual video excerpts</p><h2 className="p-heading">See the edit.</h2>
+          <h2 className="p-heading">Video excerpts</h2>
           <div className="p-gallery p-video-gallery">{project.videos.map(clip => <figure key={clip.src}>
             <video src={clip.src} poster={clip.poster} controls preload="none" playsInline muted aria-label={clip.caption} />
             <figcaption>{clip.caption}</figcaption>
